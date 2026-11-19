@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, ForbiddenException, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { IsArray, IsInt, IsOptional, IsString, Min } from 'class-validator';
 import { Pool } from 'pg';
 import { PG } from '../db';
@@ -77,6 +77,54 @@ export class JobsService {
     return job;
   }
 
+  /** Chủ job sửa việc khi còn mở (chưa nhận báo giá nào); kỹ năng được thay toàn bộ. */
+  async update(id: string, clientId: string, d: JobDto) {
+    if (d.budgetMin != null && d.budgetMax != null && d.budgetMax < d.budgetMin)
+      throw new BadRequestException('budgetMax phải >= budgetMin');
+    const c = await this.db.connect();
+    try {
+      await c.query('BEGIN');
+      const cur = await c.query('SELECT client_id, status FROM jobs WHERE id=$1 FOR UPDATE', [id]);
+      if (!cur.rows[0]) throw new NotFoundException();
+      if (cur.rows[0].client_id !== clientId) throw new ForbiddenException();
+      if (cur.rows[0].status !== 'open') throw new ConflictException('Chỉ sửa được việc đang mở');
+      await c.query(`UPDATE jobs SET title=$2, description=$3, budget_min=$4, budget_max=$5 WHERE id=$1`,
+        [id, d.title, d.description, d.budgetMin ?? null, d.budgetMax ?? null]);
+      if (d.skills) {
+        await c.query('DELETE FROM job_skills WHERE job_id=$1', [id]);
+        for (const name of new Set(d.skills.map((s) => s.trim()).filter(Boolean))) {
+          const s = await c.query(
+            `INSERT INTO skills(name) VALUES($1) ON CONFLICT (name) DO UPDATE SET name=EXCLUDED.name RETURNING id`, [name]);
+          await c.query('INSERT INTO job_skills VALUES($1,$2)', [id, s.rows[0].id]);
+        }
+      }
+      await c.query('COMMIT');
+    } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
+    return this.get(id);
+  }
+
+  /** Hủy việc đang mở: các báo giá chưa xử lý chuyển thành từ chối và freelancer liên quan được thông báo. */
+  async cancel(id: string, clientId: string) {
+    const c = await this.db.connect();
+    try {
+      await c.query('BEGIN');
+      const cur = await c.query('SELECT client_id, status FROM jobs WHERE id=$1 FOR UPDATE', [id]);
+      if (!cur.rows[0]) throw new NotFoundException();
+      if (cur.rows[0].client_id !== clientId) throw new ForbiddenException();
+      if (cur.rows[0].status !== 'open') throw new ConflictException('Chỉ hủy được việc đang mở');
+      await c.query(`UPDATE jobs SET status='cancelled' WHERE id=$1`, [id]);
+      const { rows } = await c.query(
+        `UPDATE proposals SET status='rejected' WHERE job_id=$1 AND status IN ('submitted','shortlisted')
+         RETURNING freelancer_id`, [id]);
+      if (rows.length) {
+        await enqueueEvent(c, { type: 'job.cancelled', aggregateType: 'job', aggregateId: id,
+          payload: { notify: rows.map((r) => r.freelancer_id), link: `/jobs/${id}` } });
+      }
+      await c.query('COMMIT');
+    } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
+    return this.get(id);
+  }
+
   async close(id: string, userId: string) {
     const { rowCount } = await this.db.query(
       `UPDATE jobs SET status='closed' WHERE id=$1 AND client_id=$2 AND status='open'`, [id, userId]);
@@ -102,6 +150,10 @@ export class JobsController {
     return this.s.search(q, skill, Number(limit) || 20, cursor, num(budgetMin), num(budgetMax));
   }
   @Get(':id') get(@Param('id', ParseUUIDPipe) id: string) { return this.s.get(id); }
+  @Put(':id') @UseGuards(AuthGuard) @Roles('client')
+  update(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: JobDto) { return this.s.update(id, u.id, d); }
+  @Post(':id/cancel') @UseGuards(AuthGuard) @Roles('client')
+  cancel(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.cancel(id, u.id); }
   @Post(':id/close') @UseGuards(AuthGuard) @Roles('client')
   close(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.close(id, u.id); }
 }

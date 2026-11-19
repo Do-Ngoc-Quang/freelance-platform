@@ -34,6 +34,7 @@ export { DashboardView, pendingTasks } from './DashboardView';
 export { ContractView } from './ContractView';
 export { UserBadge } from './UserBadge';
 export { JobsBrowser } from './JobsBrowser';
+export { EditJobView } from './EditJobView';
 export { PostJobForm } from './PostJobForm';
 export { ProposalsPanel } from './ProposalsPanel';
 export { ForgotPasswordForm, ResetPasswordForm, ChangePasswordForm } from './PasswordForms';
