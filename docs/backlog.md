@@ -91,6 +91,27 @@ Nguồn: rà soát tiếp mã nguồn. Các khoảng trống dưới đây đề
 
 - Chọn nhà cung cấp lưu trữ tệp, KYC và email thật: nên gộp vào `docs/backlog-giai-doan-cuoi.md` khi đến giai đoạn cuối.
 
+## Mở rộng đề xuất (đợt 8: tăng chuyển đổi, tin cậy, minh bạch tiền)
+
+Nguồn: rà soát schema (26 bảng) và module hiện có; các khoảng trống dưới đây đã kiểm chứng: không có bảng yêu thích/lưu việc, lời mời, mẫu báo giá, phiếu thu/hóa đơn, hay email. Làm theo thứ tự từ trên xuống, gộp cả giai đoạn thành một PR (chạy `scripts/ci-local.sh` trước).
+
+- [todo] (🟡) Lưu việc / lưu freelancer (yêu thích): bảng `saved_items` (cộng thêm), `PUT/DELETE /saved/{kind}/{id}`, `GET /saved`, nút "Lưu" ở danh sách và trang chi tiết — test phân quyền (chỉ thấy mục của mình), axe
+- [todo] (🟡) Mời freelancer báo giá cho việc: `POST /jobs/{id}/invites` (chỉ chủ việc, việc đang mở), thông báo cho freelancer, danh sách "Lời mời" ở trang freelancer; không cho mời trùng — test trạng thái và phân quyền
+- [todo] (🟡) Việc gợi ý cho freelancer theo kỹ năng và mức giá (`GET /jobs/recommended`), xếp theo số kỹ năng trùng, phân trang cursor — test thứ tự và loại việc đã báo giá
+- [todo] (🟡) Mẫu báo giá lưu sẵn (`proposal_templates`), điền nhanh vào form báo giá — test giới hạn số mẫu và quyền sở hữu
+- [todo] (🟡) Đánh giá hai chiều có thời hạn: người kia chỉ thấy đánh giá sau khi cả hai đã gửi hoặc hết 14 ngày (chống đánh giá trả đũa), thêm trả lời công khai một lần cho người được đánh giá — test thời điểm hiển thị
+- [todo] (🟡) Thanh tiến độ hợp đồng và dòng thời gian hoạt động (nạp tiền, nộp, duyệt, chỉnh sửa) lấy từ `audit_log`/sổ cái ở trang hợp đồng — test quyền xem (chỉ hai bên và admin)
+- [todo] (🟡) Phiếu thu/biên nhận cho mỗi lần nạp và giải ngân milestone (xem và in/tải PDF/HTML), hiển thị rõ phí nền tảng theo `platform_fee_bps` — test tổng tiền khớp sổ cái
+- [todo] (🟡) Tùy chọn thông báo theo loại (trong ứng dụng/tắt) và chế độ gom thông báo; đánh dấu đã đọc tất cả — test mặc định và quyền
+- [todo] (🟡) Tìm kiếm việc nâng cao: lọc theo ngân sách tối thiểu/tối đa, loại hợp đồng, kỹ năng nhiều lựa chọn, sắp xếp mới nhất/ngân sách — cursor, cập nhật OpenAPI, test
+- [todo] (🔴) Phí nền tảng cấu hình theo hạng mục/khuyến mãi (mã giảm phí lần đầu), áp dụng khi tạo hợp đồng và ghi vào sổ cái — test thuộc tính: sổ cái luôn cân bằng; chủ dự án duyệt
+- [todo] (🔴) Giữ lại tiền theo tranh chấp từng phần (chia tỷ lệ hoàn/giải ngân do admin quyết định) — test thuộc tính cân bằng, audit log; chủ dự án duyệt
+
+## Cần quyết định của con người (bổ sung đợt 8)
+
+- Mức phí nền tảng, chính sách mã giảm phí và thời hạn 14 ngày của đánh giá hai chiều.
+- Có cho phép freelancer mời lại khách hàng cũ (hợp đồng lặp lại) và cách tính phí cho khách quen hay không.
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.
