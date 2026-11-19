@@ -58,7 +58,7 @@ export function ContractView({ id }: { id: string }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-medium text-text-secondary">Hợp đồng · tạo {formatDate(c.created_at)}</p>
-          <h1 className="mt-1 text-2xl font-bold text-text-primary sm:text-3xl">Hợp đồng {c.id.slice(0, 8)}</h1>
+          <h1 className="mt-1 text-2xl font-semibold text-text-primary sm:text-3xl">Hợp đồng {c.id.slice(0, 8)}</h1>
         </div>
         <p className="flex flex-wrap gap-2 text-sm">
           <ButtonLink href={`/jobs/${c.job_id}`} variant="secondary" size="sm"><MessageSquare aria-hidden="true" />Xem việc và trò chuyện</ButtonLink>

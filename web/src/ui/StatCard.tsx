@@ -14,7 +14,7 @@ export function StatCard({ label, value, icon, tone = 'primary', hint }: { label
       <span aria-hidden="true" className={`flex size-10 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5 ${tones[tone]}`}>{icon}</span>
       <div className="min-w-0">
         <p className="text-sm font-medium text-text-secondary">{label}</p>
-        <p className="mt-1 truncate text-2xl font-bold tabular-nums text-text-primary">{value}</p>
+        <p className="mt-1 truncate text-2xl font-semibold tabular-nums text-text-primary">{value}</p>
         {hint ? <p className="mt-1 text-xs text-text-secondary">{hint}</p> : null}
       </div>
     </div>

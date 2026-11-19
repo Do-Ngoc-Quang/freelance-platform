@@ -35,7 +35,7 @@ export function FreelancerProfileView({ id }: { id: string }) {
           <div className="relative flex flex-col gap-4 pt-6 sm:flex-row sm:items-end">
             <span className="rounded-full ring-4 ring-bg-surface"><Avatar name={p.full_name} size="lg" /></span>
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-bold text-text-primary">{p.full_name}</h1>
+              <h1 className="text-2xl font-semibold text-text-primary">{p.full_name}</h1>
               <p className="mt-1 text-text-secondary">{p.headline || 'Chưa có tiêu đề hồ sơ'}</p>
             </div>
             {mine && <ButtonLink href="/profile" variant="secondary" size="sm">Sửa hồ sơ</ButtonLink>}

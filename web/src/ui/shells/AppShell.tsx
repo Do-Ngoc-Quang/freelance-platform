@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Logo } from '../Logo';
+import { ThemeToggle } from '../ThemeToggle';
 import { Search, ShieldAlert, ShieldCheck } from '../icons';
 import { NavLinks } from './NavLinks';
 import { SkipLink } from './SkipLink';
@@ -58,7 +59,11 @@ export function AppShell({ children, nav, current, userLabel, banner, density = 
                 />
               </label>
             </form>
-            <div className="ml-auto flex shrink-0 items-center">{userLabel}</div>
+            <div className="ml-auto flex shrink-0 items-center gap-1">
+              <ThemeToggle className="hidden md:inline-flex" />
+              <ThemeToggle variant="cycle" className="md:hidden" />
+              {userLabel}
+            </div>
           </div>
         </header>
         <main id="main" className={`mx-auto w-full max-w-6xl flex-1 pb-28 lg:pb-10 ${pad}`}>{children}</main>

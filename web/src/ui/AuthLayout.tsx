@@ -11,25 +11,25 @@ const points = [
 export function AuthLayout({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
     <div className="mx-auto grid w-full max-w-5xl items-stretch gap-8 lg:grid-cols-2">
-      <section className="relative hidden overflow-hidden rounded-2xl bg-bg-inverse p-10 text-on-inverse lg:flex lg:flex-col lg:justify-between">
+      <section className="relative hidden overflow-hidden rounded-2xl border border-border-default bg-primary-soft p-10 text-on-primary-soft lg:flex lg:flex-col lg:justify-between">
         <div className="relative">
-          <p className="text-sm font-semibold uppercase tracking-wider text-on-inverse-muted">Freelance IT Việt Nam</p>
-          <p className="mt-3 text-3xl font-bold leading-tight">Làm việc rõ ràng, thanh toán theo từng mốc.</p>
+          <p className="text-sm font-semibold uppercase tracking-wider text-on-primary-soft">Freelance IT Việt Nam</p>
+          <p className="mt-3 text-3xl font-semibold leading-tight text-text-primary">Làm việc rõ ràng, thanh toán theo từng mốc.</p>
         </div>
         <ul className="relative mt-10 flex flex-col gap-6">
           {points.map(({ icon: Icon, title: t, text }) => (
             <li key={t} className="flex gap-4">
-              <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-text-primary text-on-inverse ring-1 ring-text-secondary"><Icon className="size-5" /></span>
+              <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-bg-surface text-primary shadow-sm"><Icon className="size-5" /></span>
               <span>
-                <span className="block font-semibold">{t}</span>
-                <span className="block text-sm text-on-inverse-muted">{text}</span>
+                <span className="block font-semibold text-text-primary">{t}</span>
+                <span className="block text-sm text-text-secondary">{text}</span>
               </span>
             </li>
           ))}
         </ul>
       </section>
       <section className="flex flex-col justify-center rounded-2xl border border-border-default bg-bg-surface p-6 shadow-md sm:p-10">
-        <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">{title}</h1>
+        <h1 className="text-2xl font-semibold text-text-primary sm:text-3xl">{title}</h1>
         {description ? <p className="mt-2 text-text-secondary">{description}</p> : null}
         <div className="mt-8">{children}</div>
       </section>

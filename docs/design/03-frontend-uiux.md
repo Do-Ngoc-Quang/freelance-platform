@@ -1,6 +1,6 @@
 # Frontend: UI/UX
 
-> **Cập nhật:** giai đoạn 1 chỉ làm web, chỉ nền sáng, không có chế độ tối. Chi tiết token, khung trang, component: xem [05-web-ui-spec.md](05-web-ui-spec.md). Nếu có mâu thuẫn, `05` thắng.
+> **Cập nhật:** giai đoạn 1 chỉ làm web, có giao diện sáng và tối (mặc định theo hệ thống, người dùng đổi được). Chi tiết token, khung trang, component: xem [05-web-ui-spec.md](05-web-ui-spec.md). Nếu có mâu thuẫn, `05` thắng.
 
 ## 1. Nguyên tắc sản phẩm
 1. **Tin cậy trước, đẹp sau.** Nền tảng giữ tiền và uy tín: mọi màn hình phải trả lời "việc gì đang xảy ra với tiền và hợp đồng của tôi?".

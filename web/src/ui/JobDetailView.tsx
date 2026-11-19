@@ -56,7 +56,7 @@ export function JobDetailView({ id }: { id: string }) {
       <div>
         <p className="mb-3 text-sm"><Link href="/jobs" className="font-medium text-text-secondary hover:text-primary">← Việc làm</Link></p>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <h1 className="max-w-3xl text-2xl font-bold text-text-primary sm:text-3xl">{job.title}</h1>
+          <h1 className="max-w-3xl text-2xl font-semibold text-text-primary sm:text-3xl">{job.title}</h1>
           <StatusBadge kind="job" value={job.status} />
         </div>
         <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-text-secondary">
@@ -95,7 +95,7 @@ export function JobDetailView({ id }: { id: string }) {
         <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
           <Card>
             <p className="flex items-center gap-2 text-sm font-medium text-text-secondary"><Wallet aria-hidden="true" className="size-4 text-accent" />Ngân sách</p>
-            <p className="mt-1 text-xl font-bold text-text-primary">
+            <p className="mt-1 text-xl font-semibold text-text-primary">
               {job.budget_min != null && job.budget_max != null
                 ? <><MoneyAmount amount={Number(job.budget_min)} /> – <MoneyAmount amount={Number(job.budget_max)} /></>
                 : 'Thoả thuận'}

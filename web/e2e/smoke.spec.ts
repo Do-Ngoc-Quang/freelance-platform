@@ -116,3 +116,24 @@ test('trang hợp đồng: client nạp tiền milestone, có nhãn giả lập'
   await page.getByRole('button', { name: /Nạp tiền/ }).click();
   await expect(page.getByText('Đã nạp, đang giữ an toàn')).toBeVisible();
 });
+
+test('chọn giao diện: mặc định theo hệ thống, chọn Tối được ghi nhớ sau khi tải lại', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const light = await bg();
+  await page.getByRole('contentinfo').getByRole('radio', { name: 'Tối' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect.poll(bg).not.toBe(light);
+  await page.getByRole('contentinfo').getByRole('radio', { name: 'Theo hệ thống' }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/);
+});
+
+test('hệ thống ở chế độ tối thì trang tự dùng màu tối', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const scheme = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  expect(scheme).toBe('dark');
+});

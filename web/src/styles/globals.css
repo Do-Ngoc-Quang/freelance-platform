@@ -8,6 +8,7 @@
 
 @layer base {
   html { color-scheme: light; -webkit-tap-highlight-color: transparent; }
+  body { transition: background-color var(--duration-base), color var(--duration-base); }
   body { @apply bg-bg-page text-text-primary font-sans antialiased; font-feature-settings: "cv11", "ss01"; }
   h1, h2, h3 { @apply tracking-tight; }
   ::selection { @apply bg-primary-soft text-on-primary-soft; }

@@ -4,6 +4,7 @@ export { StatusBadge } from './StatusBadge';
 export { MoneyAmount } from './MoneyAmount';
 export { Card, CardHeader } from './Card';
 export { Logo } from './Logo';
+export { ThemeToggle } from './ThemeToggle';
 export { Avatar } from './Avatar';
 export { Tag, TagList } from './Tag';
 export { PageHeader } from './PageHeader';

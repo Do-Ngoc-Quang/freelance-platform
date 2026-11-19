@@ -65,7 +65,7 @@ export default function Home() {
       <section aria-labelledby="why" className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
         <div className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-wider text-primary">Vì sao chọn chúng tôi</p>
-          <h2 id="why" className="mt-2 text-3xl font-bold text-text-primary">An tâm từ lúc đăng việc đến khi nhận tiền</h2>
+          <h2 id="why" className="mt-2 text-3xl font-semibold text-text-primary">An tâm từ lúc đăng việc đến khi nhận tiền</h2>
         </div>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {values.map(({ icon: Icon, title, text }) => (
@@ -81,7 +81,7 @@ export default function Home() {
       {/* Cách hoạt động */}
       <section aria-labelledby="how" className="border-y border-border-default bg-bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-          <h2 id="how" className="text-3xl font-bold text-text-primary">Cách hoạt động</h2>
+          <h2 id="how" className="text-3xl font-semibold text-text-primary">Cách hoạt động</h2>
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
             {([['client', 'Cho khách hàng', Briefcase], ['freelancer', 'Cho freelancer', CircleDollarSign]] as const).map(([k, label, Icon]) => (
               <div key={k} className="rounded-2xl border border-border-default bg-bg-page p-6 sm:p-8">
@@ -102,13 +102,13 @@ export default function Home() {
 
       {/* Kêu gọi */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-        <div className="relative overflow-hidden rounded-2xl bg-bg-inverse px-6 py-12 text-center sm:px-12">
+        <div className="relative overflow-hidden rounded-2xl border border-border-default bg-primary-soft px-6 py-12 text-center sm:px-12">
           <div className="relative">
-            <h2 className="text-3xl font-bold text-on-inverse">Sẵn sàng bắt đầu?</h2>
-            <p className="mx-auto mt-3 max-w-lg text-on-inverse-muted">Tạo tài khoản miễn phí trong một phút, đăng việc hoặc gửi proposal ngay hôm nay.</p>
+            <h2 className="text-3xl font-semibold text-text-primary">Sẵn sàng bắt đầu?</h2>
+            <p className="mx-auto mt-3 max-w-lg text-text-secondary">Tạo tài khoản miễn phí trong một phút, đăng việc hoặc gửi proposal ngay hôm nay.</p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <ButtonLink href="/register" size="lg">Tạo tài khoản miễn phí</ButtonLink>
-              <Link href="/login" className="flex h-12 items-center justify-center rounded-lg px-6 font-medium text-on-inverse ring-1 ring-text-secondary hover:bg-text-primary">Tôi đã có tài khoản</Link>
+              <Link href="/login" className="flex h-12 items-center justify-center rounded-lg px-6 border border-border-control bg-bg-surface font-medium text-text-primary hover:bg-bg-subtle">Tôi đã có tài khoản</Link>
             </div>
           </div>
         </div>

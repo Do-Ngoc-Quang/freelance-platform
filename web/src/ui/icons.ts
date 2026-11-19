@@ -3,6 +3,6 @@ export {
   ArrowRight, Bell, BadgeCheck, Briefcase, BriefcaseBusiness, Check, CheckCircle2, ChevronRight, CircleAlert, CircleDollarSign,
   Clock, Code2, FileText, FolderKanban, Gavel, Info, KeyRound, LayoutDashboard, LogOut, MessageSquare, Plus, Search,
   Send, ShieldCheck, ShieldAlert, Sparkles, Star, User, UserRound, Users, Wallet, X, XCircle, CircleDashed, Inbox, Lock, Database,
-  SlidersHorizontal, RefreshCw, Handshake, Milestone,
+  SlidersHorizontal, RefreshCw, Handshake, Milestone, Monitor, Moon, Sun,
 } from 'lucide-react';
 export type { LucideIcon } from 'lucide-react';

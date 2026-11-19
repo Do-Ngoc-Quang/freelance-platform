@@ -2,7 +2,7 @@ import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttribu
 
 const control =
   'w-full rounded-lg border bg-bg-surface text-base text-text-primary shadow-sm transition-colors duration-fast ' +
-  'placeholder:text-text-placeholder hover:border-text-secondary focus:border-primary focus:outline-2 focus:outline-offset-0 focus:outline-primary-soft';
+  'placeholder:text-text-placeholder hover:border-text-placeholder focus:border-primary focus:outline-2 focus:outline-offset-0 focus:outline-primary-soft';
 
 function Message({ id, error, hint }: { id: string; error?: string; hint?: string }) {
   if (!error && !hint) return null;

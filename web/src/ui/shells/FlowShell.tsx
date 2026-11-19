@@ -29,7 +29,7 @@ export function FlowShell({ children, title, steps, currentStep, actions, exitHr
         </div>
       </header>
       <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pb-28 pt-8">
-        <h1 className="text-2xl font-bold text-text-primary">{title}</h1>
+        <h1 className="text-2xl font-semibold text-text-primary">{title}</h1>
         <Stepper steps={steps} current={currentStep} />
         <div className="rounded-xl border border-border-default bg-bg-surface p-5 shadow-sm sm:p-6">{children}</div>
       </main>

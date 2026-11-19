@@ -17,10 +17,10 @@ export function Modal({ open, title, onClose, children, footer }: Props) {
       ref={ref}
       onClose={onClose}
       aria-labelledby="modal-title"
-      className="m-auto w-full max-w-md rounded-2xl border border-border-default bg-bg-surface p-0 text-text-primary shadow-lg backdrop:bg-bg-inverse/50 backdrop:backdrop-blur-sm"
+      className="m-auto w-full max-w-md rounded-2xl border border-border-default bg-bg-surface p-0 text-text-primary shadow-lg backdrop:bg-overlay backdrop:backdrop-blur-sm"
     >
       <div className="flex flex-col gap-4 p-6">
-        <h2 id="modal-title" className="text-lg font-bold">{title}</h2>
+        <h2 id="modal-title" className="text-lg font-semibold">{title}</h2>
         <div className="text-sm text-text-secondary">{children}</div>
         {footer ? <div className="flex justify-end gap-2">{footer}</div> : null}
       </div>

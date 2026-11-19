@@ -1,6 +1,6 @@
-# Đặc tả giao diện web (giai đoạn 1: chỉ web, chỉ nền sáng)
+# Đặc tả giao diện web (giai đoạn 1: chỉ web; giao diện sáng và tối)
 
-Phạm vi: **web responsive** (điện thoại → máy tính). Chưa làm app mobile. **Chỉ một giao diện nền sáng**, không có chế độ tối. Tài liệu này thay thế các mục về chế độ tối/sáng-tối trong `03-frontend-uiux.md`.
+Phạm vi: **web responsive** (điện thoại → máy tính). Chưa làm app mobile. **Hai giao diện sáng và tối**; người dùng chọn *Theo hệ thống* (mặc định), *Sáng* hoặc *Tối* bằng `ThemeToggle` (thanh trên và chân trang). Lựa chọn lưu trong trình duyệt (`localStorage`, khoá `ft_theme`); một đoạn script nhỏ trong `<head>` áp dụng trước khi vẽ trang để không nháy màu. Tài liệu này thay thế các mục về chế độ sáng/tối trong `03-frontend-uiux.md`.
 
 ## 1. Nguyên tắc thống nhất (luật, không phải gợi ý)
 1. **Một nguồn sự thật**: toàn bộ màu, cỡ chữ, khoảng cách, bo góc, bóng, chuyển động nằm trong `tokens` (JSON → biến CSS + cấu hình Tailwind). Mã giao diện **không được** chứa giá trị thô (`#fff`, `13px`, `margin: 7px`).
@@ -9,21 +9,23 @@ Phạm vi: **web responsive** (điện thoại → máy tính). Chưa làm app m
 4. **Một giọng nói**: cùng thuật ngữ, cùng cách viết nhãn nút/lỗi (mục 7).
 5. Máy kiểm tra, không dựa vào trí nhớ của agent: lint chặn giá trị thô và import component ngoài bộ chung; ảnh chụp so sánh trực quan chặn thay đổi ngoài ý muốn; `axe` chặn lỗi tiếp cận.
 
-## 2. Màu (nền sáng duy nhất)
+## 2. Màu (bộ sáng và bộ tối)
 
-Giá trị chính xác nằm trong `web/tokens/tokens.json`; `npm run tokens` đo lại tương phản WCAG 2.x cho mọi cặp khai báo và dừng nếu không đạt. Bảng dưới là bản tóm tắt (đợt thiết kế lại 11/2026: chuyển màu chủ đạo sang chàm, thêm màu nhấn xanh ngọc và nền đảo cho chân trang/khối kêu gọi).
+Giá trị chính xác nằm trong `web/tokens/tokens.json`: `color` (sáng) và `colorDark` (tối) phải có cùng danh sách khoá; `npm run tokens` đo tương phản WCAG 2.x cho mọi cặp khai báo **ở cả hai bộ** và dừng nếu không đạt. Component chỉ dùng tên token (`bg-bg-surface`, `text-text-primary`…), không bao giờ viết riêng cho chế độ tối (`dark:`), nên một component đúng ở chế độ sáng sẽ tự đúng ở chế độ tối.
+
+Nguyên tắc giảm độ đậm (11/2026): không dùng khối nền đen lớn (chân trang, khối kêu gọi, cột giới thiệu dùng nền trắng hoặc `primary-soft`); chữ chính là xám than `#1F2637` thay vì gần đen; tiêu đề dùng độ đậm 600, chỉ tiêu đề trang chủ dùng 700. Chế độ tối dùng nền xám xanh (`#141A26` / `#1B2232`), không dùng đen tuyền.
 
 **Trung tính**
 
 | Token | Giá trị | Dùng cho |
 |---|---|---|
-| `bg.page` | `#F6F7FB` | nền trang |
+| `bg.page` | `#F7F8FB` | nền trang |
 | `bg.surface` | `#FFFFFF` | thẻ, bảng, hộp thoại, ô nhập |
-| `bg.subtle` | `#F1F3F9` | vùng phụ, hover nhẹ, nhóm tab |
-| `bg.inverse` / `on-inverse` / `on-inverse-muted` | `#0B1020` / `#F6F7FB` / `#B4BCCF` | chân trang, khối kêu gọi, cột giới thiệu trang đăng nhập |
-| `border.default` | `#E2E6EF` | viền thẻ, đường kẻ (trang trí, không dùng cho ranh giới điều khiển) |
-| `border.control` | `#6B7489` | viền ô nhập, checkbox, radio (≥ 3:1 trên trắng) |
-| `text.primary` / `text.secondary` / `text.placeholder` | `#0B1020` / `#4A5468` / `#6B7489` | nội dung / mô tả / gợi ý |
+| `bg.subtle` | `#F1F3F8` | vùng phụ, hover nhẹ, nhóm tab |
+| `overlay` | `#1F263766` | nền phủ sau hộp thoại |
+| `border.default` | `#E3E7EF` | viền thẻ, đường kẻ (trang trí, không dùng cho ranh giới điều khiển) |
+| `border.control` | `#687286` | viền ô nhập, checkbox, radio (≥ 3:1 trên trắng) |
+| `text.primary` / `text.secondary` / `text.placeholder` | `#1F2637` / `#525C70` / `#687286` | nội dung / mô tả / gợi ý |
 
 **Thương hiệu và ngữ nghĩa**
 
@@ -51,7 +53,7 @@ Quy tắc dùng màu:
 
 - **Phông**: Inter (đủ dấu tiếng Việt), dự phòng `system-ui`. Số dùng `tabular-nums` cho tiền và bảng.
 - **Thang chữ cố định** (px / dòng): `xs 12/16`, `sm 14/20`, `base 16/24`, `lg 18/28`, `xl 20/28`, `2xl 24/32`, `3xl 30/36`. Nội dung chính tối thiểu 16px trên điện thoại.
-- **Độ đậm**: 400 thường, 500 nhãn, 600 tiêu đề.
+- **Độ đậm**: 400 thường, 500 nhãn, 600 tiêu đề (700 chỉ cho tiêu đề trang chủ).
 - **Khoảng cách**: thang 4px (`1=4, 2=8, 3=12, 4=16, 6=24, 8=32, 12=48`). Không giá trị ngoài thang.
 - **Bo góc**: `sm 6`, `md 8`, `lg 12` (nút, ô nhập), `xl 16` (thẻ), `2xl 24` (hộp thoại, khối lớn), `full` (huy hiệu, avatar).
 - **Bóng**: bốn mức (`none`, `sm` thẻ, `md` menu/khung nổi, `lg` thẻ đang rê chuột/hộp thoại). Ưu tiên viền hơn bóng.
