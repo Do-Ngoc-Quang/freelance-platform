@@ -16,15 +16,30 @@ jobs:
 
   policy:
     runs-on: ubuntu-latest
+    outputs:
+      tier: ${{ steps.tier.outputs.tier }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - run: node --test scripts/policy/classify.test.mjs
       - name: Phân loại bậc rủi ro của PR
-        if: github.event_name == 'pull_request'
+        id: tier
         run: |
-          git diff --name-only origin/${{ github.base_ref }}...HEAD | node scripts/policy/classify.mjs | tee tier.txt
-          echo "::notice::$(tail -1 tier.txt)"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git diff --name-only origin/${{ github.base_ref }}...HEAD | node scripts/policy/classify.mjs | tee tier.txt
+            echo "tier=$(tail -1 tier.txt | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+          else
+            echo "tier=green" >> "$GITHUB_OUTPUT"
+          fi
+
+  # PR vùng đỏ chờ chủ dự án bấm Approve (Environment `red-zone` có Required reviewer).
+  red-gate:
+    needs: policy
+    if: needs.policy.outputs.tier == 'red'
+    runs-on: ubuntu-latest
+    environment: red-zone
+    steps:
+      - run: echo "Chủ dự án đã duyệt thay đổi vùng đỏ."
 
   backend:
     runs-on: ubuntu-latest
