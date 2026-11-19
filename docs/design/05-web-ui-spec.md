@@ -11,31 +11,34 @@ Phạm vi: **web responsive** (điện thoại → máy tính). Chưa làm app m
 
 ## 2. Màu (nền sáng duy nhất)
 
-Tỷ lệ tương phản đã đo bằng công thức WCAG 2.x.
+Giá trị chính xác nằm trong `web/tokens/tokens.json`; `npm run tokens` đo lại tương phản WCAG 2.x cho mọi cặp khai báo và dừng nếu không đạt. Bảng dưới là bản tóm tắt (đợt thiết kế lại 11/2026: chuyển màu chủ đạo sang chàm, thêm màu nhấn xanh ngọc và nền đảo cho chân trang/khối kêu gọi).
 
-**Trung tính (slate)**
+**Trung tính**
 
-| Token | Giá trị | Dùng cho | Tương phản |
-|---|---|---|---|
-| `bg.page` | `#F8FAFC` | nền trang | — |
-| `bg.surface` | `#FFFFFF` | thẻ, bảng, hộp thoại, ô nhập | — |
-| `bg.subtle` | `#F1F5F9` | vùng phụ, hàng xen kẽ, hover nhẹ | — |
-| `border.default` | `#CBD5E1` | viền thẻ, đường kẻ (trang trí) | 1,48 trên trắng (không dùng cho ranh giới điều khiển) |
-| `border.control` | `#64748B` | viền ô nhập, checkbox, radio | 4,76 trên trắng |
-| `text.primary` | `#0F172A` | nội dung chính | 17,85 trên trắng |
-| `text.secondary` | `#475569` | mô tả, nhãn phụ | 7,58 trên trắng |
-| `text.placeholder` | `#64748B` | gợi ý trong ô nhập | 4,76 trên trắng |
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `bg.page` | `#F6F7FB` | nền trang |
+| `bg.surface` | `#FFFFFF` | thẻ, bảng, hộp thoại, ô nhập |
+| `bg.subtle` | `#F1F3F9` | vùng phụ, hover nhẹ, nhóm tab |
+| `bg.inverse` / `on-inverse` / `on-inverse-muted` | `#0B1020` / `#F6F7FB` / `#B4BCCF` | chân trang, khối kêu gọi, cột giới thiệu trang đăng nhập |
+| `border.default` | `#E2E6EF` | viền thẻ, đường kẻ (trang trí, không dùng cho ranh giới điều khiển) |
+| `border.control` | `#6B7489` | viền ô nhập, checkbox, radio (≥ 3:1 trên trắng) |
+| `text.primary` / `text.secondary` / `text.placeholder` | `#0B1020` / `#4A5468` / `#6B7489` | nội dung / mô tả / gợi ý |
 
 **Thương hiệu và ngữ nghĩa**
 
-| Token | Nền | Chữ/biểu tượng | Tương phản chữ |
-|---|---|---|---|
-| `primary` | `#2563EB` (hover `#1D4ED8`) | `#FFFFFF` | 5,17 / 6,70 |
-| `success.soft` | `#DCFCE7` | `#166534` | 6,49 |
-| `warning.soft` | `#FEF3C7` | `#92400E` | 6,37 |
-| `danger.soft` | `#FEE2E2` | `#991B1B` | 6,80 |
-| `info.soft` | `#DBEAFE` | `#1E40AF` | 7,15 |
-| `danger` (nút nguy hiểm) | `#DC2626` | `#FFFFFF` | 4,83 |
+| Token | Nền | Chữ/biểu tượng |
+|---|---|---|
+| `primary` (hover `#4338CA`) | `#4F46E5` | `#FFFFFF` |
+| `primary-soft` | `#EEF0FF` | `#3730A3` |
+| `accent` / `accent-soft` | `#0D9488` / `#E6F7F5` | `#115E59` |
+| `success` (chấm, đường tiến độ) | `#16A34A` | — |
+| `success.soft` | `#DCFCE7` | `#166534` |
+| `warning.soft` | `#FEF3C7` | `#92400E` |
+| `danger.soft` | `#FEE2E2` | `#991B1B` |
+| `info.soft` | `#DBEAFE` | `#1E40AF` |
+| `danger` (nút nguy hiểm) | `#DC2626` | `#FFFFFF` |
+| `rating` (sao, trang trí kèm chữ) | `#F59E0B` | — |
 
 Quy tắc dùng màu:
 - Màu chủ đạo `primary` chỉ cho **một hành động chính mỗi màn hình** và liên kết.
@@ -49,11 +52,11 @@ Quy tắc dùng màu:
 - **Thang chữ cố định** (px / dòng): `xs 12/16`, `sm 14/20`, `base 16/24`, `lg 18/28`, `xl 20/28`, `2xl 24/32`, `3xl 30/36`. Nội dung chính tối thiểu 16px trên điện thoại.
 - **Độ đậm**: 400 thường, 500 nhãn, 600 tiêu đề.
 - **Khoảng cách**: thang 4px (`1=4, 2=8, 3=12, 4=16, 6=24, 8=32, 12=48`). Không giá trị ngoài thang.
-- **Bo góc**: `sm 6`, `md 8` (mặc định), `lg 12` (thẻ lớn, hộp thoại), `full` (huy hiệu, avatar).
-- **Bóng**: chỉ ba mức (`none`, `sm` cho thẻ nổi nhẹ, `md` cho menu/hộp thoại). Ưu tiên viền hơn bóng.
+- **Bo góc**: `sm 6`, `md 8`, `lg 12` (nút, ô nhập), `xl 16` (thẻ), `2xl 24` (hộp thoại, khối lớn), `full` (huy hiệu, avatar).
+- **Bóng**: bốn mức (`none`, `sm` thẻ, `md` menu/khung nổi, `lg` thẻ đang rê chuột/hộp thoại). Ưu tiên viền hơn bóng.
 - **Chuyển động**: 150ms cho tương tác nhỏ, 250ms cho hộp thoại/ngăn kéo; tôn trọng `prefers-reduced-motion`.
 - **Mục tiêu chạm**: tối thiểu 44×44px trên điện thoại.
-- **Biểu tượng**: một bộ duy nhất (Lucide), nét 1,5–2px, cỡ 16/20/24.
+- **Biểu tượng**: một bộ duy nhất (Lucide, qua `web/src/ui/icons.ts`), nét 1,5–2px, cỡ 16/20/24; luôn `aria-hidden` khi đi kèm chữ.
 
 ## 4. Bố cục đáp ứng
 

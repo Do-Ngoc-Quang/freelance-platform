@@ -1,15 +1,19 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { ApiError } from '@/lib/api';
 import { call } from '@/lib/client';
-import { AVAILABILITY, ratingText } from '@/lib/profile';
+import { AVAILABILITY } from '@/lib/profile';
 import { currentUserId } from '@/lib/session';
 import type { FreelancerProfile } from '@/lib/types';
+import { Avatar } from './Avatar';
+import { ButtonLink } from './Button';
 import { Card } from './Card';
+import { Clock, Wallet } from './icons';
 import { MoneyAmount } from './MoneyAmount';
+import { RatingStars } from './RatingStars';
 import { ReviewsList } from './ReviewsList';
 import { Skeleton } from './Skeleton';
+import { TagList } from './Tag';
 import { Toast } from './Toast';
 
 export function FreelancerProfileView({ id }: { id: string }) {
@@ -22,22 +26,53 @@ export function FreelancerProfileView({ id }: { id: string }) {
       .catch((e) => setErr(e instanceof ApiError ? (e.status === 404 ? 'Không tìm thấy freelancer này' : e.message) : 'Không kết nối được máy chủ'));
   }, [id]);
   if (err) return <Toast kind="danger" message={err} />;
-  if (!p) return <Skeleton className="h-40 w-full" />;
+  if (!p) return <Skeleton className="h-56 w-full" />;
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <Card>
-        <h1 className="text-2xl font-semibold text-text-primary">{p.full_name}</h1>
-        <p className="mt-1 text-text-primary">{p.headline || 'Chưa có tiêu đề hồ sơ'}</p>
-        <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-secondary">
-          <span>{AVAILABILITY[p.availability] ?? p.availability}</span>
-          {p.hourly_rate != null && <span><MoneyAmount amount={Number(p.hourly_rate)} />/giờ</span>}
-          <span>Đánh giá: {p.rating_count > 0 ? ratingText(p.rating_avg) : 'chưa có'}</span>
-        </p>
-        {p.skills.length > 0 && <p className="mt-3 text-sm text-text-secondary">Kỹ năng: {p.skills.join(', ')}</p>}
-        {p.bio && <p className="mt-3 whitespace-pre-wrap text-text-primary">{p.bio}</p>}
-        {mine && <p className="mt-4"><Link href="/profile" className="text-primary underline">Sửa hồ sơ</Link></p>}
-      </Card>
-      <ReviewsList userId={id} />
+    <div className="grid gap-6 lg:grid-cols-3">
+      <div className="flex flex-col gap-6 lg:col-span-2">
+        <Card padding="lg" className="relative overflow-hidden">
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-20 bg-linear-to-r from-primary-soft to-accent-soft" />
+          <div className="relative flex flex-col gap-4 pt-6 sm:flex-row sm:items-end">
+            <span className="rounded-full ring-4 ring-bg-surface"><Avatar name={p.full_name} size="lg" /></span>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-2xl font-bold text-text-primary">{p.full_name}</h1>
+              <p className="mt-1 text-text-secondary">{p.headline || 'Chưa có tiêu đề hồ sơ'}</p>
+            </div>
+            {mine && <ButtonLink href="/profile" variant="secondary" size="sm">Sửa hồ sơ</ButtonLink>}
+          </div>
+          {p.bio && (
+            <div className="relative mt-6 border-t border-border-default pt-6">
+              <h2 className="text-base font-semibold text-text-primary">Giới thiệu</h2>
+              <p className="mt-2 whitespace-pre-wrap text-text-primary">{p.bio}</p>
+            </div>
+          )}
+        </Card>
+        <ReviewsList userId={id} />
+      </div>
+      <aside className="flex flex-col gap-4">
+        <Card>
+          <dl className="flex flex-col gap-4 text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <dt className="inline-flex items-center gap-2 text-text-secondary"><Wallet aria-hidden="true" className="size-4" />Giá theo giờ</dt>
+              <dd className="font-semibold text-text-primary">{p.hourly_rate != null ? <MoneyAmount amount={Number(p.hourly_rate)} /> : 'Thoả thuận'}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="inline-flex items-center gap-2 text-text-secondary"><Clock aria-hidden="true" className="size-4" />Tình trạng</dt>
+              <dd className="font-medium text-text-primary">{AVAILABILITY[p.availability] ?? p.availability}</dd>
+            </div>
+            <div className="flex flex-col gap-1 border-t border-border-default pt-4">
+              <dt className="text-text-secondary">Đánh giá</dt>
+              <dd><RatingStars value={p.rating_avg} count={p.rating_count} /></dd>
+            </div>
+          </dl>
+        </Card>
+        {p.skills.length > 0 && (
+          <Card>
+            <h2 className="mb-3 text-base font-semibold text-text-primary">Kỹ năng</h2>
+            <TagList items={p.skills} hrefFor={(s) => `/jobs?skill=${encodeURIComponent(s)}`} />
+          </Card>
+        )}
+      </aside>
     </div>
   );
 }

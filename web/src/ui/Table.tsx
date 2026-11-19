@@ -8,19 +8,19 @@ interface Props<T> { caption: string; columns: Column<T>[]; rows: T[]; rowKey: (
 export function Table<T>({ caption, columns, rows, rowKey, empty }: Props<T>) {
   if (rows.length === 0 && empty) return <>{empty}</>;
   return (
-    <div className="overflow-x-auto rounded-lg border border-border-default bg-bg-surface">
+    <div className="overflow-x-auto rounded-xl border border-border-default bg-bg-surface shadow-sm">
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="bg-bg-subtle text-text-secondary">
+        <thead className="bg-bg-subtle text-xs uppercase tracking-wide text-text-secondary">
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" className={`px-4 py-3 font-medium ${c.align === 'right' ? 'text-right' : 'text-left'}`}>{c.header}</th>
+              <th key={c.key} scope="col" className={`px-4 py-3 font-semibold ${c.align === 'right' ? 'text-right' : 'text-left'}`}>{c.header}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={rowKey(r)} className="border-t border-border-default">
+            <tr key={rowKey(r)} className="border-t border-border-default transition-colors duration-fast hover:bg-bg-subtle">
               {columns.map((c) => (
                 <td key={c.key} className={`px-4 py-3 text-text-primary ${c.align === 'right' ? 'text-right' : 'text-left'}`}>{c.cell(r)}</td>
               ))}

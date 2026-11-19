@@ -16,7 +16,7 @@ export function Tabs({ tabs, initial }: { tabs: Tab[]; initial?: string }) {
   };
   return (
     <div>
-      <div role="tablist" className="flex gap-1 border-b border-border-default">
+      <div role="tablist" className="inline-flex max-w-full gap-1 overflow-x-auto rounded-lg bg-bg-subtle p-1">
         {tabs.map((t, i) => {
           const sel = t.id === active;
           return (
@@ -30,7 +30,9 @@ export function Tabs({ tabs, initial }: { tabs: Tab[]; initial?: string }) {
               tabIndex={sel ? 0 : -1}
               onClick={() => setActive(t.id)}
               onKeyDown={(e) => onKey(e, i)}
-              className={`min-h-11 px-4 text-sm font-medium ${sel ? 'border-b-2 border-primary text-primary' : 'text-text-secondary hover:text-text-primary'}`}
+              className={`min-h-10 whitespace-nowrap rounded-md px-4 text-sm font-medium transition-colors duration-fast ${
+                sel ? 'bg-bg-surface text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
+              }`}
             >
               {t.label}
             </button>
@@ -38,7 +40,7 @@ export function Tabs({ tabs, initial }: { tabs: Tab[]; initial?: string }) {
         })}
       </div>
       {tabs.map((t) => (
-        <div key={t.id} id={`${base}-panel-${t.id}`} role="tabpanel" aria-labelledby={`${base}-tab-${t.id}`} hidden={t.id !== active} className="pt-4">
+        <div key={t.id} id={`${base}-panel-${t.id}`} role="tabpanel" aria-labelledby={`${base}-tab-${t.id}`} hidden={t.id !== active} className="pt-5">
           {t.content}
         </div>
       ))}

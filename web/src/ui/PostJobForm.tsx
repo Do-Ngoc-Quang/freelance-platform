@@ -4,8 +4,10 @@ import { ApiError } from '@/lib/api';
 import { call } from '@/lib/client';
 import { toJobPayload, validateJob } from '@/lib/milestones';
 import { Button } from './Button';
-import { Field } from './Field';
+import { Field, TextAreaField } from './Field';
 import { Toast } from './Toast';
+import { Card, CardHeader } from './Card';
+import { Sparkles, Wallet } from './icons';
 
 export function PostJobForm({ onDone }: { onDone?: (id: string) => void }) {
   const [v, setV] = useState({ title: '', description: '', budgetMin: '', budgetMax: '', skills: '' });
@@ -28,22 +30,38 @@ export function PostJobForm({ onDone }: { onDone?: (id: string) => void }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-2xl flex-col gap-4" aria-label="Đăng việc">
-      <Field label="Tiêu đề" value={v.title} error={errors.title} onChange={(e) => set('title', e.target.value)} />
-      <div className="flex flex-col gap-1">
-        <label htmlFor="desc" className="text-sm font-medium text-text-primary">Mô tả</label>
-        <textarea id="desc" rows={6} value={v.description} onChange={(e) => set('description', e.target.value)}
-          aria-invalid={errors.description ? true : undefined} aria-describedby={errors.description ? 'desc-err' : undefined}
-          className={`rounded-md border bg-bg-surface p-3 text-base text-text-primary ${errors.description ? 'border-danger' : 'border-border-control'}`} />
-        {errors.description && <p id="desc-err" className="text-sm text-on-danger-soft">Lỗi: {errors.description}</p>}
+    <form onSubmit={submit} noValidate className="grid items-start gap-6 lg:grid-cols-3" aria-label="Đăng việc">
+      <div className="flex flex-col gap-6 lg:col-span-2">
+        <Card padding="lg" className="flex flex-col gap-5">
+          <CardHeader title="Nội dung công việc" description="Tiêu đề ngắn gọn, mô tả nêu rõ phạm vi, sản phẩm bàn giao và tiêu chí nghiệm thu." />
+          <Field label="Tiêu đề" placeholder="Ví dụ: Xây dựng API quản lý đơn hàng bằng NestJS" value={v.title} error={errors.title} onChange={(e) => set('title', e.target.value)} />
+          <TextAreaField id="desc" label="Mô tả" rows={8} value={v.description} error={errors.description} onChange={(e) => set('description', e.target.value)} />
+          <Field label="Kỹ năng" hint="Cách nhau bằng dấu phẩy, ví dụ: NestJS, PostgreSQL" value={v.skills} onChange={(e) => set('skills', e.target.value)} />
+        </Card>
+        <Card padding="lg" className="flex flex-col gap-5">
+          <CardHeader title="Ngân sách" description="Khoảng giá giúp freelancer đề xuất sát thực tế." />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Ngân sách tối thiểu (₫)" icon={<Wallet />} inputMode="numeric" value={v.budgetMin} error={errors.budgetMin} onChange={(e) => set('budgetMin', e.target.value)} />
+            <Field label="Ngân sách tối đa (₫)" icon={<Wallet />} inputMode="numeric" value={v.budgetMax} error={errors.budgetMax} onChange={(e) => set('budgetMax', e.target.value)} />
+          </div>
+        </Card>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Ngân sách tối thiểu (₫)" inputMode="numeric" value={v.budgetMin} error={errors.budgetMin} onChange={(e) => set('budgetMin', e.target.value)} />
-        <Field label="Ngân sách tối đa (₫)" inputMode="numeric" value={v.budgetMax} error={errors.budgetMax} onChange={(e) => set('budgetMax', e.target.value)} />
-      </div>
-      <Field label="Kỹ năng" hint="Cách nhau bằng dấu phẩy, ví dụ: NestJS, PostgreSQL" value={v.skills} onChange={(e) => set('skills', e.target.value)} />
-      {msg && <Toast kind="danger" message={msg} />}
-      <Button type="submit" loading={busy}>Đăng việc</Button>
+      <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
+        <Card>
+          <h2 className="text-base font-semibold text-text-primary">Sẵn sàng đăng?</h2>
+          <p className="mt-1 text-sm text-text-secondary">Việc sẽ hiện ngay trong danh sách việc làm. Bạn có thể đóng việc bất cứ lúc nào.</p>
+          {msg && <div className="mt-4"><Toast kind="danger" message={msg} /></div>}
+          <Button type="submit" loading={busy} className="mt-5 w-full">Đăng việc</Button>
+        </Card>
+        <div className="rounded-xl border border-border-default bg-primary-soft p-4 text-sm text-on-primary-soft">
+          <p className="flex items-center gap-2 font-semibold"><Sparkles aria-hidden="true" className="size-4" />Mẹo viết mô tả tốt</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>Nêu công nghệ đang dùng và môi trường triển khai.</li>
+            <li>Liệt kê sản phẩm bàn giao cụ thể.</li>
+            <li>Ghi tiêu chí để bạn duyệt từng milestone.</li>
+          </ul>
+        </div>
+      </aside>
     </form>
   );
 }

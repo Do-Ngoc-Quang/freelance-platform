@@ -12,6 +12,7 @@ import { MoneyAmount } from './MoneyAmount';
 import { Skeleton } from './Skeleton';
 import { StatusBadge } from './StatusBadge';
 import { Toast } from './Toast';
+import { ButtonLink } from './Button';
 
 /** Các proposal freelancer đã gửi, kèm trạng thái. */
 export function MyProposalsView() {
@@ -24,17 +25,20 @@ export function MyProposalsView() {
   }, []);
   if (err) return <Toast kind="danger" message={err} />;
   if (!items) return <Skeleton className="h-32 w-full" />;
-  if (items.length === 0) return <EmptyState title="Bạn chưa gửi proposal nào" description="Vào danh sách việc làm và gửi đề xuất cho việc phù hợp." action={<Link href="/jobs" className="text-primary underline">Xem việc làm</Link>} />;
+  if (items.length === 0) return <EmptyState title="Bạn chưa gửi proposal nào" description="Vào danh sách việc làm và gửi đề xuất cho việc phù hợp." action={<ButtonLink href="/jobs" variant="soft">Xem việc làm</ButtonLink>} />;
   return (
     <ul className="flex max-w-3xl flex-col gap-3">
       {items.map((p) => (
-        <li key={p.id}><Card>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Link href={`/jobs/${p.job_id}`} className="font-medium text-primary underline">{p.job_title}</Link>
-            <span className="flex items-center gap-3"><MoneyAmount amount={Number(p.bid_amount)} /><StatusBadge kind="proposal" value={p.status} /></span>
+        <li key={p.id}><Card interactive className="group">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <Link href={`/jobs/${p.job_id}`} className="font-semibold text-text-primary after:absolute after:inset-0 after:rounded-xl group-hover:text-primary">{p.job_title}</Link>
+            <StatusBadge kind="proposal" value={p.status} />
           </div>
-          <p className="mt-1 text-sm text-text-secondary">Gửi ngày {formatDate(p.created_at)}</p>
-          <p className="mt-2 whitespace-pre-wrap text-sm text-text-secondary">{p.cover_letter}</p>
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-secondary">
+            <span>Giá chào <MoneyAmount amount={Number(p.bid_amount)} className="font-semibold text-text-primary" /></span>
+            <span>Gửi ngày {formatDate(p.created_at)}</span>
+          </p>
+          <p className="mt-3 line-clamp-3 whitespace-pre-wrap text-sm text-text-secondary">{p.cover_letter}</p>
         </Card></li>
       ))}
     </ul>

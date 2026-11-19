@@ -7,6 +7,8 @@ import type { ChatMessage } from '@/lib/types';
 import { Button } from './Button';
 import { EmptyState } from './EmptyState';
 import { Toast } from './Toast';
+import { TextAreaField } from './Field';
+import { MessageSquare, RefreshCw, Send } from './icons';
 
 /** Chat theo job giữa chủ job và một freelancer. Chủ job phải truyền `freelancerId`; freelancer thì không. */
 export function ChatPanel({ jobId, freelancerId, title = 'Trò chuyện' }: { jobId: string; freelancerId?: string; title?: string }) {
@@ -32,15 +34,15 @@ export function ChatPanel({ jobId, freelancerId, title = 'Trò chuyện' }: { jo
   return (
     <section aria-label={title} className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-semibold text-text-primary">{title}</h3>
-        <Button variant="ghost" size="sm" onClick={() => load()}>Làm mới</Button>
+        <h3 className="flex items-center gap-2 text-base font-semibold text-text-primary"><MessageSquare aria-hidden="true" className="size-4 text-primary" />{title}</h3>
+        <Button variant="ghost" size="sm" onClick={() => load()}><RefreshCw aria-hidden="true" />Làm mới</Button>
       </div>
       {err && <Toast kind="danger" message={err} />}
-      {items && items.length === 0 && <EmptyState title="Chưa có tin nhắn" description="Gửi tin nhắn đầu tiên để bắt đầu trao đổi." />}
+      {items && items.length === 0 && <EmptyState icon={<MessageSquare />} title="Chưa có tin nhắn" description="Gửi tin nhắn đầu tiên để bắt đầu trao đổi." />}
       {items && items.length > 0 && (
-        <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto" aria-live="polite">
+        <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto rounded-xl bg-bg-subtle p-3" aria-live="polite">
           {items.map((m) => (
-            <li key={m.id} className={`max-w-[85%] rounded-md px-3 py-2 text-sm ${m.sender_id === me ? 'self-end bg-info-soft text-on-info-soft' : 'self-start bg-bg-subtle text-text-primary'}`}>
+            <li key={m.id} className={`max-w-[85%] px-4 py-2 text-sm shadow-sm ${m.sender_id === me ? 'self-end rounded-2xl rounded-br-sm bg-primary text-on-primary' : 'self-start rounded-2xl rounded-bl-sm bg-bg-surface text-text-primary'}`}>
               <span className="sr-only">{m.sender_id === me ? 'Bạn: ' : 'Đối tác: '}</span>
               <span className="whitespace-pre-wrap">{m.body}</span>
             </li>
@@ -48,11 +50,10 @@ export function ChatPanel({ jobId, freelancerId, title = 'Trò chuyện' }: { jo
         </ul>
       )}
       <form onSubmit={send} className="flex items-end gap-2" aria-label="Soạn tin nhắn">
-        <div className="flex flex-1 flex-col gap-1">
-          <label htmlFor={`msg-${freelancerId ?? 'me'}`} className="text-sm font-medium text-text-primary">Tin nhắn</label>
-          <textarea id={`msg-${freelancerId ?? 'me'}`} rows={2} maxLength={5000} value={text} onChange={(e) => setText(e.target.value)} className="rounded-md border border-border-control bg-bg-surface p-3 text-base text-text-primary" />
+        <div className="flex-1">
+          <TextAreaField id={`msg-${freelancerId ?? 'me'}`} label="Tin nhắn" rows={2} maxLength={5000} value={text} onChange={(e) => setText(e.target.value)} />
         </div>
-        <Button type="submit" loading={busy}>Gửi</Button>
+        <Button type="submit" loading={busy}><Send aria-hidden="true" />Gửi</Button>
       </form>
     </section>
   );

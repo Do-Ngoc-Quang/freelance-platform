@@ -7,10 +7,20 @@
 }
 
 @layer base {
-  html { color-scheme: light; }
-  body { @apply bg-bg-page text-text-primary font-sans antialiased; }
+  html { color-scheme: light; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-bg-page text-text-primary font-sans antialiased; font-feature-settings: "cv11", "ss01"; }
+  h1, h2, h3 { @apply tracking-tight; }
+  ::selection { @apply bg-primary-soft text-on-primary-soft; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-primary; }
   @media (prefers-reduced-motion: reduce) {
     * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer utilities {
+  /* Lưới chấm trang trí cho vùng hero (chỉ dùng màu token). */
+  .bg-dots {
+    background-image: radial-gradient(var(--color-border-default) 1px, transparent 1px);
+    background-size: 20px 20px;
   }
 }

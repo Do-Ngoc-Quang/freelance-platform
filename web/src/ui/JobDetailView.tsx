@@ -3,16 +3,19 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ApiError } from '@/lib/api';
 import { call } from '@/lib/client';
+import { formatDate } from '@/lib/format';
 import { currentRole, currentUserId, type Role } from '@/lib/session';
 import type { JobDetail, MyProposal } from '@/lib/types';
-import { Button } from './Button';
-import { Card } from './Card';
+import { Button, ButtonLink } from './Button';
+import { Card, CardHeader } from './Card';
 import { ChatPanel } from './ChatPanel';
+import { Clock, ShieldCheck, Star, Wallet } from './icons';
 import { MoneyAmount } from './MoneyAmount';
 import { ProposalForm } from './ProposalForm';
 import { ProposalsPanel } from './ProposalsPanel';
 import { Skeleton } from './Skeleton';
 import { StatusBadge } from './StatusBadge';
+import { TagList } from './Tag';
 import { Toast } from './Toast';
 
 export function JobDetailView({ id }: { id: string }) {
@@ -41,45 +44,76 @@ export function JobDetailView({ id }: { id: string }) {
   }
 
   if (err) return <Toast kind="danger" message={err} />;
-  if (!job) return <Skeleton className="h-40 w-full" />;
+  if (!job) return (
+    <div aria-busy="true" className="grid gap-6 lg:grid-cols-3">
+      <div className="flex flex-col gap-4 lg:col-span-2"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-56 w-full" /></div>
+      <Skeleton className="h-48 w-full" />
+    </div>
+  );
+  const owner = role === 'client' && uid === job.client_id;
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold text-text-primary">{job.title}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-text-secondary">
+        <p className="mb-3 text-sm"><Link href="/jobs" className="font-medium text-text-secondary hover:text-primary">← Việc làm</Link></p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <h1 className="max-w-3xl text-2xl font-bold text-text-primary sm:text-3xl">{job.title}</h1>
           <StatusBadge kind="job" value={job.status} />
-          {job.budget_min != null && job.budget_max != null && (
-            <span>Ngân sách <MoneyAmount amount={Number(job.budget_min)} /> – <MoneyAmount amount={Number(job.budget_max)} /></span>
-          )}
         </div>
-        <p className="mt-2 text-sm"><Link href={`/users/${job.client_id}`} className="text-primary underline">Xem đánh giá về chủ việc</Link></p>
+        <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-text-secondary">
+          <span className="inline-flex items-center gap-1.5"><Clock aria-hidden="true" className="size-4" />Đăng ngày {formatDate(job.created_at)}</span>
+          <Link href={`/users/${job.client_id}`} className="inline-flex min-h-8 items-center gap-1.5 font-medium text-primary hover:underline"><Star aria-hidden="true" className="size-4" />Xem đánh giá về chủ việc</Link>
+        </p>
       </div>
       {msg && <Toast kind={msg.kind} message={msg.text} />}
-      {role === 'client' && uid === job.client_id && job.status === 'open' && (
-        <div><Button variant="secondary" loading={closing} onClick={closeJob}>Đóng việc này</Button></div>
-      )}
-      <Card>
-        <h2 className="mb-2 text-lg font-semibold text-text-primary">Mô tả</h2>
-        <p className="whitespace-pre-wrap text-text-primary">{job.description}</p>
-        {job.skills.length > 0 && <p className="mt-3 text-sm text-text-secondary">Kỹ năng: {job.skills.join(', ')}</p>}
-      </Card>
-      {role === 'freelancer' && mine && (
-        <Card>
-          <h2 className="mb-3 text-lg font-semibold text-text-primary">Proposal của bạn</h2>
-          <p className="flex flex-wrap items-center gap-3"><MoneyAmount amount={Number(mine.bid_amount)} /><StatusBadge kind="proposal" value={mine.status} /></p>
-          <p className="mt-2 whitespace-pre-wrap text-sm text-text-secondary">{mine.cover_letter}</p>
-          <div className="mt-4"><ChatPanel jobId={job.id} title="Trò chuyện với chủ việc" /></div>
-        </Card>
-      )}
-      {job.status === 'open' && role === 'freelancer' && !mine && (
-        <Card><h2 className="mb-3 text-lg font-semibold text-text-primary">Gửi proposal</h2><ProposalForm jobId={job.id} /></Card>
-      )}
-      {role === 'client' && uid === job.client_id && (
-        <ProposalsPanel jobId={job.id} onAccepted={(cid) => window.location.assign(`/contracts/${cid}`)} />
-      )}
-      {job.status === 'open' && !role && (
-        <p className="text-text-secondary"><Link href="/login" className="text-primary underline">Đăng nhập</Link> bằng tài khoản freelancer để gửi proposal.</p>
-      )}
+
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+          <Card padding="lg">
+            <h2 className="mb-3 text-base font-semibold text-text-primary">Mô tả</h2>
+            <p className="whitespace-pre-wrap leading-relaxed text-text-primary">{job.description}</p>
+            {job.skills.length > 0 && (
+              <div className="mt-6 border-t border-border-default pt-5">
+                <h3 className="mb-3 text-sm font-semibold text-text-primary">Kỹ năng</h3>
+                <TagList items={job.skills} hrefFor={(s) => `/jobs?skill=${encodeURIComponent(s)}`} />
+              </div>
+            )}
+          </Card>
+          {role === 'freelancer' && mine && (
+            <Card>
+              <CardHeader title="Proposal của bạn" action={<StatusBadge kind="proposal" value={mine.status} />} />
+              <p className="text-lg font-semibold text-text-primary"><MoneyAmount amount={Number(mine.bid_amount)} /></p>
+              <p className="mt-2 whitespace-pre-wrap text-sm text-text-secondary">{mine.cover_letter}</p>
+              <div className="mt-5 border-t border-border-default pt-5"><ChatPanel jobId={job.id} title="Trò chuyện với chủ việc" /></div>
+            </Card>
+          )}
+          {job.status === 'open' && role === 'freelancer' && !mine && (
+            <Card padding="lg" id="gui-proposal"><CardHeader title="Gửi proposal" description="Giới thiệu ngắn gọn kinh nghiệm liên quan và mức giá bạn đề xuất." /><ProposalForm jobId={job.id} /></Card>
+          )}
+          {owner && <ProposalsPanel jobId={job.id} onAccepted={(cid) => window.location.assign(`/contracts/${cid}`)} />}
+        </div>
+
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
+          <Card>
+            <p className="flex items-center gap-2 text-sm font-medium text-text-secondary"><Wallet aria-hidden="true" className="size-4 text-accent" />Ngân sách</p>
+            <p className="mt-1 text-xl font-bold text-text-primary">
+              {job.budget_min != null && job.budget_max != null
+                ? <><MoneyAmount amount={Number(job.budget_min)} /> – <MoneyAmount amount={Number(job.budget_max)} /></>
+                : 'Thoả thuận'}
+            </p>
+            <div className="mt-5 flex flex-col gap-2">
+              {job.status === 'open' && role === 'freelancer' && !mine && <ButtonLink href="#gui-proposal">Viết proposal</ButtonLink>}
+              {owner && job.status === 'open' && <Button variant="secondary" loading={closing} onClick={closeJob}>Đóng việc này</Button>}
+              {job.status === 'open' && !role && (
+                <p className="text-sm text-text-secondary"><Link href="/login" className="font-medium text-primary underline">Đăng nhập</Link> bằng tài khoản freelancer để gửi proposal.</p>
+              )}
+            </div>
+          </Card>
+          <div className="rounded-xl border border-border-default bg-accent-soft p-4 text-sm text-on-accent-soft">
+            <p className="flex items-center gap-2 font-semibold"><ShieldCheck aria-hidden="true" className="size-4" />Thanh toán an toàn</p>
+            <p className="mt-1">Tiền được nạp theo từng milestone và chỉ chuyển cho freelancer khi khách hàng duyệt.</p>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

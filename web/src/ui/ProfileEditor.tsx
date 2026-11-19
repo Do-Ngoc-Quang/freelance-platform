@@ -7,7 +7,7 @@ import { AVAILABILITY, toProfilePayload, validateProfile, type ProfileErrors, ty
 import { currentRole, currentUserId } from '@/lib/session';
 import type { FreelancerProfile } from '@/lib/types';
 import { Button } from './Button';
-import { Field } from './Field';
+import { Field, SelectField, TextAreaField } from './Field';
 import { Skeleton } from './Skeleton';
 import { Toast } from './Toast';
 
@@ -48,24 +48,18 @@ export function ProfileEditor() {
   if (!v) return msg ? <Toast kind={msg.kind} message={msg.text} /> : <Skeleton className="h-40 w-full" />;
   const set = (k: keyof ProfileValues, val: string) => setV({ ...v, [k]: val });
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-2xl flex-col gap-4" aria-label="Hồ sơ freelancer">
+    <form onSubmit={submit} noValidate className="flex max-w-2xl flex-col gap-5 rounded-xl border border-border-default bg-bg-surface p-5 shadow-sm sm:p-8" aria-label="Hồ sơ freelancer">
       <Field label="Tiêu đề hồ sơ" hint="Ví dụ: Backend developer NestJS, 5 năm kinh nghiệm" value={v.headline} error={errors.headline} onChange={(e) => set('headline', e.target.value)} />
-      <div className="flex flex-col gap-1">
-        <label htmlFor="bio" className="text-sm font-medium text-text-primary">Giới thiệu</label>
-        <textarea id="bio" rows={6} value={v.bio} onChange={(e) => set('bio', e.target.value)} className="rounded-md border border-border-control bg-bg-surface p-3 text-base text-text-primary" />
-      </div>
+      <TextAreaField id="bio" label="Giới thiệu" rows={6} value={v.bio} onChange={(e) => set('bio', e.target.value)} />
       <Field label="Giá theo giờ (₫)" inputMode="numeric" value={v.hourlyRate} error={errors.hourlyRate} onChange={(e) => set('hourlyRate', e.target.value)} />
-      <div className="flex flex-col gap-1">
-        <label htmlFor="avail" className="text-sm font-medium text-text-primary">Trạng thái</label>
-        <select id="avail" value={v.availability} onChange={(e) => set('availability', e.target.value)} className="h-11 rounded-md border border-border-control bg-bg-surface px-3 text-base text-text-primary">
-          {Object.entries(AVAILABILITY).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-        </select>
-      </div>
+      <SelectField id="avail" label="Trạng thái" value={v.availability} onChange={(e) => set('availability', e.target.value)}>
+        {Object.entries(AVAILABILITY).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+      </SelectField>
       <Field label="Kỹ năng" hint="Cách nhau bằng dấu phẩy, ví dụ: NestJS, PostgreSQL" value={v.skills} onChange={(e) => set('skills', e.target.value)} />
       {msg && <Toast kind={msg.kind} message={msg.text} />}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" loading={busy}>Lưu hồ sơ</Button>
-        {uid && <Link href={`/freelancers/${uid}`} className="text-primary underline">Xem hồ sơ công khai</Link>}
+        {uid && <Link href={`/freelancers/${uid}`} className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">Xem hồ sơ công khai</Link>}
       </div>
     </form>
   );

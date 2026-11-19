@@ -1,12 +1,12 @@
 import { adminNav } from '@/lib/nav';
-import { AdminDisputes, AdminShell, UserBadge } from '@/ui';
+import { AdminDisputes, AdminShell, PageHeader, UserBadge } from '@/ui';
 
 export const metadata = { title: 'Tranh chấp · Quản trị' };
 
 export default function Page() {
   return (
     <AdminShell nav={adminNav} current="/admin/disputes" userLabel={<UserBadge />}>
-      <h1 className="mb-4 text-xl font-semibold text-text-primary">Tranh chấp</h1>
+      <PageHeader title="Tranh chấp" description="Các milestone đang tranh chấp chờ phân xử." />
       <AdminDisputes />
     </AdminShell>
   );
