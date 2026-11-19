@@ -28,8 +28,8 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 - [done] (🔴) API hợp đồng và milestone dùng PaymentProvider giả lập (flag `payments.live` tắt) — test trạng thái và sổ cái
 - [todo] (🔴) Tranh chấp và hoàn tiền: máy trạng thái dispute, admin phân xử (hoàn/trả/chia), ghi sổ cái, audit log — test thuộc tính: sổ cái luôn cân bằng
 - [todo] (🔴) Đánh giá hai chiều sau khi hợp đồng hoàn tất — chỉ các bên hợp đồng, mỗi bên một lần
-- [todo] (🔴) Giới hạn tốc độ đăng nhập, đổi mật khẩu, quên mật khẩu (chưa gửi email thật, dùng cổng Mailer giả) — có test
-- [todo] (🟡) Worker phát outbox ra log có cấu trúc và cổng Mailer giả cho thông báo — có test idempotent
+- [done] (🔴) Giới hạn tốc độ đăng nhập, đổi mật khẩu, quên mật khẩu (chưa gửi email thật, dùng cổng Mailer giả) — có test
+- [done] (🟡) Worker phát outbox ra log có cấu trúc và cổng Mailer giả cho thông báo — có test idempotent
 - [todo] (🟡) Lỗi chuẩn RFC 9457 (`application/problem+json`) và phân trang cursor cho danh sách job — cập nhật OpenAPI
 
 ## Cần con người quyết định (agent không tự làm)

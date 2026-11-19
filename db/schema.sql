@@ -251,3 +251,26 @@ DO $$ DECLARE t text; BEGIN
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
   END LOOP;
 END $$;
+
+-- ===== Bảo mật đăng nhập: giới hạn tốc độ và đặt lại mật khẩu =====
+
+-- Mỗi lần đăng nhập sai ghi một dòng; đăng nhập đúng xoá các dòng của email đó.
+CREATE TABLE login_failures (
+  id         bigserial PRIMARY KEY,
+  email      citext NOT NULL,
+  ip         text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX login_failures_email_idx ON login_failures(email, created_at);
+
+-- Chỉ lưu băm SHA-256 của mã đặt lại; mã dùng một lần, hết hạn nhanh.
+CREATE TABLE password_resets (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash text NOT NULL UNIQUE,
+  expires_at timestamptz NOT NULL,
+  used_at    timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE login_failures ENABLE ROW LEVEL SECURITY;
+ALTER TABLE password_resets ENABLE ROW LEVEL SECURITY;
