@@ -1,0 +1,184 @@
+-- Freelance marketplace MVP schema (PostgreSQL 15+)
+-- Money is stored as integer minor units (VND has no decimals; USD cents).
+-- Every money movement is an append-only row in ledger_entries.
+
+CREATE EXTENSION IF NOT EXISTS citext;
+
+CREATE TYPE user_role        AS ENUM ('client', 'freelancer', 'admin');
+CREATE TYPE job_status       AS ENUM ('draft', 'open', 'in_progress', 'closed', 'cancelled');
+CREATE TYPE proposal_status  AS ENUM ('submitted', 'shortlisted', 'accepted', 'rejected', 'withdrawn');
+CREATE TYPE contract_status  AS ENUM ('active', 'completed', 'cancelled', 'disputed');
+CREATE TYPE milestone_status AS ENUM ('pending', 'funded', 'submitted', 'approved', 'released', 'refunded', 'disputed');
+CREATE TYPE dispute_status   AS ENUM ('open', 'under_review', 'resolved_client', 'resolved_freelancer', 'resolved_split');
+CREATE TYPE kyc_status       AS ENUM ('none', 'pending', 'verified', 'rejected');
+
+CREATE TABLE users (
+  id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email          citext NOT NULL UNIQUE,
+  password_hash  text,
+  role           user_role NOT NULL,
+  full_name      text NOT NULL,
+  country_code   char(2) NOT NULL,
+  kyc_status     kyc_status NOT NULL DEFAULT 'none',
+  is_active      boolean NOT NULL DEFAULT true,
+  created_at     timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE freelancer_profiles (
+  user_id        uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  headline       text NOT NULL,
+  bio            text,
+  hourly_rate    bigint CHECK (hourly_rate >= 0),
+  currency       char(3) NOT NULL DEFAULT 'VND',
+  availability   text NOT NULL DEFAULT 'available' CHECK (availability IN ('available','busy','away')),
+  rating_avg     numeric(3,2) NOT NULL DEFAULT 0 CHECK (rating_avg BETWEEN 0 AND 5),
+  rating_count   integer NOT NULL DEFAULT 0 CHECK (rating_count >= 0)
+);
+
+CREATE TABLE skills (
+  id    serial PRIMARY KEY,
+  name  citext NOT NULL UNIQUE
+);
+
+CREATE TABLE freelancer_skills (
+  freelancer_id uuid NOT NULL REFERENCES freelancer_profiles(user_id) ON DELETE CASCADE,
+  skill_id      integer NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
+  PRIMARY KEY (freelancer_id, skill_id)
+);
+CREATE INDEX freelancer_skills_skill_idx ON freelancer_skills(skill_id);
+
+CREATE TABLE portfolio_items (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  freelancer_id uuid NOT NULL REFERENCES freelancer_profiles(user_id) ON DELETE CASCADE,
+  title         text NOT NULL,
+  description   text,
+  file_key      text,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX portfolio_items_freelancer_idx ON portfolio_items(freelancer_id);
+
+CREATE TABLE jobs (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  client_id     uuid NOT NULL REFERENCES users(id),
+  title         text NOT NULL,
+  description   text NOT NULL,
+  budget_min    bigint CHECK (budget_min >= 0),
+  budget_max    bigint CHECK (budget_max >= budget_min),
+  currency      char(3) NOT NULL DEFAULT 'VND',
+  status        job_status NOT NULL DEFAULT 'draft',
+  search        tsvector GENERATED ALWAYS AS (
+                  to_tsvector('simple', coalesce(title,'') || ' ' || coalesce(description,''))
+                ) STORED,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX jobs_open_idx   ON jobs(created_at DESC) WHERE status = 'open';
+CREATE INDEX jobs_client_idx ON jobs(client_id);
+CREATE INDEX jobs_search_idx ON jobs USING gin(search);
+
+CREATE TABLE job_skills (
+  job_id   uuid NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  skill_id integer NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
+  PRIMARY KEY (job_id, skill_id)
+);
+CREATE INDEX job_skills_skill_idx ON job_skills(skill_id);
+
+CREATE TABLE proposals (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id        uuid NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  freelancer_id uuid NOT NULL REFERENCES users(id),
+  cover_letter  text NOT NULL,
+  bid_amount    bigint NOT NULL CHECK (bid_amount > 0),
+  status        proposal_status NOT NULL DEFAULT 'submitted',
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (job_id, freelancer_id)
+);
+CREATE INDEX proposals_freelancer_idx ON proposals(freelancer_id);
+
+CREATE TABLE contracts (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id        uuid NOT NULL REFERENCES jobs(id),
+  proposal_id   uuid NOT NULL UNIQUE REFERENCES proposals(id),
+  client_id     uuid NOT NULL REFERENCES users(id),
+  freelancer_id uuid NOT NULL REFERENCES users(id),
+  currency      char(3) NOT NULL,
+  platform_fee_bps integer NOT NULL CHECK (platform_fee_bps BETWEEN 0 AND 5000),
+  status        contract_status NOT NULL DEFAULT 'active',
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  CHECK (client_id <> freelancer_id)
+);
+CREATE INDEX contracts_client_idx     ON contracts(client_id);
+CREATE INDEX contracts_freelancer_idx ON contracts(freelancer_id);
+
+CREATE TABLE milestones (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  contract_id uuid NOT NULL REFERENCES contracts(id) ON DELETE CASCADE,
+  position    integer NOT NULL CHECK (position > 0),
+  title       text NOT NULL,
+  amount      bigint NOT NULL CHECK (amount > 0),
+  due_date    date,
+  status      milestone_status NOT NULL DEFAULT 'pending',
+  UNIQUE (contract_id, position)
+);
+
+-- Append-only ledger. Never UPDATE or DELETE rows.
+CREATE TABLE ledger_entries (
+  id              bigserial PRIMARY KEY,
+  idempotency_key text NOT NULL UNIQUE,
+  milestone_id    uuid REFERENCES milestones(id),
+  account         text NOT NULL CHECK (account IN ('client','escrow','freelancer','platform_fee','refund')),
+  user_id         uuid REFERENCES users(id),
+  amount          bigint NOT NULL,
+  currency        char(3) NOT NULL,
+  provider_ref    text,
+  created_at      timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX ledger_milestone_idx ON ledger_entries(milestone_id);
+CREATE INDEX ledger_user_idx      ON ledger_entries(user_id);
+
+CREATE TABLE messages (
+  id          bigserial PRIMARY KEY,
+  job_id      uuid REFERENCES jobs(id) ON DELETE CASCADE,
+  contract_id uuid REFERENCES contracts(id) ON DELETE CASCADE,
+  sender_id   uuid NOT NULL REFERENCES users(id),
+  body        text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  CHECK (job_id IS NOT NULL OR contract_id IS NOT NULL)
+);
+CREATE INDEX messages_job_idx      ON messages(job_id, created_at);
+CREATE INDEX messages_contract_idx ON messages(contract_id, created_at);
+
+CREATE TABLE reviews (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  contract_id uuid NOT NULL REFERENCES contracts(id),
+  author_id   uuid NOT NULL REFERENCES users(id),
+  target_id   uuid NOT NULL REFERENCES users(id),
+  rating      smallint NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment     text,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (contract_id, author_id)
+);
+
+CREATE TABLE disputes (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  milestone_id uuid NOT NULL REFERENCES milestones(id),
+  opened_by    uuid NOT NULL REFERENCES users(id),
+  reason       text NOT NULL,
+  status       dispute_status NOT NULL DEFAULT 'open',
+  resolution_note text,
+  resolved_by  uuid REFERENCES users(id),
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  resolved_at  timestamptz
+);
+CREATE UNIQUE INDEX disputes_one_open_idx ON disputes(milestone_id)
+  WHERE status IN ('open','under_review');
+
+CREATE TABLE audit_log (
+  id         bigserial PRIMARY KEY,
+  actor_id   uuid REFERENCES users(id),
+  action     text NOT NULL,
+  entity     text NOT NULL,
+  entity_id  text NOT NULL,
+  detail     jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX audit_entity_idx ON audit_log(entity, entity_id);
