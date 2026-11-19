@@ -43,6 +43,7 @@ export { ReviewsList } from './ReviewsList';
 export { FreelancerProfileView } from './FreelancerProfileView';
 export { UserReviewsView } from './UserReviewsView';
 export { ProfileEditor } from './ProfileEditor';
+export { PortfolioEditor } from './PortfolioEditor';
 export { FreelancersBrowser } from './FreelancersBrowser';
 export { ChatPanel } from './ChatPanel';
 export { MyProposalsView } from './MyProposalsView';

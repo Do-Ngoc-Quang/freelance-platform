@@ -13,7 +13,8 @@ export interface FreelancerRow {
   id: string; full_name: string; headline: string; hourly_rate: string | number | null; currency: string;
   availability: string; rating_avg: string | number; rating_count: number; skills: string[];
 }
-export interface FreelancerProfile extends FreelancerRow { bio: string | null }
+export interface PortfolioItem { id: string; title: string; description: string | null; created_at: string }
+export interface FreelancerProfile extends FreelancerRow { bio: string | null; portfolio?: PortfolioItem[] }
 export interface ReviewItem { id: string; contract_id: string; author_id: string; author_name: string; rating: number; comment: string | null; created_at: string }
 export interface ReviewsResult { count: number; average: number | null; reviews: ReviewItem[] }
 export interface MyProposal {
