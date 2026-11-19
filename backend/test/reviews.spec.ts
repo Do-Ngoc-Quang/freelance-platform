@@ -60,7 +60,25 @@ describe('đánh giá hai chiều', () => {
   it('xem đánh giá và điểm trung bình công khai', async () => {
     const s = await contract(true);
     await http().post(`/contracts/${s.cid}/reviews`).set(auth(s.client)).send({ rating: 4 });
+    // Chống đánh giá trả đũa: chưa hiện khi bên kia chưa đánh giá và chưa đủ 14 ngày.
+    expect((await http().get(`/users/${s.freeId}/reviews`)).body).toMatchObject({ count: 0, average: null });
+    await http().post(`/contracts/${s.cid}/reviews`).set(auth(s.free)).send({ rating: 2 });
     const r = await http().get(`/users/${s.freeId}/reviews`);
     expect(r.body).toMatchObject({ count: 1, average: 4 });
+    expect((await http().get(`/users/${s.clientId}/reviews`)).body).toMatchObject({ count: 1, average: 2 });
+  });
+
+  it('đánh giá một chiều tự hiện sau 14 ngày; trả lời công khai đúng một lần', async () => {
+    const s = await contract(true);
+    const a = (await http().post(`/contracts/${s.cid}/reviews`).set(auth(s.client)).send({ rating: 5, comment: 'Tốt' })).body;
+    // chưa lộ: người được đánh giá không trả lời được
+    expect((await http().post(`/reviews/${a.id}/reply`).set(auth(s.free)).send({ reply: 'Cảm ơn bạn' })).status).toBe(409);
+    await db.query(`UPDATE reviews SET created_at = now() - interval '15 days' WHERE id=$1`, [a.id]);
+    expect((await http().get(`/users/${s.freeId}/reviews`)).body.count).toBe(1);
+    expect((await http().post(`/reviews/${a.id}/reply`).set(auth(s.client)).send({ reply: 'Tự trả lời' })).status).toBe(403);
+    expect((await http().post(`/reviews/${a.id}/reply`).set(auth(s.free)).send({ reply: 'Cảm ơn bạn' })).status).toBe(201);
+    expect((await http().post(`/reviews/${a.id}/reply`).set(auth(s.free)).send({ reply: 'Lần hai' })).status).toBe(409);
+    expect((await http().get(`/users/${s.freeId}/reviews`)).body.reviews[0].reply).toBe('Cảm ơn bạn');
+    expect((await db.query(`SELECT 1 FROM outbox WHERE event_type='review.replied'`)).rowCount).toBe(1);
   });
 });

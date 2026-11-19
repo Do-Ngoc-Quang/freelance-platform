@@ -10,6 +10,8 @@ import { Button, ButtonLink } from './Button';
 import { Card, CardHeader } from './Card';
 import { Check, Gavel, MessageSquare, Paperclip, Star, UserRound } from './icons';
 import { ContractChat } from './ContractChat';
+import { ContractTimeline } from './ContractTimeline';
+import { ReceiptButton } from './ReceiptButton';
 import { Progress } from './Progress';
 import { Field, TextAreaField } from './Field';
 import { Modal } from './Modal';
@@ -127,6 +129,7 @@ export function ContractView({ id }: { id: string }) {
                         </div>
                         <StatusBadge kind="milestone" value={m.status} />
                       </div>
+                      {['funded', 'submitted', 'released', 'refunded', 'disputed'].includes(m.status) && <div className="mt-2"><ReceiptButton milestoneId={m.id} title={m.title} /></div>}
                       {(a || (active && canRequestChanges(role, m.status, m.revision_count ?? 0)) || (active && canDispute(m.status) && role !== 'admin')) && (
                         <div className="mt-4 flex flex-wrap gap-2">
                           {a && <Button loading={busy === m.id} onClick={() => (a.action === 'submit' ? (setSubmitFor(m.id), setNote(''), setFile(null), setFileErr(null)) : run(m.id, a.action))}>{a.label}</Button>}
@@ -156,6 +159,7 @@ export function ContractView({ id }: { id: string }) {
               <div className="flex justify-between gap-3"><dt className="text-text-secondary">Chưa nạp</dt><dd className="font-medium text-text-primary"><MoneyAmount amount={sumOf('pending')} currency={c.currency} /></dd></div>
             </dl>
           </Card>
+          <ContractTimeline contractId={c.id} currency={c.currency} version={ms.map((m) => m.status).join()} />
           {role !== 'admin' && canCancelContract(c.status, ms) && <Button variant="danger" onClick={cancelContract}>Hủy hợp đồng</Button>}
           <div className="rounded-xl border border-border-default bg-bg-subtle p-4 text-sm text-text-secondary">
             <p className="flex items-center gap-2 font-semibold text-text-primary"><Gavel aria-hidden="true" className="size-4" />Có vướng mắc?</p>

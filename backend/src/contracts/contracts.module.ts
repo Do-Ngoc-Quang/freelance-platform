@@ -7,6 +7,7 @@ import { enqueueEvent } from '../outbox';
 import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth';
 import { FilesService } from '../files';
 import { LedgerService, PAYMENT_PROVIDER, PaymentProvider, PaymentsModule } from '../payments';
+import { applyPromo, InsightsController, InsightsService } from './insights';
 import { canApply, MAX_REVISIONS, MilestoneAction } from './milestone-machine';
 
 class MilestoneDto {
@@ -21,6 +22,8 @@ class SubmitDto {
 }
 class RevisionDto { @IsString() @MinLength(5) @MaxLength(1000) note: string; }
 class AcceptDto {
+  /** Mã giảm phí (tùy chọn); phí hiệu lực lưu vào hợp đồng. */
+  @IsOptional() @Matches(/^[A-Za-z0-9_-]{3,32}$/) promoCode?: string;
   @IsArray() @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => MilestoneDto) milestones: MilestoneDto[];
 }
 
@@ -56,10 +59,11 @@ export class ContractsService {
       const job = await c.query(`UPDATE jobs SET status='in_progress' WHERE id=$1 AND status='open' RETURNING id`, [p.job_id]);
       if (!job.rowCount) throw new ConflictException('Việc không còn mở');
       await c.query(`UPDATE proposals SET status='accepted' WHERE id=$1`, [proposalId]);
+      const { feeBps: fee, code: promo } = await applyPromo(c, clientId, feeBps(), d.promoCode);
       const ct = await c.query(
-        `INSERT INTO contracts(job_id,proposal_id,client_id,freelancer_id,currency,platform_fee_bps)
-         VALUES($1,$2,$3,$4,$5,$6) RETURNING id`,
-        [p.job_id, proposalId, clientId, p.freelancer_id, p.currency, feeBps()]);
+        `INSERT INTO contracts(job_id,proposal_id,client_id,freelancer_id,currency,platform_fee_bps,promo_code)
+         VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
+        [p.job_id, proposalId, clientId, p.freelancer_id, p.currency, fee, promo]);
       let pos = 1;
       for (const m of d.milestones) {
         await c.query(
@@ -255,5 +259,5 @@ export class DueReminderScheduler implements OnApplicationBootstrap, OnApplicati
   onApplicationShutdown() { if (this.timer) clearInterval(this.timer); }
 }
 
-@Module({ imports: [PaymentsModule], providers: [ContractsService, DueReminderScheduler], controllers: [ContractsController] })
+@Module({ imports: [PaymentsModule], providers: [ContractsService, InsightsService, DueReminderScheduler], controllers: [ContractsController, InsightsController] })
 export class ContractsModule {}

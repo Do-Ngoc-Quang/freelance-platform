@@ -13,6 +13,7 @@ import { Clock, ShieldCheck, Star, Wallet } from './icons';
 import { MoneyAmount } from './MoneyAmount';
 import { ProposalForm } from './ProposalForm';
 import { ReportButton } from './ReportButton';
+import { SaveButton } from './SaveButton';
 import { ProposalsPanel } from './ProposalsPanel';
 import { Skeleton } from './Skeleton';
 import { StatusBadge } from './StatusBadge';
@@ -114,6 +115,7 @@ export function JobDetailView({ id }: { id: string }) {
               {owner && job.status === 'open' && <ButtonLink href={`/jobs/${job.id}/edit`} variant="secondary">Sửa việc</ButtonLink>}
               {owner && job.status === 'open' && <Button variant="secondary" loading={closing} onClick={closeJob}>Đóng việc này</Button>}
               {owner && job.status === 'open' && <Button variant="ghost" loading={closing} onClick={cancelJob}>Hủy việc</Button>}
+              {role && role !== 'admin' && !owner && <SaveButton kind="job" id={job.id} />}
               {role && role !== 'admin' && !owner && <ReportButton targetType="job" targetId={job.id} label="Báo cáo việc này" />}
               {job.status === 'open' && !role && (
                 <p className="text-sm text-text-secondary"><Link href="/login" className="font-medium text-primary underline">Đăng nhập</Link> bằng tài khoản freelancer để gửi báo giá.</p>

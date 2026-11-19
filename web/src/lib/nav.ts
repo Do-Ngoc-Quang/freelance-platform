@@ -8,6 +8,8 @@ export const appNav: NavItem[] = [
   { href: '/jobs/new', label: 'Đăng việc', icon: 'post', group: 'Làm việc', roles: ['client'] },
   { href: '/proposals', label: 'Báo giá của tôi', short: 'Báo giá', icon: 'proposals', group: 'Làm việc', roles: ['freelancer'] },
   { href: '/freelancers', label: 'Tìm freelancer', short: 'Freelancer', icon: 'freelancers', group: 'Làm việc', roles: ['client'] },
+  { href: '/invites', label: 'Lời mời báo giá', short: 'Lời mời', icon: 'proposals', group: 'Làm việc', roles: ['freelancer'] },
+  { href: '/saved', label: 'Đã lưu', icon: 'freelancers', group: 'Làm việc', roles: ['client', 'freelancer'] },
   { href: '/notifications', label: 'Thông báo', icon: 'notifications', group: 'Làm việc' },
   { href: '/profile', label: 'Hồ sơ của tôi', short: 'Hồ sơ', icon: 'profile', group: 'Tài khoản', roles: ['freelancer'] },
   { href: '/settings/password', label: 'Mật khẩu', icon: 'password', group: 'Tài khoản' },
@@ -16,5 +18,6 @@ export const appNav: NavItem[] = [
 export const adminNav: NavItem[] = [
   { href: '/admin/disputes', label: 'Tranh chấp', icon: 'disputes', group: 'Quản trị' },
   { href: '/admin/reports', label: 'Báo cáo vi phạm', short: 'Báo cáo', icon: 'reports', group: 'Quản trị' },
+  { href: '/admin/promos', label: 'Mã giảm phí', short: 'Giảm phí', icon: 'data', group: 'Quản trị' },
   { href: '/jobs', label: 'Việc làm', icon: 'jobs', group: 'Quản trị' },
 ];

@@ -6,6 +6,7 @@ import {
   AdminShell, AppShell, Button, Card, EmptyState, Field, FlowShell, JobCard, Modal, MoneyAmount, Pagination,
   PublicShell, StatusBadge, Table, Tabs, Toast, RegisterForm, DataSettings, LoginForm, ProposalForm, JobsBrowser, PostJobForm, ProposalsPanel, ForgotPasswordForm, ResetPasswordForm, ChangePasswordForm, ReviewForm, AdminDisputes, UserBadge, JobDetailView, DashboardView, ContractView, LegalDocument, Checkbox,
   ReviewsList, FreelancerProfileView, UserReviewsView, ProfileEditor, FreelancersBrowser, ChatPanel, MyProposalsView, NotificationsView, FilterBar, ReportButton, ContractChat, AdminReports, KycCard,
+  SaveButton, SavedView, InvitesView, InviteButton, RecommendedJobs, ContractTimeline, ReceiptButton, NotificationPrefs, AdminPromos,
 } from './index';
 
 const nav = [{ href: '/a', label: 'Tổng quan' }, { href: '/b', label: 'Job' }];
@@ -33,6 +34,15 @@ describe('axe: không có vi phạm khả năng truy cập', () => {
     ['Pagination', <Pagination key="pg" page={2} totalPages={3} hrefFor={(p) => `?p=${p}`} />],
     ['EmptyState', <EmptyState key="e" title="Chưa có" description="Mô tả" />],
     ['JobCard', <JobCard key="j" job={{ id: 'j1', title: 'Xây API', budgetMin: 1, budgetMax: 2, skills: ['NestJS'], postedDaysAgo: 1, status: 'open' }} />],
+    ['SavedView', <SavedView key="sv" />],
+    ['InvitesView', <InvitesView key="iv" />],
+    ['InviteButton', <InviteButton key="ib" freelancerId="f1" />],
+    ['SaveButton', <SaveButton key="sb" kind="job" id="j1" />],
+    ['RecommendedJobs', <RecommendedJobs key="rj" />],
+    ['ContractTimeline', <ContractTimeline key="ct" contractId="c1" currency="VND" />],
+    ['ReceiptButton', <ReceiptButton key="rb" milestoneId="m1" title="Giai đoạn 1" />],
+    ['NotificationPrefs', <NotificationPrefs key="np" />],
+    ['AdminPromos', <AdminPromos key="ap" />],
     ['RegisterForm', <RegisterForm key="rf" />],
     ['DataSettings', <DataSettings key="ds" />],
     ['LegalDocument', <LegalDocument key="ld" source={'# Điều khoản\n\n1. **A**: b'} />],

@@ -12,6 +12,7 @@ import { EmptyState } from './EmptyState';
 import { Skeleton } from './Skeleton';
 import { Toast } from './Toast';
 import { Bell } from './icons';
+import { NotificationPrefs } from './NotificationPrefs';
 
 /** Thông báo trong ứng dụng; bấm vào để mở và đánh dấu đã đọc. */
 export function NotificationsView() {
@@ -56,6 +57,7 @@ export function NotificationsView() {
           </ul>
         </Card>
       )}
+      <NotificationPrefs />
     </div>
   );
 }

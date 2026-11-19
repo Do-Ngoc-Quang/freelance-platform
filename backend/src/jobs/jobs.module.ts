@@ -38,15 +38,27 @@ export class JobsService {
     } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
   }
 
-  /** Phân trang cursor: ổn định khi có job mới. Cursor = base64url("<created_at ISO>|<id>"). */
-  async search(q?: string, skill?: string, limit = 20, cursor?: string, budgetMin?: number, budgetMax?: number) {
-    let at: string | null = null, id: string | null = null;
+  /**
+   * Tìm việc, phân trang cursor (keyset, ổn định khi có việc mới). Sắp xếp: newest (mặc định), budget_desc, budget_asc.
+   * `skills` (nhiều kỹ năng) khớp bất kỳ kỹ năng nào. Cursor = base64url("<ngân sách>|<created_at ISO>|<id>").
+   */
+  async search(q?: string, skill?: string, limit = 20, cursor?: string, budgetMin?: number, budgetMax?: number, sort = 'newest', skills: string[] = []) {
+    const dirs: Record<string, 'ASC' | 'DESC'> = { newest: 'DESC', budget_desc: 'DESC', budget_asc: 'ASC' };
+    const dir = dirs[sort];
+    if (!dir) throw new BadRequestException('sort không hợp lệ (newest, budget_desc, budget_asc)');
+    const byBudget = sort !== 'newest';
+    const bud = 'COALESCE(j.budget_max, 0)';
+    let kb: string | null = null, at: string | null = null, id: string | null = null;
     if (cursor) {
-      const [a, b] = Buffer.from(cursor, 'base64url').toString().split('|');
-      if (!a || !b || isNaN(Date.parse(a)) || !/^[0-9a-f-]{36}$/.test(b)) throw new BadRequestException('cursor không hợp lệ');
-      at = a; id = b;
+      const parts = Buffer.from(cursor, 'base64url').toString().split('|');
+      if (parts.length !== 3) throw new BadRequestException('cursor không hợp lệ');
+      [kb, at, id] = parts;
+      if (!/^\d+$/.test(kb) || isNaN(Date.parse(at)) || !/^[0-9a-f-]{36}$/.test(id)) throw new BadRequestException('cursor không hợp lệ');
     }
     const n = Math.min(Math.max(limit, 1), 100);
+    const op = dir === 'DESC' ? '<' : '>';
+    const keyset = byBudget ? `(${bud}, j.created_at, j.id) ${op} ($4::bigint, $5::timestamptz, $8::uuid)`
+                            : `(j.created_at, j.id) < ($5::timestamptz, $8::uuid) AND ($4::bigint IS NOT NULL OR true)`;
     const { rows } = await this.db.query(
       `SELECT j.id, j.title, j.budget_min, j.budget_max, j.currency, j.created_at,
               COALESCE((SELECT array_agg(s.name::text) FROM job_skills js JOIN skills s ON s.id=js.skill_id WHERE js.job_id=j.id), '{}') AS skills
@@ -55,16 +67,46 @@ export class JobsService {
          AND ($1::text IS NULL OR j.search @@ plainto_tsquery('simple', $1))
          AND ($2::text IS NULL OR EXISTS (SELECT 1 FROM job_skills js JOIN skills s ON s.id=js.skill_id
                                           WHERE js.job_id=j.id AND s.name=$2))
-         AND ($4::timestamptz IS NULL OR (j.created_at, j.id) < ($4::timestamptz, $5::uuid))
+         AND (cardinality($9::text[]) = 0 OR EXISTS (SELECT 1 FROM job_skills js JOIN skills s ON s.id=js.skill_id
+                                          WHERE js.job_id=j.id AND s.name = ANY($9::text[])))
+         AND ($5::timestamptz IS NULL OR ${keyset})
          AND ($6::bigint IS NULL OR j.budget_max >= $6)
          AND ($7::bigint IS NULL OR j.budget_min <= $7)
-       ORDER BY j.created_at DESC, j.id DESC LIMIT $3`,
-      [q || null, skill || null, n + 1, at, id, budgetMin ?? null, budgetMax ?? null]);
+       ORDER BY ${byBudget ? `${bud} ${dir}, ` : ''}j.created_at ${dir}, j.id ${dir} LIMIT $3`,
+      [q || null, skill || null, n + 1, kb, at, budgetMin ?? null, budgetMax ?? null, id, skills]);
     const items = rows.slice(0, n);
     const last = items[items.length - 1];
     const nextCursor = rows.length > n && last
-      ? Buffer.from(`${(last.created_at as Date).toISOString()}|${last.id}`).toString('base64url') : null;
+      ? Buffer.from(`${last.budget_max ?? 0}|${(last.created_at as Date).toISOString()}|${last.id}`).toString('base64url') : null;
     return { items, nextCursor };
+  }
+
+  /** Việc của chính client (mọi trạng thái trừ nháp), mới nhất trước; dùng để chọn việc khi mời freelancer. */
+  async mine(clientId: string) {
+    const { rows } = await this.db.query(
+      `SELECT id, title, status, budget_min, budget_max, currency, created_at FROM jobs
+       WHERE client_id=$1 AND status <> 'draft' ORDER BY created_at DESC LIMIT 100`, [clientId]);
+    return { items: rows };
+  }
+
+  /**
+   * Việc gợi ý cho freelancer: xếp theo số kỹ năng trùng với hồ sơ (nhiều trước), rồi mới nhất; bỏ việc đã báo giá
+   * và chỉ gồm việc có ít nhất một kỹ năng trùng.
+   * Phân trang bằng offset an toàn vì danh sách theo hồ sơ riêng và nhỏ.
+   */
+  async recommended(freelancerId: string, limit = 20, offset = 0) {
+    const n = Math.min(Math.max(limit, 1), 50);
+    const { rows } = await this.db.query(
+      `SELECT j.id, j.title, j.budget_min, j.budget_max, j.currency, j.created_at,
+              COALESCE((SELECT array_agg(s.name::text ORDER BY s.name) FROM job_skills js JOIN skills s ON s.id=js.skill_id WHERE js.job_id=j.id), '{}') AS skills,
+              (SELECT count(*)::int FROM job_skills js JOIN freelancer_skills fs ON fs.skill_id=js.skill_id AND fs.freelancer_id=$1 WHERE js.job_id=j.id) AS match_count
+       FROM jobs j
+       WHERE j.status='open'
+         AND NOT EXISTS (SELECT 1 FROM proposals p WHERE p.job_id=j.id AND p.freelancer_id=$1)
+         AND EXISTS (SELECT 1 FROM job_skills js JOIN freelancer_skills fs ON fs.skill_id=js.skill_id AND fs.freelancer_id=$1 WHERE js.job_id=j.id)
+       ORDER BY match_count DESC, j.created_at DESC, j.id DESC LIMIT $2 OFFSET $3`, [freelancerId, n + 1, Math.max(offset, 0)]);
+    const items = rows.slice(0, n);
+    return { items, nextOffset: rows.length > n ? Math.max(offset, 0) + n : null };
   }
 
   async get(id: string) {
@@ -140,14 +182,22 @@ export class JobsController {
   create(@CurrentUser() u: AuthUser, @Body() d: JobDto) { return this.s.create(u.id, d); }
   @Get() list(@Query('q') q?: string, @Query('skill') skill?: string,
               @Query('limit') limit?: string, @Query('cursor') cursor?: string,
-              @Query('budgetMin') budgetMin?: string, @Query('budgetMax') budgetMax?: string) {
+              @Query('budgetMin') budgetMin?: string, @Query('budgetMax') budgetMax?: string,
+              @Query('sort') sort?: string, @Query('skills') skills?: string) {
     const num = (v?: string) => {
       if (v === undefined || v === '') return undefined;
       const n = Number(v);
       if (!Number.isInteger(n) || n < 0) throw new BadRequestException('Ngân sách phải là số nguyên không âm');
       return n;
     };
-    return this.s.search(q, skill, Number(limit) || 20, cursor, num(budgetMin), num(budgetMax));
+    const list = (skills ?? '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 10);
+    return this.s.search(q, skill, Number(limit) || 20, cursor, num(budgetMin), num(budgetMax), sort || undefined, list);
+  }
+  @Get('mine') @UseGuards(AuthGuard) @Roles('client')
+  mine(@CurrentUser() u: AuthUser) { return this.s.mine(u.id); }
+  @Get('recommended') @UseGuards(AuthGuard) @Roles('freelancer')
+  recommended(@CurrentUser() u: AuthUser, @Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.s.recommended(u.id, Number(limit) || 20, Number(offset) || 0);
   }
   @Get(':id') get(@Param('id', ParseUUIDPipe) id: string) { return this.s.get(id); }
   @Put(':id') @UseGuards(AuthGuard) @Roles('client')

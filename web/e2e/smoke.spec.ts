@@ -107,6 +107,7 @@ test('trang hợp đồng: khách hàng nạp tiền giai đoạn, có nhãn gi�
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     const p = new URL(req.url()).pathname;
     if (p.endsWith('/messages')) return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ items: [], nextCursor: null, unread: 0 }) });
+    if (p.endsWith('/timeline')) return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ progress: { total: 500000, released: 0, funded: 0, milestones: 1, done: 0, percent: 0 }, events: [{ id: 1, type: 'contract.created', label: 'Hợp đồng được tạo', at: '2026-01-01T00:00:00Z' }] }) });
     if (p.endsWith('/fund')) { status = 'funded'; return route.fulfill({ status: 201, headers: cors, contentType: 'application/json', body: '{}' }); }
     return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({
       id: 'c1c1c1c1-0000-0000-0000-000000000000', currency: 'VND', status: 'active', created_at: '2026-01-01T00:00:00Z',
@@ -114,6 +115,7 @@ test('trang hợp đồng: khách hàng nạp tiền giai đoạn, có nhãn gi�
   });
   await page.goto('/contracts/c1c1c1c1-0000-0000-0000-000000000000');
   await expect(page.getByText('Thanh toán đang ở chế độ giả lập')).toBeVisible();
+  await expect(page.getByText('Hợp đồng được tạo')).toBeVisible();
   await page.getByRole('button', { name: /Nạp tiền/ }).click();
   await expect(page.getByText('Đã nạp, đang giữ an toàn')).toBeVisible();
 });

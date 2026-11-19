@@ -10,6 +10,8 @@ import { ButtonLink } from './Button';
 import { Card } from './Card';
 import { BadgeCheck, Clock, Paperclip, Wallet } from './icons';
 import { ReportButton } from './ReportButton';
+import { InviteButton } from './InviteButton';
+import { SaveButton } from './SaveButton';
 import { MoneyAmount } from './MoneyAmount';
 import { RatingStars } from './RatingStars';
 import { ReviewsList } from './ReviewsList';
@@ -22,8 +24,9 @@ export function FreelancerProfileView({ id }: { id: string }) {
   const [err, setErr] = useState<string | null>(null);
   const [mine, setMine] = useState(false);
   const [canReport, setCanReport] = useState(false);
+  const [role, setRole] = useState<string | null>(null);
   useEffect(() => {
-    setMine(currentUserId() === id);
+    setMine(currentUserId() === id); setRole(currentRole());
     setCanReport(!!currentRole() && currentRole() !== 'admin' && currentUserId() !== id);
     call<FreelancerProfile>('GET /freelancers/{id}', { params: { id } }).then(setP)
       .catch((e) => setErr(e instanceof ApiError ? (e.status === 404 ? 'Không tìm thấy freelancer này' : e.message) : 'Không kết nối được máy chủ'));
@@ -42,6 +45,8 @@ export function FreelancerProfileView({ id }: { id: string }) {
               <p className="mt-1 text-text-secondary">{p.headline || 'Chưa có tiêu đề hồ sơ'}</p>
             </div>
             {mine && <ButtonLink href="/profile" variant="secondary" size="sm">Sửa hồ sơ</ButtonLink>}
+            {role === 'client' && <InviteButton freelancerId={p.id} />}
+            {role && role !== 'admin' && !mine && <SaveButton kind="freelancer" id={p.id} />}
             {canReport && <ReportButton targetType="user" targetId={p.id} label="Báo cáo người dùng này" />}
           </div>
           {p.bio && (
