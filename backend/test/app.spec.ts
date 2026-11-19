@@ -11,7 +11,7 @@ let app: INestApplication;
 let db: Pool;
 const reg = async (role: string, email: string) =>
   (await request(app.getHttpServer()).post('/auth/register')
-    .send({ email, password: 'password123', role, fullName: email, countryCode: 'vn' })).body.token as string;
+    .send({ email, password: 'password123', role, fullName: email, countryCode: 'vn', acceptTerms: true, acceptPrivacy: true, confirmAge18: true })).body.token as string;
 
 beforeAll(async () => {
   const m = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -30,12 +30,12 @@ describe('luồng chính', () => {
     client = await reg('client', 'c@x.vn'); free = await reg('freelancer', 'f@x.vn'); other = await reg('freelancer', 'o@x.vn');
     expect(client).toBeTruthy();
     const dup = await request(app.getHttpServer()).post('/auth/register')
-      .send({ email: 'c@x.vn', password: 'password123', role: 'client', fullName: 'a', countryCode: 'VN' });
+      .send({ email: 'c@x.vn', password: 'password123', role: 'client', fullName: 'a', countryCode: 'VN', acceptTerms: true, acceptPrivacy: true, confirmAge18: true });
     expect(dup.status).toBe(400);
     const bad = await request(app.getHttpServer()).post('/auth/login').send({ email: 'c@x.vn', password: 'sai' });
     expect(bad.status).toBe(401);
     const adm = await request(app.getHttpServer()).post('/auth/register')
-      .send({ email: 'a@x.vn', password: 'password123', role: 'admin', fullName: 'a', countryCode: 'VN' });
+      .send({ email: 'a@x.vn', password: 'password123', role: 'admin', fullName: 'a', countryCode: 'VN', acceptTerms: true, acceptPrivacy: true, confirmAge18: true });
     expect(adm.status).toBe(400); // không tự đăng ký admin
   });
 

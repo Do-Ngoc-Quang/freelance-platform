@@ -21,6 +21,8 @@ CREATE TABLE users (
   country_code   char(2) NOT NULL,
   kyc_status     kyc_status NOT NULL DEFAULT 'none',
   is_active      boolean NOT NULL DEFAULT true,
+  age_confirmed_at timestamptz,      -- người dùng xác nhận đủ 18 tuổi
+  anonymized_at  timestamptz,        -- đã ẩn danh theo yêu cầu xoá dữ liệu
   created_at     timestamptz NOT NULL DEFAULT now()
 );
 
@@ -42,7 +44,8 @@ CREATE TABLE freelancer_profiles (
   currency       char(3) NOT NULL DEFAULT 'VND',
   availability   text NOT NULL DEFAULT 'available' CHECK (availability IN ('available','busy','away')),
   rating_avg     numeric(3,2) NOT NULL DEFAULT 0 CHECK (rating_avg BETWEEN 0 AND 5),
-  rating_count   integer NOT NULL DEFAULT 0 CHECK (rating_count >= 0)
+  rating_count   integer NOT NULL DEFAULT 0 CHECK (rating_count >= 0),
+  tax_code       text CHECK (tax_code ~ '^[0-9]{10}(-[0-9]{3})?$')  -- mã số thuế (tuỳ chọn), định dạng 10 hoặc 13 số
 );
 
 CREATE TABLE skills (
@@ -204,3 +207,47 @@ CREATE TABLE outbox (
   published_at   timestamptz
 );
 CREATE INDEX outbox_unpublished_idx ON outbox(id) WHERE published_at IS NULL;
+
+-- ===== Pháp lý / quyền dữ liệu (VN). Văn bản pháp lý: chưa xác nhận, xem docs/legal/ =====
+
+-- Đồng ý theo từng mục đích và từng phiên bản văn bản; chỉ thêm, không sửa (bằng chứng đã đồng ý).
+CREATE TABLE consents (
+  id          bigserial PRIMARY KEY,
+  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  purpose     text NOT NULL CHECK (purpose IN ('terms','privacy','marketing')),
+  version     text NOT NULL,
+  granted     boolean NOT NULL,
+  ip          text,
+  user_agent  text,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX consents_user_idx ON consents(user_id, purpose, id DESC);
+
+-- Yêu cầu của chủ thể dữ liệu: xuất dữ liệu, xoá/ẩn danh.
+CREATE TABLE data_requests (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id      uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind         text NOT NULL CHECK (kind IN ('export','delete')),
+  status       text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','done','rejected')),
+  reason       text,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  completed_at timestamptz
+);
+
+-- Nhật ký kiểm toán và sổ cái không được sửa/xoá (kể cả bởi lỗi code).
+CREATE FUNCTION forbid_mutation() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN RAISE EXCEPTION '% is append-only', TG_TABLE_NAME; END $$;
+CREATE TRIGGER audit_log_append_only BEFORE UPDATE OR DELETE ON audit_log
+  FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+CREATE TRIGGER ledger_append_only BEFORE UPDATE OR DELETE ON ledger_entries
+  FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+CREATE TRIGGER consents_append_only BEFORE UPDATE OR DELETE ON consents
+  FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+
+-- Tương thích Supabase: PostgREST công khai schema public, nên bật RLS (không có policy = từ chối anon/authenticated).
+-- Backend NestJS kết nối bằng vai trò chủ sở hữu (postgres/service) nên bỏ qua RLS.
+DO $$ DECLARE t text; BEGIN
+  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
+  END LOOP;
+END $$;

@@ -1,0 +1,20 @@
+# Postgres cục bộ dùng ảnh của Supabase để khi chuyển lên Supabase thật không khác biệt (extension, vai trò, RLS).
+# Chạy: docker compose up -d   |   Dừng: docker compose down   |   Xoá dữ liệu: docker compose down -v
+# Cổng 54322 trùng mặc định của `supabase start`.
+services:
+  db:
+    image: supabase/postgres:15.1.1.78
+    ports: ["54322:5432"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      # Chạy lần đầu khi volume còn trống; tên tệp bắt đầu bằng 99- để chạy sau các script khởi tạo của Supabase.
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/99-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  dbdata:
