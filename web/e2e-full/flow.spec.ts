@@ -47,7 +47,7 @@ async function apiSetup(title: string) {
   return { client, free, contractId: ct.id as string };
 }
 
-test('toàn luồng: đăng ký → đăng việc → proposal → chat → nhận → nạp/nộp/duyệt → đánh giá → thông báo', async ({ browser }) => {
+test('toàn luồng: đăng ký → đăng việc → báo giá → chat → nhận → nạp/nộp/duyệt → đánh giá → thông báo', async ({ browser }) => {
   const title = `Việc e2e ${uid()}`;
   const client = await newUser(browser);
   const free = await newUser(browser);
@@ -77,7 +77,7 @@ test('toàn luồng: đăng ký → đăng việc → proposal → chat → nh�
   await free.getByRole('button', { name: 'Lưu hồ sơ' }).click();
   await expect(free.getByText('Đã lưu hồ sơ.')).toBeVisible();
 
-  // Freelancer tìm việc theo kỹ năng + ngân sách rồi gửi proposal
+  // Freelancer tìm việc theo kỹ năng + ngân sách rồi gửi báo giá
   await free.goto('/jobs');
   await free.getByLabel('Tìm theo tên hoặc mô tả').fill(title);
   await free.getByRole('textbox', { name: 'Kỹ năng' }).fill('NestJS');
@@ -87,19 +87,19 @@ test('toàn luồng: đăng ký → đăng việc → proposal → chat → nh�
   await expect(free).toHaveURL(jobUrl);
   await free.getByLabel('Thư giới thiệu').fill('Tôi đã làm nhiều API tương tự và có thể bàn giao đúng hạn.');
   await free.getByLabel('Giá chào (₫)').fill('3000000');
-  await free.getByRole('button', { name: 'Gửi proposal' }).click();
-  await expect(free.getByText('Đã gửi proposal.')).toBeVisible();
+  await free.getByRole('button', { name: 'Gửi báo giá' }).click();
+  await expect(free.getByText('Đã gửi báo giá.')).toBeVisible();
   await free.reload();
-  await expect(free.getByRole('heading', { name: 'Proposal của bạn' })).toBeVisible();
+  await expect(free.getByRole('heading', { name: 'Báo giá của bạn' })).toBeVisible();
   await free.getByRole('textbox', { name: 'Tin nhắn' }).fill('Chào anh, em sẵn sàng bắt đầu ngay.');
   await free.getByRole('button', { name: 'Gửi', exact: true }).click();
   await expect(free.getByText('Chào anh, em sẵn sàng bắt đầu ngay.')).toBeVisible();
 
-  // "Proposal của tôi" của freelancer
+  // "Báo giá của tôi" của freelancer
   await free.goto('/proposals');
   await expect(free.getByRole('link', { name: title })).toBeVisible();
 
-  // Client: thấy proposal, xem hồ sơ freelancer, trả lời chat, nhận proposal
+  // Client: thấy báo giá, xem hồ sơ freelancer, trả lời chat, nhận báo giá
   await client.reload();
   await expect(client.getByRole('link', { name: freeName })).toBeVisible();
   await client.getByRole('button', { name: `Trò chuyện với ${freeName}` }).click();
@@ -107,7 +107,7 @@ test('toàn luồng: đăng ký → đăng việc → proposal → chat → nh�
   await client.getByRole('textbox', { name: 'Tin nhắn' }).fill('Chào em, mình chốt nhé.');
   await client.getByRole('button', { name: 'Gửi', exact: true }).click();
   await expect(client.getByText('Chào em, mình chốt nhé.')).toBeVisible();
-  await client.getByRole('button', { name: 'Nhận proposal' }).click();
+  await client.getByRole('button', { name: 'Nhận báo giá' }).click();
   await client.getByRole('button', { name: 'Xác nhận nhận' }).click();
   await expect(client).toHaveURL(/\/contracts\/[0-9a-f-]{36}$/);
   const contractUrl = client.url();
@@ -150,16 +150,16 @@ test('toàn luồng: đăng ký → đăng việc → proposal → chat → nh�
   // Thông báo trong ứng dụng (worker outbox chạy nền): freelancer nhận thông báo hợp đồng
   await expect(async () => {
     await free.goto('/notifications');
-    await expect(free.getByText('Proposal của bạn được nhận, hợp đồng đã tạo')).toBeVisible({ timeout: 2_000 });
+    await expect(free.getByText('Báo giá của bạn được nhận, hợp đồng đã tạo')).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
-  await free.getByRole('button', { name: /Proposal của bạn được nhận/ }).click();
+  await free.getByRole('button', { name: /Báo giá của bạn được nhận/ }).click();
   await expect(free).toHaveURL(contractUrl);
   await free.goto('/notifications');
   await free.getByRole('button', { name: 'Đánh dấu tất cả đã đọc' }).click();
   await expect(free.getByText('0 chưa đọc')).toBeVisible();
 });
 
-test('client đóng việc đang mở; freelancer không còn gửi proposal được', async ({ browser }) => {
+test('client đóng việc đang mở; freelancer không còn gửi báo giá được', async ({ browser }) => {
   const client = await newUser(browser);
   await register(client, 'client', `Khách ${uid()}`);
   await client.goto('/jobs/new');

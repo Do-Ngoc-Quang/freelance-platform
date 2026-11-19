@@ -57,7 +57,7 @@ async function main() {
   const web = await job('Làm giao diện trang quản trị bằng Next.js', 'Dashboard thống kê, bảng dữ liệu, responsive, đạt chuẩn truy cập.', 8_000_000, 15_000_000, ['React', 'Next.js']);
   await job('Viết tài liệu kỹ thuật cho hệ thống thanh toán', 'Tài liệu kiến trúc và hướng dẫn vận hành.', 3_000_000, 5_000_000, ['Technical writing']);
 
-  // Việc đang mở có proposal chờ client xử lý + một cuộc trò chuyện.
+  // Việc đang mở có báo giá chờ client xử lý + một cuộc trò chuyện.
   await http('POST', `/jobs/${open.id}/proposals`, f1, { coverLetter: 'Tôi đã làm nhiều API tương tự, có thể bàn giao trong 3 tuần.', bidAmount: 15_000_000 });
   await http('POST', `/jobs/${open.id}/proposals`, f2, { coverLetter: 'Tôi quen NestJS và có thể hỗ trợ phần tài liệu API.', bidAmount: 12_000_000 });
   const f1id = (await db.query('SELECT id FROM users WHERE email=$1', [ACCOUNTS.free1.email])).rows[0].id;

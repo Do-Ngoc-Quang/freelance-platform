@@ -22,19 +22,19 @@ export function ProposalForm({ jobId }: { jobId: string }) {
     setBusy(true); setMsg(null);
     try {
       await call('POST /jobs/{id}/proposals', { params: { id: jobId }, body: toProposalPayload(v) });
-      setMsg({ kind: 'success', text: 'Đã gửi proposal.' });
+      setMsg({ kind: 'success', text: 'Đã gửi báo giá.' });
     } catch (err) {
       setMsg({ kind: 'danger', text: err instanceof ApiError ? err.message : 'Không kết nối được máy chủ' });
     } finally { setBusy(false); }
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4" aria-label="Gửi proposal">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4" aria-label="Gửi báo giá">
       <TextAreaField id="cover" label="Thư giới thiệu" rows={6} value={v.coverLetter} error={errors.coverLetter}
         placeholder="Bạn đã làm việc tương tự chưa? Bạn sẽ tiếp cận việc này thế nào?" onChange={(e) => setV({ ...v, coverLetter: e.target.value })} />
       <Field label="Giá chào (₫)" icon={<Wallet />} inputMode="numeric" value={v.bidAmount} error={errors.bidAmount} onChange={(e) => setV({ ...v, bidAmount: e.target.value })} />
       {msg && <Toast kind={msg.kind} message={msg.text} />}
-      <div><Button type="submit" loading={busy}><Send aria-hidden="true" />Gửi proposal</Button></div>
+      <div><Button type="submit" loading={busy}><Send aria-hidden="true" />Gửi báo giá</Button></div>
     </form>
   );
 }

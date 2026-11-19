@@ -65,7 +65,7 @@ describe('hành động milestone theo vai trò', () => {
   });
 });
 
-describe('form proposal và đăng nhập', () => {
+describe('form báo giá và đăng nhập', () => {
   it('kiểm tra và chuẩn hoá', () => {
     expect(Object.keys(validateProposal({ coverLetter: 'ngắn', bidAmount: '' }))).toEqual(['coverLetter', 'bidAmount']);
     expect(validateProposal({ coverLetter: 'x'.repeat(20), bidAmount: '1.500.000' })).toEqual({});

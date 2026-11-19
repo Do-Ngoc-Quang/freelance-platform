@@ -44,7 +44,7 @@ describe('máy trạng thái milestone', () => {
 });
 
 describe('hợp đồng và milestone (thanh toán giả lập)', () => {
-  it('nhận proposal tạo hợp đồng, milestone, đổi trạng thái job và proposal', async () => {
+  it('nhận báo giá tạo hợp đồng, milestone, đổi trạng thái job và báo giá', async () => {
     const { res, job } = await setup();
     expect(res.status).toBe(201);
     expect(res.body.status).toBe('active');
@@ -59,7 +59,7 @@ describe('hợp đồng và milestone (thanh toán giả lập)', () => {
     expect((await db.query('SELECT status FROM proposals WHERE id=$1', [prop.id])).rows[0].status).toBe('submitted');
   });
 
-  it('chỉ client của job mới nhận được proposal', async () => {
+  it('chỉ client của job mới nhận được báo giá', async () => {
     const { prop, free } = await setup();
     const other = await reg('client', 'o@x.vn');
     expect((await http().post(`/proposals/${prop.id}/accept`).set(auth(other)).send({ milestones: [{ title: 'x', amount: 1 }] })).status).toBe(403);

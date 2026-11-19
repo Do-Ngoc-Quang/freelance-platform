@@ -25,7 +25,7 @@ beforeEach(async () => { await db.query('TRUNCATE users, skills, ledger_entries,
 afterAll(async () => { await app.close(); await db.end(); });
 
 describe('thông báo trong ứng dụng', () => {
-  it('proposal, hợp đồng, chat sinh thông báo đúng người, đánh dấu đã đọc, chạy lại không nhân đôi', async () => {
+  it('báo giá, hợp đồng, chat sinh thông báo đúng người, đánh dấu đã đọc, chạy lại không nhân đôi', async () => {
     const client = await reg('client', 'c@x.vn');
     const free = await reg('freelancer', 'f@x.vn');
     const other = await reg('freelancer', 'o@x.vn');

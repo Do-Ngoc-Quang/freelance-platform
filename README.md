@@ -15,11 +15,11 @@ Nền tảng freelance marketplace kiểu Upwork cho thị trường Việt Nam.
 |---|---|
 | `docs/report.html` | Báo cáo khảo sát đầy đủ (thị trường, phí, kiến trúc, thanh toán, pháp lý, lộ trình) |
 | `docs/KHAO-SAT.md` | Bản tóm tắt khảo sát dạng văn bản |
-| `backend/` | NestJS: auth JWT, hồ sơ freelancer, job (tìm kiếm full-text), proposal, chat theo job, sổ cái + interface `PaymentProvider` |
+| `backend/` | NestJS: auth JWT, hồ sơ freelancer, job (tìm kiếm full-text), báo giá, chat theo job, sổ cái + interface `PaymentProvider` |
 | `docs/NGHIEM-THU.md` | Hướng dẫn chạy, 20 kịch bản nghiệm thu, tiêu chí đạt/không đạt, giới hạn đã biết |
 | `docs/backlog-giai-doan-cuoi.md` | Việc để giai đoạn cuối (thanh toán/email thật, Supabase, luật sư, deploy) |
 | `docs/design/` | Thiết kế nền móng: ADR (`00`), system design (`01`), mẫu backend (`02`), UI/UX (`03`), mô hình đội agent tự hành (`04`), đặc tả giao diện web nền sáng (`05`) |
-| `web/` | Next.js 16 + Tailwind 4: đăng ký/đăng nhập, việc làm, proposal, chat, hợp đồng/milestone, tranh chấp, đánh giá, hồ sơ freelancer, thông báo |
+| `web/` | Next.js 16 + Tailwind 4: đăng ký/đăng nhập, việc làm, báo giá, chat, hợp đồng/milestone, tranh chấp, đánh giá, hồ sơ freelancer, thông báo |
 | `ops/`, `scripts/policy/` | Bậc rủi ro theo đường dẫn, kill switch, script phân loại PR (có test) |
 | `db/schema.sql` | Schema PostgreSQL 15+ cho MVP (15 bảng), đã chạy thử trên PostgreSQL 16 |
 

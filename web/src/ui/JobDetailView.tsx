@@ -38,7 +38,7 @@ export function JobDetailView({ id }: { id: string }) {
   async function closeJob() {
     if (!job) return;
     setClosing(true); setMsg(null);
-    try { setJob(await call<JobDetail>('POST /jobs/{id}/close', { params: { id: job.id } })); setMsg({ kind: 'success', text: 'Đã đóng việc. Freelancer sẽ không gửi thêm proposal.' }); }
+    try { setJob(await call<JobDetail>('POST /jobs/{id}/close', { params: { id: job.id } })); setMsg({ kind: 'success', text: 'Đã đóng việc. Freelancer sẽ không gửi thêm báo giá.' }); }
     catch (e) { setMsg({ kind: 'danger', text: e instanceof ApiError ? e.message : 'Không kết nối được máy chủ' }); }
     finally { setClosing(false); }
   }
@@ -80,14 +80,14 @@ export function JobDetailView({ id }: { id: string }) {
           </Card>
           {role === 'freelancer' && mine && (
             <Card>
-              <CardHeader title="Proposal của bạn" action={<StatusBadge kind="proposal" value={mine.status} />} />
+              <CardHeader title="Báo giá của bạn" action={<StatusBadge kind="proposal" value={mine.status} />} />
               <p className="text-lg font-semibold text-text-primary"><MoneyAmount amount={Number(mine.bid_amount)} /></p>
               <p className="mt-2 whitespace-pre-wrap text-sm text-text-secondary">{mine.cover_letter}</p>
               <div className="mt-5 border-t border-border-default pt-5"><ChatPanel jobId={job.id} title="Trò chuyện với chủ việc" /></div>
             </Card>
           )}
           {job.status === 'open' && role === 'freelancer' && !mine && (
-            <Card padding="lg" id="gui-proposal"><CardHeader title="Gửi proposal" description="Giới thiệu ngắn gọn kinh nghiệm liên quan và mức giá bạn đề xuất." /><ProposalForm jobId={job.id} /></Card>
+            <Card padding="lg" id="gui-proposal"><CardHeader title="Gửi báo giá" description="Giới thiệu ngắn gọn kinh nghiệm liên quan và mức giá bạn đề xuất." /><ProposalForm jobId={job.id} /></Card>
           )}
           {owner && <ProposalsPanel jobId={job.id} onAccepted={(cid) => window.location.assign(`/contracts/${cid}`)} />}
         </div>
@@ -101,10 +101,10 @@ export function JobDetailView({ id }: { id: string }) {
                 : 'Thoả thuận'}
             </p>
             <div className="mt-5 flex flex-col gap-2">
-              {job.status === 'open' && role === 'freelancer' && !mine && <ButtonLink href="#gui-proposal">Viết proposal</ButtonLink>}
+              {job.status === 'open' && role === 'freelancer' && !mine && <ButtonLink href="#gui-proposal">Viết báo giá</ButtonLink>}
               {owner && job.status === 'open' && <Button variant="secondary" loading={closing} onClick={closeJob}>Đóng việc này</Button>}
               {job.status === 'open' && !role && (
-                <p className="text-sm text-text-secondary"><Link href="/login" className="font-medium text-primary underline">Đăng nhập</Link> bằng tài khoản freelancer để gửi proposal.</p>
+                <p className="text-sm text-text-secondary"><Link href="/login" className="font-medium text-primary underline">Đăng nhập</Link> bằng tài khoản freelancer để gửi báo giá.</p>
               )}
             </div>
           </Card>

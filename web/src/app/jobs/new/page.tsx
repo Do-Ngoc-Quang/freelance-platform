@@ -7,7 +7,7 @@ export default function NewJobPage() {
   const router = useRouter();
   return (
     <AppShell nav={appNav} current="/jobs/new" userLabel={<UserBadge />}>
-      <PageHeader title="Đăng việc" description="Mô tả rõ việc cần làm, kỹ năng và ngân sách để nhận proposal phù hợp." />
+      <PageHeader title="Đăng việc" description="Mô tả rõ việc cần làm, kỹ năng và ngân sách để nhận báo giá phù hợp." />
       <PostJobForm onDone={(id) => router.push(`/jobs/${id}`)} />
     </AppShell>
   );

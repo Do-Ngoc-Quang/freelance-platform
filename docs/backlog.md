@@ -90,3 +90,11 @@ Nguồn: rà soát tiếp mã nguồn. Các khoảng trống dưới đây đề
 ## Cần quyết định của con người (ghi nhận, không tự làm)
 
 - Chọn nhà cung cấp lưu trữ tệp, KYC và email thật: nên gộp vào `docs/backlog-giai-doan-cuoi.md` khi đến giai đoạn cuối.
+
+## Việt hóa giao diện (đợt 7)
+
+Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.
+
+- [done] (🟡) Đổi "proposal" → "báo giá" trong giao diện web, thông báo/lỗi backend, tài liệu nghiệm thu và e2e
+- [todo] (🟡) Rà các từ tiếng Anh còn lại trên giao diện: "milestone" (đề xuất: "giai đoạn"/"mốc thanh toán"), "client" (→ "khách hàng"), "freelancer" (→ "freelancer" vẫn quen dùng ở VN, cần chủ dự án chốt), "job" (→ "việc"), "escrow" (→ "tiền ký quỹ") — thống nhất bảng thuật ngữ trong `docs/design/03-frontend-uiux.md`, cập nhật test và e2e
+- [todo] (🟡) Thông báo lỗi từ backend (validation `class-validator`, RFC 9457 `title`) hiển thị tiếng Việt thay vì tiếng Anh mặc định — có test

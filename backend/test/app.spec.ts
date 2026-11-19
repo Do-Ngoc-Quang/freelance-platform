@@ -60,7 +60,7 @@ describe('luồng chính', () => {
     expect(fr.status).toBe(403);
   });
 
-  it('proposal: một lần mỗi job; chỉ chủ job xem được', async () => {
+  it('báo giá: một lần mỗi job; chỉ chủ job xem được', async () => {
     const p = () => request(app.getHttpServer()).post(`/jobs/${jobId}/proposals`).set('Authorization', `Bearer ${free}`)
       .send({ coverLetter: 'Tôi làm được', bidAmount: 2000000 });
     expect((await p()).status).toBe(201);

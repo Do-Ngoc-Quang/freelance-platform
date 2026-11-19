@@ -106,7 +106,7 @@ export function DashboardView() {
           <section aria-labelledby="contracts" className="lg:col-span-3">
             <Card>
               <h2 id="contracts" className="mb-4 text-base font-semibold text-text-primary">Hợp đồng</h2>
-              {contracts.length === 0 ? <EmptyState title="Chưa có hợp đồng" description="Hợp đồng được tạo khi client nhận một proposal." /> : (
+              {contracts.length === 0 ? <EmptyState title="Chưa có hợp đồng" description="Hợp đồng được tạo khi client nhận một báo giá." /> : (
                 <ul className="flex flex-col divide-y divide-border-default">
                   {contracts.map((c) => {
                     const ms = c.milestones ?? [];

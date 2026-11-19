@@ -31,7 +31,7 @@ export class ContractsService {
     @Inject(PAYMENT_PROVIDER) private provider: PaymentProvider,
   ) {}
 
-  /** Client nhận proposal: tạo hợp đồng và các milestone; tổng milestone phải bằng giá đã chào. */
+  /** Client nhận báo giá: tạo hợp đồng và các milestone; tổng milestone phải bằng giá đã chào. */
   async accept(proposalId: string, clientId: string, d: AcceptDto) {
     const c: PoolClient = await this.db.connect();
     try {
@@ -42,7 +42,7 @@ export class ContractsService {
       const p = rows[0];
       if (!p) throw new NotFoundException();
       if (p.client_id !== clientId) throw new ForbiddenException();
-      if (!['submitted', 'shortlisted'].includes(p.status)) throw new ConflictException('Proposal không còn ở trạng thái có thể nhận');
+      if (!['submitted', 'shortlisted'].includes(p.status)) throw new ConflictException('Báo giá không còn ở trạng thái có thể nhận');
       const sum = d.milestones.reduce((s, m) => s + m.amount, 0);
       if (sum !== Number(p.bid_amount)) throw new BadRequestException('Tổng milestone phải bằng giá đã chào');
       const job = await c.query(`UPDATE jobs SET status='in_progress' WHERE id=$1 AND status='open' RETURNING id`, [p.job_id]);
