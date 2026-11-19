@@ -63,3 +63,5 @@ export { ContractTimeline } from './ContractTimeline';
 export { ReceiptButton } from './ReceiptButton';
 export { NotificationPrefs } from './NotificationPrefs';
 export { AdminPromos } from './AdminPromos';
+export { FinanceView } from './FinanceView';
+export { AdminStats } from './AdminStats';

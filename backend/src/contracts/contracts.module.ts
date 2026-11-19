@@ -8,6 +8,7 @@ import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth';
 import { FilesService } from '../files';
 import { LedgerService, PAYMENT_PROVIDER, PaymentProvider, PaymentsModule } from '../payments';
 import { applyPromo, InsightsController, InsightsService } from './insights';
+import { FinanceController, FinanceService } from './finance';
 import { canApply, MAX_REVISIONS, MilestoneAction } from './milestone-machine';
 
 class MilestoneDto {
@@ -259,5 +260,5 @@ export class DueReminderScheduler implements OnApplicationBootstrap, OnApplicati
   onApplicationShutdown() { if (this.timer) clearInterval(this.timer); }
 }
 
-@Module({ imports: [PaymentsModule], providers: [ContractsService, InsightsService, DueReminderScheduler], controllers: [ContractsController, InsightsController] })
+@Module({ imports: [PaymentsModule], providers: [ContractsService, InsightsService, FinanceService, DueReminderScheduler], controllers: [ContractsController, InsightsController, FinanceController] })
 export class ContractsModule {}

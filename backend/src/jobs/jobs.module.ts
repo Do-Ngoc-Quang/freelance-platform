@@ -167,6 +167,18 @@ export class JobsService {
     return this.get(id);
   }
 
+  /** Đăng lại việc: tạo bản sao mở mới (cùng tiêu đề, mô tả, ngân sách, kỹ năng) từ việc của chính mình ở mọi trạng thái. */
+  async duplicate(id: string, clientId: string) {
+    const j = await this.get(id);
+    if (j.client_id !== clientId) throw new ForbiddenException();
+    return this.create(clientId, {
+      title: j.title, description: j.description,
+      budgetMin: j.budget_min == null ? undefined : Number(j.budget_min),
+      budgetMax: j.budget_max == null ? undefined : Number(j.budget_max),
+      skills: j.skills,
+    });
+  }
+
   async close(id: string, userId: string) {
     const { rowCount } = await this.db.query(
       `UPDATE jobs SET status='closed' WHERE id=$1 AND client_id=$2 AND status='open'`, [id, userId]);
@@ -204,6 +216,8 @@ export class JobsController {
   update(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: JobDto) { return this.s.update(id, u.id, d); }
   @Post(':id/cancel') @UseGuards(AuthGuard) @Roles('client')
   cancel(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.cancel(id, u.id); }
+  @Post(':id/duplicate') @UseGuards(AuthGuard) @Roles('client')
+  duplicate(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.duplicate(id, u.id); }
   @Post(':id/close') @UseGuards(AuthGuard) @Roles('client')
   close(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.close(id, u.id); }
 }
