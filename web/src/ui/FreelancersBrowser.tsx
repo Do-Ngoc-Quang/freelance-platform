@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { ApiError } from '@/lib/api';
 import { call } from '@/lib/client';
 import { AVAILABILITY } from '@/lib/profile';
-import type { FreelancerRow } from '@/lib/types';
+import type { FreelancerPage, FreelancerRow } from '@/lib/types';
 import { Avatar } from './Avatar';
 import { Button } from './Button';
 import { Card } from './Card';
 import { EmptyState } from './EmptyState';
-import { Field } from './Field';
+import { Field, SelectField } from './Field';
 import { Search, Users } from './icons';
 import { MoneyAmount } from './MoneyAmount';
 import { RatingStars } from './RatingStars';
@@ -21,17 +21,19 @@ const dot: Record<string, string> = { available: 'bg-success', busy: 'bg-on-warn
 
 /** Danh bạ freelancer: lọc theo từ khoá, kỹ năng và giá giờ tối đa. */
 export function FreelancersBrowser() {
-  const [f, setF] = useState({ q: '', skill: '', maxRate: '' });
+  const [f, setF] = useState({ q: '', skill: '', maxRate: '', sort: 'rating' });
   const [applied, setApplied] = useState(f);
   const [items, setItems] = useState<FreelancerRow[]>([]);
+  const [next, setNext] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
 
-  const load = useCallback(async (a: typeof f) => {
+  const load = useCallback(async (a: typeof f, cursor?: string) => {
     setLoading(true); setErr(null);
     try {
       const maxRate = a.maxRate.trim() ? String(Number(a.maxRate.replace(/[.,\s]/g, ''))) : undefined;
-      setItems(await call<FreelancerRow[]>('GET /freelancers', { query: { q: a.q.trim(), skill: a.skill.trim(), maxRate, limit: 50 } }));
+      const r = await call<FreelancerPage>('GET /freelancers', { query: { q: a.q.trim(), skill: a.skill.trim(), maxRate, sort: a.sort, cursor, limit: 20 } });
+      setItems((cur) => (cursor ? [...cur, ...r.items] : r.items)); setNext(r.nextCursor);
     } catch (e) { setErr(e instanceof ApiError ? e.message : 'Không kết nối được máy chủ'); }
     finally { setLoading(false); }
   }, []);
@@ -41,10 +43,15 @@ export function FreelancersBrowser() {
 
   return (
     <div>
-      <form onSubmit={search} role="search" className="mb-6 grid gap-3 rounded-xl border border-border-default bg-bg-surface p-4 shadow-sm sm:grid-cols-2 sm:items-end lg:grid-cols-[2fr_1fr_1fr_auto]">
+      <form onSubmit={search} role="search" className="mb-6 grid gap-3 rounded-xl border border-border-default bg-bg-surface p-4 shadow-sm sm:grid-cols-2 sm:items-end lg:grid-cols-[2fr_1fr_1fr_1fr_auto]">
         <Field label="Tìm theo tên hoặc tiêu đề" name="q" icon={<Search />} value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
         <Field label="Kỹ năng" name="skill" placeholder="React, NestJS…" value={f.skill} onChange={(e) => setF({ ...f, skill: e.target.value })} />
         <Field label="Giá giờ tối đa (₫)" name="maxRate" inputMode="numeric" value={f.maxRate} onChange={(e) => setF({ ...f, maxRate: e.target.value })} />
+        <SelectField id="fr-sort" label="Sắp xếp" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value })}>
+          <option value="rating">Đánh giá cao nhất</option>
+          <option value="rate_asc">Giá giờ thấp nhất</option>
+          <option value="newest">Mới tham gia</option>
+        </SelectField>
         <Button type="submit"><Search aria-hidden="true" />Tìm</Button>
       </form>
       {err && <div className="mb-4"><Toast kind="danger" message={err} /></div>}
@@ -77,6 +84,7 @@ export function FreelancersBrowser() {
           {loading && [0, 1].map((i) => <li key={i}><Skeleton className="h-44 w-full" /></li>)}
         </ul>
       )}
+      {next && !loading && <div className="mt-6 flex justify-center"><Button variant="secondary" onClick={() => load(applied, next)}>Xem thêm freelancer</Button></div>}
     </div>
   );
 }

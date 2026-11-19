@@ -3,20 +3,24 @@ import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { call } from '@/lib/client';
 import { formatDate } from '@/lib/format';
+import { filterBy } from '@/lib/filters';
 import { Button } from './Button';
 import { Card } from './Card';
 import { EmptyState } from './EmptyState';
+import { FilterBar } from './FilterBar';
 import { Field, SelectField } from './Field';
 import { Toast } from './Toast';
 import { Gavel } from './icons';
 
 interface Dispute { id: string; milestone_id: string; reason: string; status: string; created_at: string }
 const OPEN = ['open', 'under_review'];
-const LABEL: Record<string, string> = { open: 'Mới mở', under_review: 'Đang xem xét', resolved_client: 'Đã hoàn cho client', resolved_freelancer: 'Đã trả freelancer', resolved_split: 'Đã chia' };
+const LABEL: Record<string, string> = { open: 'Mới mở', under_review: 'Đang xem xét', resolved_client: 'Đã hoàn cho khách hàng', resolved_freelancer: 'Đã trả freelancer', resolved_split: 'Đã chia' };
 
 export function AdminDisputes() {
   const [list, setList] = useState<Dispute[] | null>(null);
   const [msg, setMsg] = useState<{ kind: 'success' | 'danger'; text: string } | null>(null);
+  const [q, setQ] = useState('');
+  const [status, setStatus] = useState('');
   const [form, setForm] = useState<Record<string, { outcome: string; amount: string; note: string }>>({});
   const fail = (e: unknown) => setMsg({ kind: 'danger', text: e instanceof ApiError ? e.message : 'Không kết nối được máy chủ' });
   const load = useCallback(() => call<Dispute[]>('GET /admin/disputes').then(setList).catch(fail), []);
@@ -36,12 +40,14 @@ export function AdminDisputes() {
   }
 
   if (!list) return msg ? <Toast kind="danger" message={msg.text} /> : null;
+  const shown = filterBy(list, { q, status }, { status: (d) => d.status, text: (d) => d.reason });
   return (
     <div className="flex max-w-3xl flex-col gap-3">
       {msg && <Toast kind={msg.kind} message={msg.text} />}
-      {list.length === 0 ? <EmptyState icon={<Gavel />} title="Chưa có tranh chấp" description="Tranh chấp do các bên mở sẽ hiện ở đây." /> : (
+      <FilterBar idPrefix="dp" q={q} onQ={setQ} status={status} onStatus={setStatus} label="Tìm theo lý do" options={LABEL} />
+      {shown.length === 0 ? <EmptyState icon={<Gavel />} title={list.length === 0 ? "Chưa có tranh chấp" : "Không có tranh chấp phù hợp"} description={list.length === 0 ? "Tranh chấp do các bên mở sẽ hiện ở đây." : "Thử đổi từ khóa hoặc trạng thái."} /> : (
         <ul className="flex flex-col gap-3">
-          {list.map((d) => (
+          {shown.map((d) => (
             <li key={d.id}><Card>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${OPEN.includes(d.status) ? 'bg-danger-soft text-on-danger-soft' : 'bg-bg-subtle text-text-secondary'}`}>

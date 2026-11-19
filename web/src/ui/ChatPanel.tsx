@@ -9,6 +9,7 @@ import { EmptyState } from './EmptyState';
 import { Toast } from './Toast';
 import { TextAreaField } from './Field';
 import { MessageSquare, RefreshCw, Send } from './icons';
+import { ReportButton } from './ReportButton';
 
 /** Chat theo job giữa chủ job và một freelancer. Chủ job phải truyền `freelancerId`; freelancer thì không. */
 export function ChatPanel({ jobId, freelancerId, title = 'Trò chuyện' }: { jobId: string; freelancerId?: string; title?: string }) {
@@ -45,6 +46,7 @@ export function ChatPanel({ jobId, freelancerId, title = 'Trò chuyện' }: { jo
             <li key={m.id} className={`max-w-[85%] px-4 py-2 text-sm shadow-sm ${m.sender_id === me ? 'self-end rounded-2xl rounded-br-sm bg-primary text-on-primary' : 'self-start rounded-2xl rounded-bl-sm bg-bg-surface text-text-primary'}`}>
               <span className="sr-only">{m.sender_id === me ? 'Bạn: ' : 'Đối tác: '}</span>
               <span className="whitespace-pre-wrap">{m.body}</span>
+              {m.sender_id !== me && <span className="mt-1 block text-xs"><ReportButton targetType="message" targetId={String(m.id)} label="Báo cáo tin nhắn" compact /></span>}
             </li>
           ))}
         </ul>

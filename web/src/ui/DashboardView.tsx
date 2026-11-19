@@ -5,11 +5,13 @@ import { ApiError } from '@/lib/api';
 import { call } from '@/lib/client';
 import { nextAction } from '@/lib/contract-actions';
 import { formatDate } from '@/lib/format';
+import { filterBy } from '@/lib/filters';
 import { currentRole, type Role } from '@/lib/session';
 import type { Contract } from '@/lib/types';
 import { ButtonLink } from './Button';
 import { Card, CardHeader } from './Card';
 import { EmptyState } from './EmptyState';
+import { FilterBar } from './FilterBar';
 import { ChevronRight, CircleAlert, FolderKanban, Plus, Search, ShieldCheck, Wallet } from './icons';
 import { MoneyAmount } from './MoneyAmount';
 import { PageHeader } from './PageHeader';
@@ -20,7 +22,7 @@ import { Toast } from './Toast';
 
 /** Việc cần xử lý của vai trò hiện tại, gom từ các milestone của mọi hợp đồng. */
 export function pendingTasks(role: Role | null, contracts: Contract[]) {
-  return contracts.flatMap((c) => (c.milestones ?? []).flatMap((m) => {
+  return contracts.filter((c) => c.status === 'active').flatMap((c) => (c.milestones ?? []).flatMap((m) => {
     const a = nextAction(role, m.status);
     return a ? [{ contractId: c.id, milestoneId: m.id, title: m.title, amount: Number(m.amount), label: a.label }] : [];
   }));
@@ -37,12 +39,16 @@ export function moneySummary(contracts: Contract[]) {
   return { held, released, active: contracts.filter((c) => c.status === 'active').length };
 }
 
+export const CONTRACT_STATUS: Record<string, string> = { active: 'Đang thực hiện', completed: 'Đã hoàn thành', cancelled: 'Đã hủy', disputed: 'Đang tranh chấp' };
+
 const done = (s: string) => s === 'released' || s === 'approved' || s === 'refunded';
 
 export function DashboardView() {
   const [role, setRole] = useState<Role | null>(null);
   const [contracts, setContracts] = useState<Contract[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const [cstatus, setCstatus] = useState('');
 
   useEffect(() => {
     const r = currentRole();
@@ -69,6 +75,7 @@ export function DashboardView() {
     </>
   );
   const tasks = pendingTasks(role, contracts);
+  const shown = filterBy(contracts, { q, status: cstatus }, { status: (c) => c.status, text: (c) => `${c.id.slice(0, 8)} ${(c.milestones ?? []).map((m) => m.title).join(' ')}` });
   const sum = moneySummary(contracts);
   return (
     <>
@@ -106,9 +113,11 @@ export function DashboardView() {
           <section aria-labelledby="contracts" className="lg:col-span-3">
             <Card>
               <h2 id="contracts" className="mb-4 text-base font-semibold text-text-primary">Hợp đồng</h2>
-              {contracts.length === 0 ? <EmptyState title="Chưa có hợp đồng" description="Hợp đồng được tạo khi client nhận một báo giá." /> : (
+              {contracts.length === 0 ? <EmptyState title="Chưa có hợp đồng" description="Hợp đồng được tạo khi khách hàng nhận một báo giá." /> : (<>
+                <FilterBar idPrefix="ct" q={q} onQ={setQ} status={cstatus} onStatus={setCstatus} label="Tìm hợp đồng" options={CONTRACT_STATUS} />
+                {shown.length === 0 && <EmptyState title="Không có hợp đồng phù hợp" description="Thử đổi từ khóa hoặc trạng thái." />}
                 <ul className="flex flex-col divide-y divide-border-default">
-                  {contracts.map((c) => {
+                  {shown.map((c) => {
                     const ms = c.milestones ?? [];
                     const finished = ms.filter((m) => done(m.status)).length;
                     const total = ms.reduce((a, m) => a + Number(m.amount), 0);
@@ -127,7 +136,7 @@ export function DashboardView() {
                     );
                   })}
                 </ul>
-              )}
+              </>)}
             </Card>
           </section>
         </div>
