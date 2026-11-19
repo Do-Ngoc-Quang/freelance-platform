@@ -1,9 +1,10 @@
-import { Button, Card, Field, MoneyAmount, StatusBadge } from '@/ui';
+import { Button, Card, Field, MoneyAmount, PublicShell, StatusBadge } from '@/ui';
 
 // Trang tạm để xem bộ component; sẽ thay bằng trang chủ công khai ở bước tiếp theo.
 export default function Home() {
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-6 p-4">
+    <PublicShell>
+    <div className="flex max-w-3xl flex-col gap-6">
       <h1 className="text-3xl font-semibold">Bộ giao diện nền sáng</h1>
       <Card className="flex flex-col gap-4">
         <Field label="Tiêu đề job" hint="Ngắn gọn, nêu rõ công nghệ." placeholder="Ví dụ: Xây API NestJS" />
@@ -23,6 +24,7 @@ export default function Home() {
         <StatusBadge kind="milestone" value="disputed" />
         <MoneyAmount amount={1500000} className="font-semibold" />
       </Card>
-    </main>
+    </div>
+    </PublicShell>
   );
 }

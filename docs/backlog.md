@@ -6,8 +6,8 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 
 ## Web
 
-- [todo] (🟢) Khung trang PublicShell + AppShell: header, điều hướng, vùng nội dung, dùng token nền sáng — typecheck, test, build xanh; không có giá trị màu thô
-- [todo] (🟢) Khung trang FlowShell + AdminShell — như trên
+- [done] (🟢) Khung trang PublicShell + AppShell: header, điều hướng, vùng nội dung, dùng token nền sáng — typecheck, test, build xanh; không có giá trị màu thô
+- [done] (🟢) Khung trang FlowShell + AdminShell — như trên
 - [todo] (🟢) Component còn thiếu: Modal, Toast, Tabs, Table, Pagination, EmptyState, Skeleton — mỗi cái có test và dùng token
 - [todo] (🟢) Trang chủ công khai và danh sách job (dữ liệu giả, chưa gọi API) — responsive, có trạng thái rỗng và đang tải
 - [todo] (🟢) Thêm axe (kiểm tra a11y) vào CI web — CI fail khi có vi phạm nghiêm trọng
