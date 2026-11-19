@@ -59,3 +59,27 @@ describe('outbox', () => {
     expect(rows[0].aggregate_id).toBe(res.body.id);
   });
 });
+
+describe('thông báo giao dịch qua outbox', () => {
+  it('hợp đồng, nạp, nộp, duyệt gửi thư cho đúng bên, mỗi sự kiện một lần', async () => {
+    const { OutboxWorker, MAILER } = await import('../src/notifications');
+    const mailer: any = app.get(MAILER);
+    const worker = app.get(OutboxWorker);
+    const http = () => request(app.getHttpServer());
+    const reg = async (role: string, email: string) => (await http().post('/auth/register').send({ email, password: 'password123', role, fullName: email, countryCode: 'VN', acceptTerms: true, acceptPrivacy: true, confirmAge18: true })).body.token as string;
+    const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
+    const client = await reg('client', 'c@x.vn'), free = await reg('freelancer', 'f@x.vn');
+    const job = (await http().post('/jobs').set(auth(client)).send({ title: 'J', description: 'd' })).body;
+    const prop = (await http().post(`/jobs/${job.id}/proposals`).set(auth(free)).send({ coverLetter: 'hi', bidAmount: 1000 })).body;
+    const ct = (await http().post(`/proposals/${prop.id}/accept`).set(auth(client)).send({ milestones: [{ title: 'M', amount: 1000 }] })).body;
+    const mid = ct.milestones[0].id;
+    await http().post(`/milestones/${mid}/fund`).set(auth(client));
+    await http().post(`/milestones/${mid}/submit`).set(auth(free));
+    await http().post(`/milestones/${mid}/approve`).set(auth(client));
+    mailer.sent.length = 0;
+    await worker.runOnce(100);
+    await worker.runOnce(100);
+    const got = mailer.sent.map((m: any) => `${m.template}>${m.to}`).sort();
+    expect(got).toEqual(['contract.created>f@x.vn', 'job.created>c@x.vn', 'milestone.funded>f@x.vn', 'milestone.released>f@x.vn', 'milestone.submitted>c@x.vn']);
+  });
+});

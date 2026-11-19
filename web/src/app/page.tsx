@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { MOCK_JOBS } from '@/lib/jobs-mock';
-import { JobCard, PublicShell } from '@/ui';
+import { PublicShell } from '@/ui';
 
 export default function Home() {
   return (
@@ -15,12 +14,6 @@ export default function Home() {
         <Link href="/jobs" className="flex min-h-11 items-center rounded-md bg-primary px-6 font-medium text-on-primary hover:bg-primary-hover">
           Xem việc làm
         </Link>
-      </section>
-      <section aria-labelledby="latest" className="flex flex-col gap-4">
-        <h2 id="latest" className="text-xl font-semibold text-text-primary">Việc mới nhất (dữ liệu mẫu)</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {MOCK_JOBS.slice(0, 4).map((j) => <JobCard key={j.id} job={j} />)}
-        </div>
       </section>
     </PublicShell>
   );

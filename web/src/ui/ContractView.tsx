@@ -9,6 +9,7 @@ import { Button } from './Button';
 import { Card } from './Card';
 import { Field } from './Field';
 import { Modal } from './Modal';
+import { ReviewForm } from './ReviewForm';
 import { MoneyAmount } from './MoneyAmount';
 import { Skeleton } from './Skeleton';
 import { StatusBadge } from './StatusBadge';
@@ -68,6 +69,7 @@ export function ContractView({ id }: { id: string }) {
           );
         })}
       </ul>
+      {c.status === 'completed' && <Card><h2 className="mb-3 text-lg font-semibold text-text-primary">Đánh giá đối tác</h2><ReviewForm contractId={c.id} /></Card>}
       <Modal open={!!disputeFor} title="Mở tranh chấp" onClose={() => setDisputeFor(null)}
         footer={<><Button variant="ghost" onClick={() => setDisputeFor(null)}>Huỷ</Button><Button variant="danger" onClick={dispute}>Gửi tranh chấp</Button></>}>
         <Field label="Lý do" value={reason} hint="Tối thiểu 10 ký tự" onChange={(e) => setReason(e.target.value)} />

@@ -1,0 +1,86 @@
+'use client';
+import { useCallback, useEffect, useState } from 'react';
+import { ApiError } from '@/lib/api';
+import { call } from '@/lib/client';
+import { toMilestonePayload, validateMilestones, type MilestoneRow } from '@/lib/milestones';
+import { Button } from './Button';
+import { Card } from './Card';
+import { EmptyState } from './EmptyState';
+import { Field } from './Field';
+import { MoneyAmount } from './MoneyAmount';
+import { StatusBadge } from './StatusBadge';
+import { Toast } from './Toast';
+
+interface Proposal { id: string; full_name: string; cover_letter: string; bid_amount: string | number; status: string }
+
+/** Dành cho client chủ job: xem proposal, chọn vào danh sách, từ chối hoặc nhận (tạo hợp đồng + milestone). */
+export function ProposalsPanel({ jobId, onAccepted }: { jobId: string; onAccepted?: (contractId: string) => void }) {
+  const [list, setList] = useState<Proposal[] | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [accepting, setAccepting] = useState<string | null>(null);
+  const [rows, setRows] = useState<MilestoneRow[]>([{ title: 'Toàn bộ dự án', amount: '' }]);
+  const fail = (e: unknown) => setMsg(e instanceof ApiError ? e.message : 'Không kết nối được máy chủ');
+
+  const load = useCallback(() => call<Proposal[]>('GET /jobs/{id}/proposals', { params: { id: jobId } }).then(setList).catch(fail), [jobId]);
+  useEffect(() => { load(); }, [load]);
+
+  async function act(id: string, ep: 'POST /proposals/{id}/shortlist' | 'POST /proposals/{id}/reject') {
+    setMsg(null);
+    try { await call(ep, { params: { id } }); await load(); } catch (e) { fail(e); }
+  }
+
+  async function accept(p: Proposal) {
+    const bid = Number(p.bid_amount);
+    const err = validateMilestones(rows, bid);
+    if (err) { setMsg(err); return; }
+    setMsg(null);
+    try {
+      const c = await call<{ id: string }>('POST /proposals/{id}/accept', { params: { id: p.id }, body: { milestones: toMilestonePayload(rows) } });
+      onAccepted?.(c.id);
+    } catch (e) { fail(e); }
+  }
+
+  if (!list) return msg ? <Toast kind="danger" message={msg} /> : null;
+  return (
+    <section aria-labelledby="props" className="flex flex-col gap-3">
+      <h2 id="props" className="text-lg font-semibold text-text-primary">Proposal nhận được</h2>
+      {msg && <Toast kind="danger" message={msg} />}
+      {list.length === 0 ? <EmptyState title="Chưa có proposal" description="Khi freelancer gửi đề xuất, chúng sẽ hiện ở đây." /> : (
+        <ul className="flex flex-col gap-3">
+          {list.map((p) => (
+            <li key={p.id}><Card>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-medium text-text-primary">{p.full_name}</p>
+                <span className="flex items-center gap-3"><MoneyAmount amount={Number(p.bid_amount)} /><StatusBadge kind="proposal" value={p.status} /></span>
+              </div>
+              <p className="mt-2 whitespace-pre-wrap text-sm text-text-secondary">{p.cover_letter}</p>
+              {['submitted', 'shortlisted'].includes(p.status) && accepting !== p.id && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button onClick={() => { setAccepting(p.id); setRows([{ title: 'Toàn bộ dự án', amount: String(p.bid_amount) }]); }}>Nhận proposal</Button>
+                  {p.status === 'submitted' && <Button variant="secondary" onClick={() => act(p.id, 'POST /proposals/{id}/shortlist')}>Chọn vào danh sách</Button>}
+                  <Button variant="ghost" onClick={() => act(p.id, 'POST /proposals/{id}/reject')}>Từ chối</Button>
+                </div>
+              )}
+              {accepting === p.id && (
+                <fieldset className="mt-3 flex flex-col gap-3">
+                  <legend className="text-sm font-medium text-text-primary">Chia milestone (tổng phải bằng giá chào)</legend>
+                  {rows.map((r, i) => (
+                    <div key={i} className="grid gap-2 sm:grid-cols-[1fr_10rem]">
+                      <Field label={`Milestone ${i + 1}: tên`} value={r.title} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
+                      <Field label="Số tiền (₫)" inputMode="numeric" value={r.amount} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)))} />
+                    </div>
+                  ))}
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="secondary" onClick={() => setRows([...rows, { title: '', amount: '' }])}>Thêm milestone</Button>
+                    <Button onClick={() => accept(p)}>Xác nhận nhận</Button>
+                    <Button variant="ghost" onClick={() => setAccepting(null)}>Huỷ</Button>
+                  </div>
+                </fieldset>
+              )}
+            </Card></li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

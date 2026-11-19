@@ -14,6 +14,11 @@
 | Mã số thuế freelancer | `tax_code` tuỳ chọn, kiểm định dạng 10 hoặc 13 số | Đã có. Nghĩa vụ khấu trừ/kê khai: cần xác nhận |
 | Minh bạch trạng thái pháp lý | `GET /legal/status` trả `confirmed:false` (bản nháp) và `paymentsLive:false` | Đã có |
 | Dữ liệu không lộ qua API công khai | Bật RLS trên mọi bảng (tương thích Supabase) | Đã có |
+| Quyền chỉnh sửa dữ liệu | `PATCH /me` (họ tên, quốc gia), ghi `data_requests` và nhật ký | Đã có |
+| Quyền hạn chế xử lý | `POST /me/restrict-processing`: tắt tiếp thị, bỏ qua thư không thiết yếu | Đã có. Phạm vi "hạn chế": cần xác nhận |
+| Thông báo vi phạm dữ liệu | Bảng `data_breaches`, API admin ghi nhận, đánh dấu đã báo cơ quan/người dùng; hạn dự kiến 72 giờ | Đã có. **Hạn 72 giờ là giả định, cần xác nhận** |
+| Thời hạn lưu trữ | Job dọn dữ liệu kỹ thuật (đăng nhập sai, phiên, mã đặt lại, outbox) với thời hạn cấu hình qua `RETENTION_*_DAYS`; sổ cái/nhật ký không dọn | Đã có. Thời hạn pháp định: cần xác nhận |
+| Bảo mật đăng nhập | Khoá sau 5 lần sai/15 phút, mã đặt lại băm SHA-256 một lần, đổi mật khẩu thu hồi phiên khác | Đã có |
 
 ## Cần con người/luật sư xác nhận (chưa xác nhận)
 1. **Pháp nhân và ngành nghề**: loại hình, ngành đăng ký phù hợp hoạt động sàn.

@@ -48,7 +48,8 @@ export class JobsService {
     }
     const n = Math.min(Math.max(limit, 1), 100);
     const { rows } = await this.db.query(
-      `SELECT j.id, j.title, j.budget_min, j.budget_max, j.currency, j.created_at
+      `SELECT j.id, j.title, j.budget_min, j.budget_max, j.currency, j.created_at,
+              COALESCE((SELECT array_agg(s.name::text) FROM job_skills js JOIN skills s ON s.id=js.skill_id WHERE js.job_id=j.id), '{}') AS skills
        FROM jobs j
        WHERE j.status='open'
          AND ($1::text IS NULL OR j.search @@ plainto_tsquery('simple', $1))

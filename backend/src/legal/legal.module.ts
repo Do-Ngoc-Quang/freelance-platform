@@ -1,4 +1,4 @@
-import { BadRequestException, Body, ConflictException, Controller, Get, HttpCode, Inject, Injectable, Module, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, Get, HttpCode, Inject, Injectable, Module, OnApplicationBootstrap, OnApplicationShutdown, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { IsBoolean, IsInt, IsOptional, IsString, Length, Min, MinLength } from 'class-validator';
 import { Pool } from 'pg';
 import { PG } from '../db';
@@ -188,5 +188,22 @@ export class LegalController {
   }
 }
 
-@Module({ controllers: [LegalController], providers: [LegalService], exports: [LegalService] })
+/** Chạy dọn dữ liệu định kỳ khi đặt CLEANUP_INTERVAL_MINUTES (mặc định tắt). */
+@Injectable()
+export class CleanupScheduler implements OnApplicationBootstrap, OnApplicationShutdown {
+  private timer?: NodeJS.Timeout;
+  constructor(private legal: LegalService) {}
+  onApplicationBootstrap() {
+    const min = Number(process.env.CLEANUP_INTERVAL_MINUTES);
+    if (!min || min < 1) return;
+    this.timer = setInterval(() => {
+      this.legal.cleanup().then((r) => console.log(JSON.stringify({ level: 'info', msg: 'cleanup.done', ...r })))
+        .catch((e) => console.error(JSON.stringify({ level: 'error', msg: 'cleanup.failed', error: String(e) })));
+    }, min * 60_000);
+    this.timer.unref();
+  }
+  onApplicationShutdown() { if (this.timer) clearInterval(this.timer); }
+}
+
+@Module({ controllers: [LegalController], providers: [LegalService, CleanupScheduler], exports: [LegalService] })
 export class LegalModule {}

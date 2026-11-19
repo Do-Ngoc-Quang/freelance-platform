@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   AdminShell, AppShell, Button, Card, EmptyState, Field, FlowShell, JobCard, Modal, MoneyAmount, Pagination,
-  PublicShell, StatusBadge, Table, Tabs, Toast, RegisterForm, DataSettings, LoginForm, ProposalForm, JobDetailView, DashboardView, ContractView, LegalDocument, Checkbox,
+  PublicShell, StatusBadge, Table, Tabs, Toast, RegisterForm, DataSettings, LoginForm, ProposalForm, JobsBrowser, PostJobForm, ProposalsPanel, ForgotPasswordForm, ResetPasswordForm, ChangePasswordForm, ReviewForm, AdminDisputes, UserBadge, JobDetailView, DashboardView, ContractView, LegalDocument, Checkbox,
 } from './index';
 
 const nav = [{ href: '/a', label: 'Tổng quan' }, { href: '/b', label: 'Job' }];
@@ -41,6 +41,15 @@ describe('axe: không có vi phạm khả năng truy cập', () => {
     ['JobDetailView (đang tải)', <JobDetailView key="jd" id="j1" />],
     ['DashboardView (đang tải)', <DashboardView key="db" />],
     ['ContractView (đang tải)', <ContractView key="cv" id="c1" />],
+    ['JobsBrowser', <JobsBrowser key="jb" />],
+    ['PostJobForm', <PostJobForm key="pj" />],
+    ['ProposalsPanel', <ProposalsPanel key="pp" jobId="j1" />],
+    ['ForgotPasswordForm', <ForgotPasswordForm key="fp" />],
+    ['ResetPasswordForm', <ResetPasswordForm key="rp" token="t" />],
+    ['ChangePasswordForm', <ChangePasswordForm key="cp" />],
+    ['ReviewForm', <ReviewForm key="rv" contractId="c1" />],
+    ['AdminDisputes', <AdminDisputes key="ad2" />],
+    ['UserBadge', <UserBadge key="ub" />],
     ['Toast', <Toast key="to" kind="danger" message="Lỗi" />],
   ];
   for (const [name, node] of cases) {
