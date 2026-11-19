@@ -1,6 +1,6 @@
 # Backlog cho agent
 
-Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổi thành `done` trong cùng PR. Việc 🔴 (tiền, xác thực, schema, `.github`, `ops`): chủ dự án đã cho phép agent tự merge khi CI xanh, nhưng vẫn phải ghi rõ trong PR. Việc `blocked` cần quyết định của con người, agent không tự làm.
+Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổi thành `done` trong cùng PR. Việc 🔴 (tiền, xác thực, schema, `.github`, `ops`): chủ dự án đã cho phép agent tự merge khi CI xanh, nhưng vẫn phải ghi rõ trong PR. Việc cần quyết định của con người (`blocked`) nằm riêng ở `docs/backlog-giai-doan-cuoi.md`; agent không tự làm.
 
 Định dạng: `- [trạng thái] (bậc) Tiêu đề — tiêu chí nghiệm thu`
 
@@ -42,10 +42,21 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 - [done] (🟡) Web: đánh giá sau hợp đồng hoàn tất; trang admin xem và phân xử tranh chấp — có test và axe
 - [done] (🟢) Docs: cập nhật PHAP-LY, README, `.env.example` cho các biến và chức năng mới
 
-## Cần con người quyết định (agent không tự làm)
+## Cần làm trước nghiệm thu (đợt 4)
 
-- [blocked] Áp schema lên Supabase thật (hoãn; hiện chạy Docker cục bộ tương thích, xem README)
-- [blocked] Nhà cung cấp thanh toán (hoãn tới giai đoạn sau; hiện mô phỏng, `payments.live` tắt)
-- [blocked] Luật sư xác nhận văn bản và 9 mục trong `docs/legal/PHAP-LY.md` (cơ chế kỹ thuật đã có)
+Phạm vi: nghiệm thu **bản thử nghiệm** chạy cục bộ với thanh toán và email giả lập. Các việc `blocked` nằm ở `docs/backlog-giai-doan-cuoi.md` (giai đoạn cuối, nghiệm thu thực tế).
+
+- [done] (🟡) Web: trang hồ sơ freelancer (xem `GET /freelancers/{id}`, sửa `PUT /freelancers/me`) — có test, axe và e2e
+- [done] (🟡) Web: chat theo job (`/jobs/{id}/messages`: danh sách, gửi tin) trong trang job/hợp đồng — có test, axe và e2e
+- [done] (🟡) Web: rà và bổ sung thao tác còn thiếu — đóng job (`POST /jobs/{id}/close`), "proposal của tôi" cho freelancer (`GET /proposals/mine`), xác nhận shortlist/reject hoạt động trên giao diện — có test
+- [done] (🟡) Web: xem hồ sơ và đánh giá của người dùng (`GET /users/{id}/reviews`) từ proposal, job và hợp đồng — có test
+- [done] (🟡) Kiểm thử đầu-cuối toàn luồng bằng Playwright: đăng ký → đăng job → proposal → nhận → nạp/nộp/duyệt milestone → tranh chấp → đánh giá — chạy xanh trong CI
+- [done] (🟡) Tìm kiếm/lọc nâng cao: job theo kỹ năng và ngân sách (`budgetMin`/`budgetMax`), danh bạ freelancer `GET /freelancers` (từ khoá, kỹ năng, giá giờ tối đa) — phạm vi MVP: lọc cơ bản, chưa có xếp hạng nâng cao
+- [done] (🟡) Thông báo trong ứng dụng cho sự kiện outbox (proposal mới, hợp đồng, milestone, tranh chấp, tin nhắn): bảng `notifications`, `GET /notifications`, đánh dấu đã đọc — có test; thêm sửa lỗi chat: luồng riêng theo từng freelancer
+- [done] (🟡) Kịch bản dữ liệu mẫu (seed) cho demo nghiệm thu: client, freelancer, admin, job, hợp đồng
+- [done] (🟢) Tài liệu nghiệm thu: phạm vi MVP, danh sách kịch bản kiểm thử thủ công, tiêu chí đạt/không đạt
+- [done] (🟡) Backend: điều tra 19 cảnh báo moderate trong devDependencies — jest đã ở bản mới nhất (30.5.2); gốc là `minimatch` trong `glob` của @nestjs/cli và test-exclude, `overrides` không xoá được cảnh báo; chỉ sửa được bằng cách nâng @nestjs/cli lên bản lớn 12. Chấp nhận rủi ro (chỉ dev, production 0 lỗ hổng), ghi ở `docs/NGHIEM-THU.md`
+
+
 - [done] 🟡 Web: form đăng ký có 3 ô đồng ý bắt buộc + ô tiếp thị riêng; trang Điều khoản/Bảo mật hiển thị bản nháp kèm banner "chưa xác nhận"; trang cài đặt (xuất dữ liệu, xoá tài khoản, rút đồng ý tiếp thị)
 - [done] 🔴 Backend: sửa/hạn chế xử lý dữ liệu, thông báo vi phạm dữ liệu, thời hạn lưu trữ cấu hình được và job dọn dữ liệu

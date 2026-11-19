@@ -10,7 +10,12 @@ const LABEL: Record<Role, string> = { client: 'Khách hàng', freelancer: 'Freel
 /** Vai trò hiện tại và nút đăng xuất (thu hồi phiên phía máy chủ rồi xoá token). */
 export function UserBadge() {
   const [role, setRole] = useState<Role | null>(null);
-  useEffect(() => setRole(currentRole()), []);
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    const r = currentRole();
+    setRole(r);
+    if (r) call<{ unread: number }>('GET /notifications').then((d) => setUnread(d.unread)).catch(() => {});
+  }, []);
   async function out() {
     try { await call('POST /auth/logout'); } catch { /* phiên có thể đã hết hạn */ }
     clearToken();
@@ -20,6 +25,7 @@ export function UserBadge() {
   return (
     <span className="flex items-center gap-3">
       <span className="text-sm font-medium text-text-secondary">{LABEL[role]}</span>
+      <Link href="/notifications" className="min-h-11 content-center text-sm font-medium text-primary underline">Thông báo{unread > 0 ? ` (${unread} mới)` : ''}</Link>
       <button type="button" onClick={out} className="min-h-11 text-sm font-medium text-primary underline">Đăng xuất</button>
     </span>
   );

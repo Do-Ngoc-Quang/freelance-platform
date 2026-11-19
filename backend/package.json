@@ -6,7 +6,8 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "start:dev": "nest start --watch",
-    "test": "jest --runInBand"
+    "test": "jest --runInBand",
+    "seed": "node dist/seed.js"
   },
   "jest": {
     "moduleFileExtensions": [

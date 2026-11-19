@@ -1,14 +1,21 @@
+'use client';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { currentRole, type Role } from '@/lib/session';
 import type { NavItem } from './types';
 
-interface Props { items: NavItem[]; current?: string; orientation: 'row' | 'column'; label: string; className?: string }
+interface Props { items: NavItem[]; current?: string; orientation: 'row' | 'column'; label: string; className?: string; max?: number }
 
-export function NavLinks({ items, current, orientation, label, className = '' }: Props) {
+export function NavLinks({ items, current, orientation, label, className = '', max }: Props) {
+  const [role, setRole] = useState<Role | null>(null);
+  useEffect(() => setRole(currentRole()), []);
+  // Mục có `roles` chỉ hiện khi biết vai trò khớp (trước khi nạp xong thì ẩn để không nháy).
+  const visible = items.filter((it) => !it.roles || (role !== null && it.roles.includes(role))).slice(0, max ?? items.length);
   const dir = orientation === 'row' ? 'flex-row items-center gap-1' : 'flex-col gap-1';
   return (
     <nav aria-label={label} className={className}>
       <ul className={`flex ${dir}`}>
-        {items.map((it) => {
+        {visible.map((it) => {
           const active = it.href === current;
           return (
             <li key={it.href}>

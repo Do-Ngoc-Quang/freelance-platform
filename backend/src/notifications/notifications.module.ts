@@ -1,10 +1,23 @@
-import { Global, Inject, Injectable, Module, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
+import { Controller, Get, Global, HttpCode, Inject, Injectable, Module, NotFoundException, OnApplicationBootstrap, OnApplicationShutdown, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PG } from '../db';
+import { AuthGuard, AuthUser, CurrentUser } from '../auth';
 import { OutboxRow, OutboxService } from '../outbox';
 import { FakeMailer, MAILER, Mailer } from './mailer';
 
-/** Sự kiện miền → thư (nếu có). Mọi nhánh phải idempotent: key = `outbox:<id>`. */
+/** Tiêu đề thông báo trong ứng dụng theo loại sự kiện (người nhận đã được chọn khi ghi sự kiện). */
+export const NOTIFICATION_TITLES: Record<string, string> = {
+  'proposal.submitted': 'Có proposal mới cho việc của bạn',
+  'contract.created': 'Proposal của bạn được nhận, hợp đồng đã tạo',
+  'milestone.funded': 'Milestone đã được nạp tiền',
+  'milestone.submitted': 'Freelancer đã nộp milestone, chờ bạn duyệt',
+  'milestone.released': 'Milestone đã được duyệt, tiền chuyển cho bạn (giả lập)',
+  'dispute.opened': 'Một tranh chấp đã được mở trên milestone của bạn',
+  'dispute.resolved': 'Tranh chấp đã được phân xử',
+  'message.sent': 'Bạn có tin nhắn mới',
+};
+
+/** Sự kiện miền → thư và thông báo trong ứng dụng (nếu có). Mọi nhánh phải idempotent: key = `outbox:<id>`. */
 @Injectable()
 export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdown {
   private timer?: NodeJS.Timeout;
@@ -17,7 +30,16 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
     const notify = Array.isArray(e.payload?.notify) ? (e.payload!.notify as string[]) : [];
     if (notify.length) {
       const { rows } = await this.db.query('SELECT id, email FROM users WHERE id = ANY($1::uuid[]) AND is_active', [notify]);
-      for (const u of rows) await this.mailer.send({ key: `outbox:${e.id}:${u.id}`, to: u.email, template: e.type, data: { aggregateId: e.aggregateId } });
+      for (const u of rows) {
+        await this.mailer.send({ key: `outbox:${e.id}:${u.id}`, to: u.email, template: e.type, data: { aggregateId: e.aggregateId } });
+        const title = NOTIFICATION_TITLES[e.type];
+        if (title) {
+          const link = typeof e.payload?.link === 'string' && e.payload.link.startsWith('/') ? e.payload.link : null;
+          await this.db.query(
+            `INSERT INTO notifications(user_id, event_id, type, title, link) VALUES($1,$2,$3,$4,$5) ON CONFLICT (event_id, user_id) DO NOTHING`,
+            [u.id, e.id, e.type, title, link]);
+        }
+      }
     }
     if (e.type === 'job.created') {
       const { rows } = await this.db.query('SELECT email FROM users WHERE id=$1 AND is_active AND processing_restricted_at IS NULL', [e.payload?.clientId]);
@@ -41,8 +63,34 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
   onApplicationShutdown() { if (this.timer) clearInterval(this.timer); }
 }
 
+@Controller('notifications')
+@UseGuards(AuthGuard)
+export class NotificationsController {
+  constructor(@Inject(PG) private db: Pool) {}
+
+  /** 50 thông báo mới nhất của chính người dùng, kèm số chưa đọc. */
+  @Get() async list(@CurrentUser() u: AuthUser) {
+    const { rows } = await this.db.query(
+      `SELECT id, type, title, link, read_at, created_at FROM notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 50`, [u.id]);
+    const c = await this.db.query('SELECT count(*)::int AS n FROM notifications WHERE user_id=$1 AND read_at IS NULL', [u.id]);
+    return { unread: c.rows[0].n, items: rows };
+  }
+
+  @Post('read-all') @HttpCode(200) async readAll(@CurrentUser() u: AuthUser) {
+    const r = await this.db.query('UPDATE notifications SET read_at=now() WHERE user_id=$1 AND read_at IS NULL', [u.id]);
+    return { updated: r.rowCount ?? 0 };
+  }
+
+  @Post(':id/read') @HttpCode(200) async read(@Param('id', ParseIntPipe) id: number, @CurrentUser() u: AuthUser) {
+    const r = await this.db.query('UPDATE notifications SET read_at=COALESCE(read_at, now()) WHERE id=$1 AND user_id=$2 RETURNING id', [id, u.id]);
+    if (!r.rowCount) throw new NotFoundException();
+    return { id };
+  }
+}
+
 @Global()
 @Module({
+  controllers: [NotificationsController],
   providers: [{ provide: MAILER, useClass: FakeMailer }, OutboxWorker],
   exports: [MAILER, OutboxWorker],
 })

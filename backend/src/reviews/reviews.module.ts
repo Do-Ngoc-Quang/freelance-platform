@@ -34,7 +34,8 @@ export class ReviewsService {
 
   async forUser(userId: string) {
     const { rows } = await this.db.query(
-      `SELECT id, contract_id, author_id, rating, comment, created_at FROM reviews WHERE target_id=$1 ORDER BY created_at DESC LIMIT 100`, [userId]);
+      `SELECT r.id, r.contract_id, r.author_id, u.full_name AS author_name, r.rating, r.comment, r.created_at
+         FROM reviews r JOIN users u ON u.id=r.author_id WHERE r.target_id=$1 ORDER BY r.created_at DESC LIMIT 100`, [userId]);
     const s = await this.db.query(`SELECT count(*)::int AS count, round(avg(rating)::numeric, 2)::float AS average FROM reviews WHERE target_id=$1`, [userId]);
     return { count: s.rows[0].count, average: s.rows[0].average, reviews: rows };
   }

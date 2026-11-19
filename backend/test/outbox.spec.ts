@@ -80,6 +80,6 @@ describe('thông báo giao dịch qua outbox', () => {
     await worker.runOnce(100);
     await worker.runOnce(100);
     const got = mailer.sent.map((m: any) => `${m.template}>${m.to}`).sort();
-    expect(got).toEqual(['contract.created>f@x.vn', 'job.created>c@x.vn', 'milestone.funded>f@x.vn', 'milestone.released>f@x.vn', 'milestone.submitted>c@x.vn']);
+    expect(got).toEqual(['contract.created>f@x.vn', 'job.created>c@x.vn', 'milestone.funded>f@x.vn', 'milestone.released>f@x.vn', 'milestone.submitted>c@x.vn', 'proposal.submitted>c@x.vn']);
   });
 });

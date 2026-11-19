@@ -19,7 +19,6 @@ interface Props {
 /** Khung ứng dụng: thanh bên (≥1024px), thanh dưới (điện thoại, tối đa 5 mục). */
 export function AppShell({ children, nav, current, userLabel, banner, density = 'comfortable' }: Props) {
   const pad = density === 'compact' ? 'p-3' : 'p-4 sm:p-6';
-  const mobileNav = nav.slice(0, 5);
   return (
     <div className="flex min-h-screen">
       <SkipLink />
@@ -30,20 +29,24 @@ export function AppShell({ children, nav, current, userLabel, banner, density = 
       <div className="flex min-w-0 flex-1 flex-col">
         {banner ? <div role="status" className="border-b border-border-default bg-warning-soft px-4 py-2 text-sm text-on-warning-soft">{banner}</div> : null}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-border-default bg-bg-surface px-4">
-          <label className="flex-1">
-            <span className="sr-only">Tìm kiếm</span>
-            <input
-              type="search"
-              placeholder="Tìm kiếm…"
-              className="h-10 w-full max-w-md rounded-md border border-border-control bg-bg-surface px-3 text-sm text-text-primary placeholder:text-text-placeholder"
-            />
-          </label>
+          <form action="/jobs" method="get" role="search" className="flex-1">
+            <label>
+              <span className="sr-only">Tìm việc</span>
+              <input
+                type="search"
+                name="q"
+                placeholder="Tìm việc…"
+                className="h-10 w-full max-w-md rounded-md border border-border-control bg-bg-surface px-3 text-sm text-text-primary placeholder:text-text-placeholder"
+              />
+            </label>
+          </form>
           <span className="truncate text-sm font-medium text-text-secondary">{userLabel}</span>
         </header>
         <main id="main" className={`mx-auto w-full max-w-6xl flex-1 pb-24 lg:pb-6 ${pad}`}>{children}</main>
       </div>
       <NavLinks
-        items={mobileNav}
+        items={nav}
+        max={5}
         current={current}
         orientation="row"
         label="Điều hướng chính (điện thoại)"

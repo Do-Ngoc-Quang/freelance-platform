@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   AdminShell, AppShell, Button, Card, EmptyState, Field, FlowShell, JobCard, Modal, MoneyAmount, Pagination,
   PublicShell, StatusBadge, Table, Tabs, Toast, RegisterForm, DataSettings, LoginForm, ProposalForm, JobsBrowser, PostJobForm, ProposalsPanel, ForgotPasswordForm, ResetPasswordForm, ChangePasswordForm, ReviewForm, AdminDisputes, UserBadge, JobDetailView, DashboardView, ContractView, LegalDocument, Checkbox,
+  ReviewsList, FreelancerProfileView, UserReviewsView, ProfileEditor, FreelancersBrowser, ChatPanel, MyProposalsView, NotificationsView,
 } from './index';
 
 const nav = [{ href: '/a', label: 'Tổng quan' }, { href: '/b', label: 'Job' }];
@@ -50,6 +51,14 @@ describe('axe: không có vi phạm khả năng truy cập', () => {
     ['ReviewForm', <ReviewForm key="rv" contractId="c1" />],
     ['AdminDisputes', <AdminDisputes key="ad2" />],
     ['UserBadge', <UserBadge key="ub" />],
+    ['ReviewsList (đang tải)', <ReviewsList key="rl" userId="u1" />],
+    ['FreelancerProfileView (đang tải)', <FreelancerProfileView key="fv" id="u1" />],
+    ['UserReviewsView', <UserReviewsView key="uv" id="u1" />],
+    ['ProfileEditor (đang tải)', <ProfileEditor key="pe" />],
+    ['FreelancersBrowser', <FreelancersBrowser key="fb" />],
+    ['ChatPanel', <ChatPanel key="ch" jobId="j1" freelancerId="u1" />],
+    ['MyProposalsView (đang tải)', <MyProposalsView key="mp" />],
+    ['NotificationsView (đang tải)', <NotificationsView key="nv" />],
     ['Toast', <Toast key="to" kind="danger" message="Lỗi" />],
   ];
   for (const [name, node] of cases) {

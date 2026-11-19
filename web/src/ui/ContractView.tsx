@@ -5,6 +5,7 @@ import { call } from '@/lib/client';
 import { canDispute, nextAction } from '@/lib/contract-actions';
 import { currentRole, type Role } from '@/lib/session';
 import type { Contract } from '@/lib/types';
+import Link from 'next/link';
 import { Button } from './Button';
 import { Card } from './Card';
 import { Field } from './Field';
@@ -49,6 +50,11 @@ export function ContractView({ id }: { id: string }) {
       <Toast kind="info" message="Thanh toán đang ở chế độ giả lập: không có tiền thật được chuyển." />
       {msg && <Toast kind={msg.kind} message={msg.text} />}
       <h1 className="text-2xl font-semibold text-text-primary">Hợp đồng {c.id.slice(0, 8)}</h1>
+      <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <Link href={`/jobs/${c.job_id}`} className="text-primary underline">Xem việc và trò chuyện</Link>
+        {role === 'client' && <Link href={`/freelancers/${c.freelancer_id}`} className="text-primary underline">Hồ sơ freelancer</Link>}
+        {role === 'freelancer' && <Link href={`/users/${c.client_id}`} className="text-primary underline">Đánh giá về khách hàng</Link>}
+      </p>
       <ul className="flex flex-col gap-3">
         {(c.milestones ?? []).map((m) => {
           const a = nextAction(role, m.status);

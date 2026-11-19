@@ -94,6 +94,7 @@ export class LegalService {
       sessions: await del(`DELETE FROM sessions WHERE (revoked_at < now() - ($1 || ' days')::interval) OR (expires_at < now() - ($1 || ' days')::interval)`, r.sessions),
       passwordResets: await del(`DELETE FROM password_resets WHERE (used_at IS NOT NULL OR expires_at < now()) AND created_at < now() - ($1 || ' days')::interval`, r.passwordResets),
       outbox: await del(`DELETE FROM outbox WHERE published_at IS NOT NULL AND published_at < now() - ($1 || ' days')::interval`, r.outbox),
+      notifications: await del(`DELETE FROM notifications WHERE read_at IS NOT NULL AND created_at < now() - ($1 || ' days')::interval`, r.outbox),
     };
   }
 
