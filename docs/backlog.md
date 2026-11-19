@@ -37,5 +37,5 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 - [blocked] Áp schema lên Supabase thật (hoãn; hiện chạy Docker cục bộ tương thích, xem README)
 - [blocked] Nhà cung cấp thanh toán (hoãn tới giai đoạn sau; hiện mô phỏng, `payments.live` tắt)
 - [blocked] Luật sư xác nhận văn bản và 9 mục trong `docs/legal/PHAP-LY.md` (cơ chế kỹ thuật đã có)
-- [todo] 🟡 Web: form đăng ký có 3 ô đồng ý bắt buộc + ô tiếp thị riêng; trang Điều khoản/Bảo mật hiển thị bản nháp kèm banner "chưa xác nhận"; trang cài đặt (xuất dữ liệu, xoá tài khoản, rút đồng ý tiếp thị)
+- [done] 🟡 Web: form đăng ký có 3 ô đồng ý bắt buộc + ô tiếp thị riêng; trang Điều khoản/Bảo mật hiển thị bản nháp kèm banner "chưa xác nhận"; trang cài đặt (xuất dữ liệu, xoá tài khoản, rút đồng ý tiếp thị)
 - [todo] 🔴 Backend: sửa/hạn chế xử lý dữ liệu, thông báo vi phạm dữ liệu, thời hạn lưu trữ cấu hình được và job dọn dữ liệu
