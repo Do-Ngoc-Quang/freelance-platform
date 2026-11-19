@@ -19,7 +19,7 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 - [done] (🔴) Thêm bảng/outbox giao dịch cho sự kiện miền (migration cộng thêm) — có test
 - [done] (🔴) Đổi băm mật khẩu sang Argon2id và phiên đăng nhập thu hồi được — chủ dự án duyệt
 - [done] (🟡) OpenAPI cho các endpoint hiện có — sinh tài liệu trong CI
-- [todo] (🔴) API hợp đồng và milestone dùng PaymentProvider giả lập (flag `payments.live` tắt) — test trạng thái và sổ cái
+- [done] (🔴) API hợp đồng và milestone dùng PaymentProvider giả lập (flag `payments.live` tắt) — test trạng thái và sổ cái
 
 ## Cần con người quyết định (agent không tự làm)
 

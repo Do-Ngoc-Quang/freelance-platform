@@ -41,4 +41,4 @@ npm install && npm run build && npm start
 DATABASE_URL=... JWT_SECRET=x npm test
 ```
 
-Phần thanh toán mới có `PaymentProvider` (interface) và `LedgerService` (sổ cái chỉ thêm, idempotent); chưa gắn nhà cung cấp, chưa có API tạo hợp đồng/milestone.
+Hợp đồng và milestone chạy với nhà cung cấp thanh toán GIẢ LẬP (không chuyển tiền thật). Cờ `PAYMENTS_LIVE` mặc định tắt; bật khi chưa có nhà cung cấp thật thì ứng dụng không khởi động.
