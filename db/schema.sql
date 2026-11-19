@@ -130,6 +130,8 @@ CREATE TABLE milestones (
   amount      bigint NOT NULL CHECK (amount > 0),
   due_date    date,
   status      milestone_status NOT NULL DEFAULT 'pending',
+  revision_count integer NOT NULL DEFAULT 0 CHECK (revision_count BETWEEN 0 AND 3), -- số lần client yêu cầu chỉnh sửa
+  revision_note  text,                                                               -- ghi chú của lần yêu cầu gần nhất
   UNIQUE (contract_id, position)
 );
 
