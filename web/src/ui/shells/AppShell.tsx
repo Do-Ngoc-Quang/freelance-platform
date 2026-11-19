@@ -29,7 +29,7 @@ export function AppShell({ children, nav, current, userLabel, banner, density = 
       <div className="flex min-w-0 flex-1 flex-col">
         {banner ? <div role="status" className="border-b border-border-default bg-warning-soft px-4 py-2 text-sm text-on-warning-soft">{banner}</div> : null}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-border-default bg-bg-surface px-4">
-          <form action="/jobs" method="get" role="search" className="flex-1">
+          <form action="/jobs" method="get" role="search" className="min-w-0 flex-1">
             <label>
               <span className="sr-only">Tìm việc</span>
               <input
@@ -40,7 +40,7 @@ export function AppShell({ children, nav, current, userLabel, banner, density = 
               />
             </label>
           </form>
-          <span className="truncate text-sm font-medium text-text-secondary">{userLabel}</span>
+          <span className="shrink-0 text-sm font-medium text-text-secondary">{userLabel}</span>
         </header>
         <main id="main" className={`mx-auto w-full max-w-6xl flex-1 pb-24 lg:pb-6 ${pad}`}>{children}</main>
       </div>
