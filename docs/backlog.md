@@ -10,7 +10,7 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 - [done] (🟢) Khung trang FlowShell + AdminShell — như trên
 - [done] (🟢) Component còn thiếu: Modal, Toast, Tabs, Table, Pagination, EmptyState, Skeleton — mỗi cái có test và dùng token
 - [done] (🟢) Trang chủ công khai và danh sách job (dữ liệu giả, chưa gọi API) — responsive, có trạng thái rỗng và đang tải
-- [todo] (🟢) Thêm axe (kiểm tra a11y) vào CI web — CI fail khi có vi phạm nghiêm trọng
+- [done] (🟢) Thêm axe (kiểm tra a11y) vào CI web — CI fail khi có vi phạm nghiêm trọng
 - [todo] (🔴) Thêm bước Playwright vào CI (sửa `.github/workflows/ci.yml`, bậc đỏ) — smoke test trang chủ và danh sách job
 
 ## Backend
