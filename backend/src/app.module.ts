@@ -10,8 +10,9 @@ import { ContractsModule } from './contracts';
 import { LegalModule } from './legal';
 import { PaymentsModule } from './payments';
 import { NotificationsModule } from './notifications';
+import { DisputesModule } from './disputes';
 
 @Module({
-  imports: [DbModule, OutboxModule, NotificationsModule, AuthModule, LegalModule, ProfilesModule, JobsModule, ProposalsModule, MessagesModule, PaymentsModule, ContractsModule],
+  imports: [DbModule, OutboxModule, NotificationsModule, AuthModule, LegalModule, ProfilesModule, JobsModule, ProposalsModule, MessagesModule, PaymentsModule, ContractsModule, DisputesModule],
 })
 export class AppModule {}
