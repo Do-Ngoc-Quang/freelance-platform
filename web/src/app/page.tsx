@@ -1,30 +1,27 @@
-import { Button, Card, Field, MoneyAmount, PublicShell, StatusBadge } from '@/ui';
+import Link from 'next/link';
+import { MOCK_JOBS } from '@/lib/jobs-mock';
+import { JobCard, PublicShell } from '@/ui';
 
-// Trang tạm để xem bộ component; sẽ thay bằng trang chủ công khai ở bước tiếp theo.
 export default function Home() {
   return (
     <PublicShell>
-    <div className="flex max-w-3xl flex-col gap-6">
-      <h1 className="text-3xl font-semibold">Bộ giao diện nền sáng</h1>
-      <Card className="flex flex-col gap-4">
-        <Field label="Tiêu đề job" hint="Ngắn gọn, nêu rõ công nghệ." placeholder="Ví dụ: Xây API NestJS" />
-        <Field label="Ngân sách" error="Vui lòng nhập số tiền hợp lệ." defaultValue="abc" />
-        <div className="flex flex-wrap gap-2">
-          <Button>Đăng job</Button>
-          <Button variant="secondary">Lưu nháp</Button>
-          <Button variant="ghost">Hủy</Button>
-          <Button variant="danger">Hủy hợp đồng</Button>
-          <Button loading>Đang gửi</Button>
+      <section className="flex flex-col items-start gap-4 py-8">
+        <h1 className="max-w-2xl text-3xl font-semibold text-text-primary sm:text-4xl">
+          Kết nối freelancer IT và khách hàng tại Việt Nam
+        </h1>
+        <p className="max-w-prose text-base text-text-secondary">
+          Đăng việc, nhận đề xuất, làm việc theo từng mốc rõ ràng.
+        </p>
+        <Link href="/jobs" className="flex min-h-11 items-center rounded-md bg-primary px-6 font-medium text-on-primary hover:bg-primary-hover">
+          Xem việc làm
+        </Link>
+      </section>
+      <section aria-labelledby="latest" className="flex flex-col gap-4">
+        <h2 id="latest" className="text-xl font-semibold text-text-primary">Việc mới nhất (dữ liệu mẫu)</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {MOCK_JOBS.slice(0, 4).map((j) => <JobCard key={j.id} job={j} />)}
         </div>
-      </Card>
-      <Card className="flex flex-wrap items-center gap-3">
-        <StatusBadge kind="milestone" value="funded" />
-        <StatusBadge kind="milestone" value="submitted" />
-        <StatusBadge kind="milestone" value="released" />
-        <StatusBadge kind="milestone" value="disputed" />
-        <MoneyAmount amount={1500000} className="font-semibold" />
-      </Card>
-    </div>
+      </section>
     </PublicShell>
   );
 }
