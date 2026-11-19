@@ -1,8 +1,8 @@
 import { BadRequestException, Body, Controller, ForbiddenException, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import { IsInt, IsString, Min } from 'class-validator';
 import { Pool } from 'pg';
-import { PG } from '../db/db.module';
-import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth/auth';
+import { PG } from '../db';
+import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth';
 
 class ProposalDto {
   @IsString() coverLetter: string;

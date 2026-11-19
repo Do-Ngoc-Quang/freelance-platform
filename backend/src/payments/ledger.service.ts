@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
-import { PG } from '../db/db.module';
+import { PG } from '../db';
 
 export type Account = 'client' | 'escrow' | 'freelancer' | 'platform_fee' | 'refund';
 export interface Entry { account: Account; userId?: string | null; amount: number }

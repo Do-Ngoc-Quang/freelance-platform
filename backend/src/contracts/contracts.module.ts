@@ -2,11 +2,9 @@ import { BadRequestException, Body, ConflictException, Controller, ForbiddenExce
 import { Type } from 'class-transformer';
 import { ArrayMinSize, IsArray, IsDateString, IsInt, IsOptional, IsString, Min, ValidateNested } from 'class-validator';
 import { Pool, PoolClient } from 'pg';
-import { PG } from '../db/db.module';
-import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth/auth';
-import { LedgerService } from '../payments/ledger.service';
-import { PAYMENT_PROVIDER, PaymentProvider } from '../payments/payment-provider';
-import { PaymentsModule } from '../payments/payments.module';
+import { PG } from '../db';
+import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth';
+import { LedgerService, PAYMENT_PROVIDER, PaymentProvider, PaymentsModule } from '../payments';
 import { canApply, MilestoneAction } from './milestone-machine';
 
 class MilestoneDto {

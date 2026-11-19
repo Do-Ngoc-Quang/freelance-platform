@@ -4,7 +4,7 @@ import { IsEmail, IsIn, IsString, Length, MinLength } from 'class-validator';
 import * as argon2 from 'argon2';
 import * as bcrypt from 'bcryptjs';
 import { Pool } from 'pg';
-import { PG } from '../db/db.module';
+import { PG } from '../db';
 import { AuthGuard, AuthUser, CurrentUser } from './auth';
 
 class RegisterDto {

@@ -1,8 +1,8 @@
 import { Body, Controller, ForbiddenException, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import { IsString, MinLength } from 'class-validator';
 import { Pool } from 'pg';
-import { PG } from '../db/db.module';
-import { AuthGuard, AuthUser, CurrentUser } from '../auth/auth';
+import { PG } from '../db';
+import { AuthGuard, AuthUser, CurrentUser } from '../auth';
 
 class MessageDto { @IsString() @MinLength(1) body: string; }
 

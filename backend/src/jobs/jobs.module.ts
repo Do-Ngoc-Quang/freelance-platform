@@ -1,9 +1,9 @@
 import { BadRequestException, Body, Controller, ForbiddenException, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { IsArray, IsInt, IsOptional, IsString, Min } from 'class-validator';
 import { Pool } from 'pg';
-import { PG } from '../db/db.module';
-import { enqueueEvent } from '../outbox/outbox.module';
-import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth/auth';
+import { PG } from '../db';
+import { enqueueEvent } from '../outbox';
+import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth';
 
 class JobDto {
   @IsString() title: string;
