@@ -1,5 +1,5 @@
 export type NavIcon =
-  | 'dashboard' | 'jobs' | 'post' | 'proposals' | 'notifications' | 'profile' | 'freelancers' | 'password' | 'data' | 'disputes';
+  | 'dashboard' | 'jobs' | 'post' | 'proposals' | 'notifications' | 'profile' | 'freelancers' | 'password' | 'data' | 'disputes' | 'reports';
 
 export interface NavItem {
   href: string;

@@ -6,17 +6,17 @@ const { ArrowRight, BadgeCheck, Briefcase, CircleDollarSign, Handshake, MessageS
 const popular = ['React', 'NestJS', 'Next.js', 'PostgreSQL', 'Flutter', 'DevOps', 'UI/UX', 'Python'];
 
 const values = [
-  { icon: ShieldCheck, title: 'Tiền giữ theo từng milestone', text: 'Khách hàng nạp tiền trước cho từng mốc. Freelancer nhận tiền ngay khi mốc được duyệt.' },
+  { icon: ShieldCheck, title: 'Tiền giữ theo từng giai đoạn', text: 'Khách hàng nạp tiền trước cho từng mốc. Freelancer nhận tiền ngay khi mốc được duyệt.' },
   { icon: MessageSquare, title: 'Trao đổi minh bạch', text: 'Chat theo từng việc ngay trên nền tảng, mọi thoả thuận đều được lưu lại.' },
   { icon: BadgeCheck, title: 'Đánh giá từ hợp đồng thật', text: 'Chỉ hai bên đã hoàn thành hợp đồng mới đánh giá được nhau.' },
-  { icon: Handshake, title: 'Xử lý tranh chấp công bằng', text: 'Có vướng mắc? Mở tranh chấp trên milestone, quản trị viên xem xét và phân xử.' },
+  { icon: Handshake, title: 'Xử lý tranh chấp công bằng', text: 'Có vướng mắc? Mở tranh chấp trên giai đoạn, quản trị viên xem xét và phân xử.' },
 ];
 
 const steps = {
   client: [
     ['Đăng việc', 'Mô tả việc cần làm, kỹ năng và ngân sách.'],
     ['Chọn freelancer', 'So sánh báo giá, trò chuyện rồi nhận người phù hợp.'],
-    ['Duyệt từng mốc', 'Nạp tiền theo milestone, duyệt khi nhận sản phẩm.'],
+    ['Duyệt từng mốc', 'Nạp tiền theo giai đoạn, duyệt khi nhận sản phẩm.'],
   ],
   freelancer: [
     ['Tạo hồ sơ', 'Giới thiệu kỹ năng, kinh nghiệm và mức giá.'],

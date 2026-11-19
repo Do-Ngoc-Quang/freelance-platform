@@ -79,10 +79,10 @@ export function ProposalsPanel({ jobId, onAccepted }: { jobId: string; onAccepte
               )}
               {accepting === p.id && (
                 <fieldset className="mt-4 flex flex-col gap-3 rounded-xl border border-border-default bg-bg-subtle p-4">
-                  <legend className="text-sm font-medium text-text-primary">Chia milestone (tổng phải bằng giá chào)</legend>
+                  <legend className="text-sm font-medium text-text-primary">Chia giai đoạn (tổng phải bằng giá chào)</legend>
                   {rows.map((r, i) => (
                     <div key={i} className="grid gap-2 sm:grid-cols-[1fr_10rem]">
-                      <Field label={`Milestone ${i + 1}: tên`} value={r.title} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
+                      <Field label={`Giai đoạn ${i + 1}: tên`} value={r.title} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
                       <Field label="Số tiền (₫)" inputMode="numeric" value={r.amount} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)))} />
                     </div>
                   ))}

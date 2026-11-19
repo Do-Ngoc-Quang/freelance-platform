@@ -54,6 +54,12 @@ export class LedgerService {
     return this.tx((c) => this.post(c, key, milestoneId, currency, entries, providerRef));
   }
 
+  /** Như refund nhưng chạy trong giao dịch của người gọi (để hủy hợp đồng nguyên tử). */
+  refundIn(c: PoolClient, key: string, milestoneId: string, amount: number, currency: string, providerRef?: string) {
+    return this.post(c, key, milestoneId, currency,
+      [{ account: 'escrow', amount: -amount }, { account: 'refund', amount }], providerRef);
+  }
+
   /** Hoàn tiền cho client: escrow -X, refund +X. */
   refund(key: string, milestoneId: string, amount: number, currency: string, providerRef?: string) {
     return this.tx((c) => this.post(c, key, milestoneId, currency,

@@ -31,7 +31,7 @@ const userIdOf = (page: Page) => page.evaluate(() => {
   return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub as string;
 });
 
-/** Dựng nhanh qua API (không phải thứ đang kiểm thử): trả token, id và hợp đồng đã nạp tiền milestone duy nhất. */
+/** Dựng nhanh qua API (không phải thứ đang kiểm thử): trả token, id và hợp đồng đã nạp tiền giai đoạn duy nhất. */
 async function apiSetup(title: string) {
   const call = async (method: string, path: string, token?: string, body?: unknown) => {
     const r = await fetch(`${API}${path}`, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
@@ -117,7 +117,8 @@ test('toàn luồng: đăng ký → đăng việc → báo giá → chat → nh�
   await client.getByRole('button', { name: /Nạp tiền/ }).click();
   await expect(client.getByText('Đã nạp, đang giữ an toàn')).toBeVisible();
   await free.goto(contractUrl);
-  await free.getByRole('button', { name: 'Nộp sản phẩm' }).click();
+  await free.getByRole('button', { name: 'Nộp bài' }).click();
+  await free.getByRole('button', { name: 'Gửi bài nộp' }).click();
   await expect(free.getByText('Chờ duyệt')).toBeVisible();
   await client.reload();
   await client.getByRole('button', { name: /Duyệt và chuyển tiền/ }).click();
@@ -159,7 +160,7 @@ test('toàn luồng: đăng ký → đăng việc → báo giá → chat → nh�
   await expect(free.getByText('0 chưa đọc')).toBeVisible();
 });
 
-test('client đóng việc đang mở; freelancer không còn gửi báo giá được', async ({ browser }) => {
+test('khách hàng đóng việc đang mở; freelancer không còn gửi báo giá được', async ({ browser }) => {
   const client = await newUser(browser);
   await register(client, 'client', `Khách ${uid()}`);
   await client.goto('/jobs/new');
@@ -173,7 +174,7 @@ test('client đóng việc đang mở; freelancer không còn gửi báo giá đ
   await expect(client.getByRole('button', { name: 'Đóng việc này' })).toHaveCount(0);
 });
 
-test('tranh chấp: client mở, admin hoàn tiền cho client, milestone thành "Đã hoàn tiền"', async ({ browser }) => {
+test('tranh chấp: khách hàng mở, admin hoàn tiền cho khách hàng, giai đoạn thành "Đã hoàn tiền"', async ({ browser }) => {
   const s = await apiSetup(`Việc tranh chấp ${uid()}`);
   const reason = `Sản phẩm không đúng yêu cầu ${uid()}`;
   const client = await newUser(browser, s.client);

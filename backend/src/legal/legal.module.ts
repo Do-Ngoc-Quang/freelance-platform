@@ -151,6 +151,7 @@ export class LegalService {
            password_hash = NULL, is_active = false, anonymized_at = now() WHERE id=$1`, [userId]);
       await c.query('UPDATE sessions SET revoked_at = now() WHERE user_id=$1 AND revoked_at IS NULL', [userId]);
       await c.query('DELETE FROM freelancer_profiles WHERE user_id=$1', [userId]); // cascade portfolio, kỹ năng
+      await c.query('DELETE FROM files WHERE owner_id=$1', [userId]); // tệp tải lên cũng bị xoá theo yêu cầu xoá dữ liệu
       await c.query(`UPDATE messages SET body = '[đã xoá]' WHERE sender_id=$1`, [userId]);
       await c.query(`UPDATE proposals SET cover_letter = '[đã xoá]' WHERE freelancer_id=$1`, [userId]);
       await c.query(`UPDATE jobs SET status='cancelled' WHERE client_id=$1 AND status IN ('draft','open')`, [userId]);

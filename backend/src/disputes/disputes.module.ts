@@ -38,7 +38,7 @@ export class DisputesService {
       const m = rows[0];
       if (!m) throw new NotFoundException();
       if (m.client_id !== userId && m.freelancer_id !== userId) throw new ForbiddenException();
-      if (!['funded', 'submitted'].includes(m.status)) throw new ConflictException(`Không thể tranh chấp khi milestone đang ${m.status}`);
+      if (!['funded', 'submitted'].includes(m.status)) throw new ConflictException(`Không thể tranh chấp khi giai đoạn đang ${m.status}`);
       const r = await c.query(`INSERT INTO disputes(milestone_id, opened_by, reason) VALUES($1,$2,$3) RETURNING *`, [milestoneId, userId, d.reason]);
       await c.query(`UPDATE milestones SET status='disputed' WHERE id=$1`, [milestoneId]);
       await c.query(`UPDATE contracts SET status='disputed' WHERE id=$1`, [m.contract_id]);
@@ -86,7 +86,7 @@ export class DisputesService {
     else if (d.outcome === 'freelancer') toFree = total;
     else {
       if (d.freelancerAmount == null || d.freelancerAmount <= 0 || d.freelancerAmount >= total)
-        throw new BadRequestException('freelancerAmount phải nằm trong (0, tổng milestone)');
+        throw new BadRequestException('freelancerAmount phải nằm trong (0, tổng giai đoạn)');
       toFree = d.freelancerAmount; toClient = total - toFree;
     }
     const mid = x.milestone_id;

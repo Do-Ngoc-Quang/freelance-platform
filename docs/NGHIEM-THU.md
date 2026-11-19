@@ -54,6 +54,15 @@ Mỗi kịch bản ghi: thao tác → kết quả mong đợi. Đạt khi **mọ
 | 17 | Dữ liệu cá nhân | `/settings/data`: xuất dữ liệu, rút đồng ý tiếp thị, xoá tài khoản | Tệp xuất đúng; tài khoản xoá được ẩn danh |
 | 18 | Điều khoản / bảo mật | `/terms`, `/privacy` | Có banner "chưa được luật sư xác nhận" |
 | 19 | Điện thoại | Thu hẹp cửa sổ 360px, mở các trang chính | Không cuộn ngang; điều hướng dưới cùng dùng được |
+| 21 | Rút báo giá, sửa/hủy việc | Freelancer "Rút báo giá" ở **Báo giá của tôi**; khách hàng "Sửa việc" / "Hủy việc" khi chưa nhận báo giá | Trạng thái "Đã rút"/"Đã hủy"; bên kia nhận thông báo; rút xong gửi lại được |
+| 22 | Sản phẩm đã làm | Freelancer thêm sản phẩm kèm tệp PNG/JPEG/PDF ≤ 5 MB ở **Hồ sơ của tôi** | Hiện ở hồ sơ công khai; tệp sai loại hoặc quá lớn bị từ chối ngay |
+| 23 | Nộp bài kèm tệp | Freelancer "Nộp bài" với lời nhắn và tệp; khách hàng mở tệp | Chỉ hai bên hợp đồng mở được tệp; người ngoài nhận 404 |
+| 24 | Yêu cầu chỉnh sửa | Khách hàng "Yêu cầu chỉnh sửa" bài đã nộp (tối đa 3 lần/giai đoạn) | Giai đoạn về "Đã nạp, đang giữ an toàn", freelancer nhận ghi chú và thông báo; lần thứ 4 bị từ chối |
+| 25 | Hủy hợp đồng | Một bên "Hủy hợp đồng" khi không có giai đoạn chờ duyệt/tranh chấp | Giai đoạn đã nạp chưa giải ngân được hoàn lại; sổ cái cân bằng; không nạp/nộp thêm được |
+| 26 | Trò chuyện theo hợp đồng | Hai bên nhắn trong trang hợp đồng, "Xem tin cũ hơn", đọc tin mới | Có đếm "n tin mới", mở xem thì về 0; người ngoài hợp đồng bị từ chối |
+| 27 | Báo cáo vi phạm | Bấm "Báo cáo" trên việc, hồ sơ, tin nhắn; admin vào `/admin/reports` xử lý, khóa tài khoản | Mỗi người báo một lần mỗi đối tượng; người bị khóa bị đăng xuất ngay và không đăng nhập lại được |
+| 28 | Xác minh danh tính | Freelancer "Bắt đầu xác minh"; admin quyết định (qua API) | Trạng thái chờ → đã xác minh/từ chối; hồ sơ công khai hiện dấu "Đã xác minh danh tính" (bản giả lập, không thu giấy tờ thật) |
+| 29 | Lọc danh sách | Lọc theo trạng thái và từ khóa ở **Báo giá của tôi**, hợp đồng ở Tổng quan, tranh chấp | Tìm không phân biệt dấu |
 | 20 | Phân quyền | Freelancer mở `/jobs/new`; client mở `/profile`; mở `/admin/disputes` bằng tài khoản không phải admin | Không thao tác được (backend từ chối), không lộ dữ liệu |
 
 ## 3. Kiểm thử tự động (chạy trước khi nghiệm thu)
@@ -78,6 +87,7 @@ CI chạy tất cả các lệnh trên (job `e2e-full` dựng Postgres, backend 
 - Thanh toán và email là giả lập; không có nhà cung cấp thật.
 - Chat không tự cập nhật theo thời gian thực: dùng nút "Làm mới". Thông báo cập nhật khi tải trang.
 - Một việc chỉ nhận một báo giá (một hợp đồng).
-- Chưa có kênh nhắn tin theo hợp đồng riêng; trò chuyện nằm ở trang việc.
+- Tệp tải lên lưu trong CSDL (giả lập); chưa có quét mã độc và nhà cung cấp lưu trữ thật. KYC chưa thu giấy tờ thật (chờ quyết định pháp lý về dữ liệu CCCD).
+- Nhắc milestone sắp đến hạn chạy khi đặt `DUE_REMINDER_INTERVAL_MINUTES` hoặc admin gọi `POST /admin/maintenance/due-reminders`.
 - 19 cảnh báo `npm audit` mức vừa chỉ nằm trong công cụ phát triển (chuỗi `minimatch` của jest và Nest CLI), phụ thuộc production sạch; không sửa được nếu không nâng Nest CLI lên bản lớn mới.
 - Văn bản Điều khoản/Bảo mật là bản nháp chưa được luật sư xác nhận.

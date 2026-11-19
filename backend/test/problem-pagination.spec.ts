@@ -51,3 +51,21 @@ describe('phân trang cursor', () => {
     expect((await http().get('/jobs?cursor=rac')).status).toBe(400);
   });
 });
+
+describe('thông báo lỗi tiếng Việt', () => {
+  it('lỗi validate được dịch, có tên trường tiếng Việt, không còn tiếng Anh', async () => {
+    const r = await http().post('/auth/register').send({ email: 'khong-phai-email', password: '1', role: 'client', fullName: '', countryCode: 'VN' });
+    expect(r.status).toBe(400);
+    const all = (r.body.errors as string[]).join(' | ');
+    expect(all).toContain('Email không phải địa chỉ email hợp lệ');
+    expect(all).toContain('Mật khẩu phải có ít nhất');
+    expect(all).not.toMatch(/\bmust\b|\bshould\b/);
+  });
+  it('thuộc tính thừa và 404 mặc định không lộ tiếng Anh', async () => {
+    const a = await http().post('/auth/login').send({ email: 'a@x.vn', password: 'password123', evil: 1 });
+    expect(JSON.stringify(a.body)).not.toMatch(/should not exist/);
+    const b = await http().get('/khong-ton-tai');
+    expect(b.body.title).toBe('Không tìm thấy');
+    expect(b.body.detail).toBeUndefined();
+  });
+});

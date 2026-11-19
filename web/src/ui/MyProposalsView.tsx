@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { ApiError } from '@/lib/api';
 import { call } from '@/lib/client';
 import { formatDate } from '@/lib/format';
+import { filterBy } from '@/lib/filters';
+import { allStatuses } from '@/lib/status';
 import { currentRole } from '@/lib/session';
 import type { MyProposal } from '@/lib/types';
 import { Card } from './Card';
@@ -13,6 +15,7 @@ import { Skeleton } from './Skeleton';
 import { StatusBadge } from './StatusBadge';
 import { Toast } from './Toast';
 import { Button, ButtonLink } from './Button';
+import { FilterBar } from './FilterBar';
 
 /** Các báo giá freelancer đã gửi, kèm trạng thái. */
 export function MyProposalsView() {
@@ -20,6 +23,8 @@ export function MyProposalsView() {
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ kind: 'success' | 'danger'; text: string } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const [status, setStatus] = useState('');
   useEffect(() => {
     if (currentRole() !== 'freelancer') { setErr('Chỉ tài khoản freelancer đã đăng nhập mới có danh sách báo giá.'); return; }
     call<MyProposal[]>('GET /proposals/mine').then(setItems)
@@ -38,11 +43,15 @@ export function MyProposalsView() {
   if (err) return <Toast kind="danger" message={err} />;
   if (!items) return <Skeleton className="h-32 w-full" />;
   if (items.length === 0) return <EmptyState title="Bạn chưa gửi báo giá nào" description="Vào danh sách việc làm và gửi đề xuất cho việc phù hợp." action={<ButtonLink href="/jobs" variant="soft">Xem việc làm</ButtonLink>} />;
+  const shown = filterBy(items, { q, status }, { status: (x) => x.status, text: (x) => `${x.job_title} ${x.cover_letter}` });
   return (
     <div className="flex max-w-3xl flex-col gap-3">
     {msg && <Toast kind={msg.kind} message={msg.text} />}
+    <FilterBar idPrefix="mp" q={q} onQ={setQ} status={status} onStatus={setStatus} label="Tìm theo tên việc"
+      options={Object.fromEntries(Object.entries(allStatuses.proposal).map(([k, v]) => [k, v.label]))} />
+    {shown.length === 0 && <EmptyState title="Không có báo giá phù hợp" description="Thử đổi từ khóa hoặc trạng thái." />}
     <ul className="flex flex-col gap-3">
-      {items.map((p) => (
+      {shown.map((p) => (
         <li key={p.id}><Card interactive className="group">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <Link href={`/jobs/${p.job_id}`} className="font-semibold text-text-primary after:absolute after:inset-0 after:rounded-xl group-hover:text-primary">{p.job_title}</Link>

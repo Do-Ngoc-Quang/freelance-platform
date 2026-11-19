@@ -4,14 +4,14 @@ const toInt = (s: string) => Number(s.replace(/[.,\s]/g, ''));
 
 /** Tổng milestone phải bằng giá đã chào (backend cũng kiểm tra lại). */
 export function validateMilestones(rows: MilestoneRow[], bid: number): string | null {
-  if (rows.length === 0) return 'Cần ít nhất một milestone';
+  if (rows.length === 0) return 'Cần ít nhất một giai đoạn';
   for (const r of rows) {
-    if (!r.title.trim()) return 'Mỗi milestone cần có tên';
+    if (!r.title.trim()) return 'Mỗi giai đoạn cần có tên';
     const n = toInt(r.amount);
-    if (!Number.isInteger(n) || n <= 0) return 'Số tiền milestone phải là số nguyên dương';
+    if (!Number.isInteger(n) || n <= 0) return 'Số tiền giai đoạn phải là số nguyên dương';
   }
   const sum = rows.reduce((s, r) => s + toInt(r.amount), 0);
-  return sum === bid ? null : `Tổng milestone (${sum.toLocaleString('vi-VN')}) phải bằng giá chào (${bid.toLocaleString('vi-VN')})`;
+  return sum === bid ? null : `Tổng giai đoạn (${sum.toLocaleString('vi-VN')}) phải bằng giá chào (${bid.toLocaleString('vi-VN')})`;
 }
 export const toMilestonePayload = (rows: MilestoneRow[]) => rows.map((r) => ({ title: r.title.trim(), amount: toInt(r.amount) }));
 

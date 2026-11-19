@@ -12,6 +12,7 @@ import { ChatPanel } from './ChatPanel';
 import { Clock, ShieldCheck, Star, Wallet } from './icons';
 import { MoneyAmount } from './MoneyAmount';
 import { ProposalForm } from './ProposalForm';
+import { ReportButton } from './ReportButton';
 import { ProposalsPanel } from './ProposalsPanel';
 import { Skeleton } from './Skeleton';
 import { StatusBadge } from './StatusBadge';
@@ -113,6 +114,7 @@ export function JobDetailView({ id }: { id: string }) {
               {owner && job.status === 'open' && <ButtonLink href={`/jobs/${job.id}/edit`} variant="secondary">Sửa việc</ButtonLink>}
               {owner && job.status === 'open' && <Button variant="secondary" loading={closing} onClick={closeJob}>Đóng việc này</Button>}
               {owner && job.status === 'open' && <Button variant="ghost" loading={closing} onClick={cancelJob}>Hủy việc</Button>}
+              {role && role !== 'admin' && !owner && <ReportButton targetType="job" targetId={job.id} label="Báo cáo việc này" />}
               {job.status === 'open' && !role && (
                 <p className="text-sm text-text-secondary"><Link href="/login" className="font-medium text-primary underline">Đăng nhập</Link> bằng tài khoản freelancer để gửi báo giá.</p>
               )}
@@ -120,7 +122,7 @@ export function JobDetailView({ id }: { id: string }) {
           </Card>
           <div className="rounded-xl border border-border-default bg-accent-soft p-4 text-sm text-on-accent-soft">
             <p className="flex items-center gap-2 font-semibold"><ShieldCheck aria-hidden="true" className="size-4" />Thanh toán an toàn</p>
-            <p className="mt-1">Tiền được nạp theo từng milestone và chỉ chuyển cho freelancer khi khách hàng duyệt.</p>
+            <p className="mt-1">Tiền được nạp theo từng giai đoạn và chỉ chuyển cho freelancer khi khách hàng duyệt.</p>
           </div>
         </aside>
       </div>

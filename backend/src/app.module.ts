@@ -14,9 +14,14 @@ import { PaymentsModule } from './payments';
 import { NotificationsModule } from './notifications';
 import { DisputesModule } from './disputes';
 import { ReviewsModule } from './reviews';
+import { OpsModule } from './ops';
+import { ReportsModule } from './reports';
+import { AdminModule } from './admin';
+import { FilesModule } from './files';
+import { KycModule } from './kyc';
 
 @Module({
   providers: [{ provide: APP_FILTER, useClass: ProblemFilter }],
-  imports: [DbModule, OutboxModule, NotificationsModule, AuthModule, LegalModule, ProfilesModule, JobsModule, ProposalsModule, MessagesModule, PaymentsModule, ContractsModule, DisputesModule, ReviewsModule],
+  imports: [OpsModule, DbModule, OutboxModule, NotificationsModule, AuthModule, LegalModule, ProfilesModule, JobsModule, ProposalsModule, MessagesModule, PaymentsModule, ContractsModule, DisputesModule, ReviewsModule, ReportsModule, AdminModule, FilesModule, KycModule],
 })
 export class AppModule {}

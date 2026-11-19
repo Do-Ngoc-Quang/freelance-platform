@@ -59,9 +59,13 @@ describe('hành động milestone theo vai trò', () => {
     expect(canDispute('pending')).toBe(false);
   });
   it('gom việc cần xử lý', () => {
-    const c = [{ id: 'c1', milestones: [{ id: 'm1', title: 'A', amount: '100', status: 'pending' }, { id: 'm2', title: 'B', amount: 5, status: 'released' }] }] as never;
+    const c = [{ id: 'c1', status: 'active', milestones: [{ id: 'm1', title: 'A', amount: '100', status: 'pending' }, { id: 'm2', title: 'B', amount: 5, status: 'released' }] }] as never;
     expect(pendingTasks('client', c)).toHaveLength(1);
     expect(pendingTasks('freelancer', c)).toHaveLength(0);
+  });
+  it('hợp đồng đã hủy không còn việc cần xử lý', () => {
+    const c = [{ id: 'c1', status: 'cancelled', milestones: [{ id: 'm1', title: 'A', amount: '100', status: 'pending' }] }] as never;
+    expect(pendingTasks('client', c)).toHaveLength(0);
   });
 });
 

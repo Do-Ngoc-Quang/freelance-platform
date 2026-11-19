@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, ForbiddenException, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 import { Pool } from 'pg';
 import { PG } from '../db';
@@ -28,7 +28,7 @@ export class MessagesService {
     if (userId === clientId && !fid) throw new BadRequestException('Cần chỉ rõ freelancerId để chọn luồng trò chuyện');
     const bid = await this.db.query('SELECT 1 FROM proposals WHERE job_id=$1 AND freelancer_id=$2', [jobId, fid]);
     if (!bid.rowCount) {
-      if (userId === clientId) throw new BadRequestException('Freelancer này chưa gửi báo giá cho job');
+      if (userId === clientId) throw new BadRequestException('Freelancer này chưa gửi báo giá cho việc');
       throw new ForbiddenException();
     }
     return { clientId, freelancerId: fid as string };
@@ -57,6 +57,71 @@ export class MessagesService {
   }
 }
 
+/** Chat theo hợp đồng: chỉ hai bên hợp đồng; phân trang cursor lùi theo id; có trạng thái đã đọc. */
+@Injectable()
+export class ContractChatService {
+  constructor(@Inject(PG) private db: Pool) {}
+
+  private async party(contractId: string, userId: string) {
+    const { rows } = await this.db.query('SELECT client_id, freelancer_id FROM contracts WHERE id=$1', [contractId]);
+    const c = rows[0];
+    if (!c) throw new NotFoundException();
+    if (c.client_id !== userId && c.freelancer_id !== userId) throw new ForbiddenException();
+    return c as { client_id: string; freelancer_id: string };
+  }
+
+  async send(contractId: string, userId: string, body: string) {
+    const c = await this.party(contractId, userId);
+    const conn = await this.db.connect();
+    try {
+      await conn.query('BEGIN');
+      const { rows } = await conn.query('INSERT INTO messages(contract_id,sender_id,body) VALUES($1,$2,$3) RETURNING *', [contractId, userId, body]);
+      await enqueueEvent(conn, { type: 'message.sent', aggregateType: 'contract', aggregateId: contractId,
+        payload: { notify: [userId === c.client_id ? c.freelancer_id : c.client_id], link: `/contracts/${contractId}` } });
+      await conn.query('COMMIT');
+      return rows[0];
+    } catch (e) { await conn.query('ROLLBACK'); throw e; } finally { conn.release(); }
+  }
+
+  /** Trả `limit` tin mới nhất (hoặc cũ hơn `before`), xếp tăng dần; `nextCursor` là id để lấy trang cũ hơn. */
+  async list(contractId: string, userId: string, limit = 30, before?: string) {
+    await this.party(contractId, userId);
+    const n = Math.min(Math.max(limit, 1), 100);
+    if (before !== undefined && !/^\d{1,18}$/.test(before)) throw new BadRequestException('before không hợp lệ');
+    const { rows } = await this.db.query(
+      `SELECT * FROM messages WHERE contract_id=$1 AND ($2::bigint IS NULL OR id < $2) ORDER BY id DESC LIMIT $3`,
+      [contractId, before ?? null, n + 1]);
+    const page = rows.slice(0, n);
+    const nextCursor = rows.length > n ? String(page[page.length - 1].id) : null;
+    const un = await this.db.query(
+      `SELECT count(*)::int AS n FROM messages m WHERE m.contract_id=$1 AND m.sender_id <> $2
+         AND m.id > COALESCE((SELECT last_message_id FROM message_reads WHERE user_id=$2 AND contract_id=$1), 0)`, [contractId, userId]);
+    return { items: page.reverse(), nextCursor, unread: un.rows[0].n as number };
+  }
+
+  /** Đánh dấu đã đọc đến tin mới nhất hiện có (không bao giờ lùi lại). */
+  async markRead(contractId: string, userId: string) {
+    await this.party(contractId, userId);
+    await this.db.query(
+      `INSERT INTO message_reads(user_id, contract_id, last_message_id)
+       SELECT $1, $2, COALESCE(max(id), 0) FROM messages WHERE contract_id=$2
+       ON CONFLICT (user_id, contract_id) DO UPDATE SET last_message_id = GREATEST(message_reads.last_message_id, EXCLUDED.last_message_id)`,
+      [userId, contractId]);
+    return { unread: 0 };
+  }
+}
+
+@Controller('contracts/:id/messages')
+@UseGuards(AuthGuard)
+export class ContractChatController {
+  constructor(private s: ContractChatService) {}
+  @Post() send(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: MessageDto) { return this.s.send(id, u.id, d.body); }
+  @Get() list(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Query('limit') limit?: string, @Query('before') before?: string) {
+    return this.s.list(id, u.id, Number(limit) || 30, before);
+  }
+  @Post('read') @HttpCode(200) read(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.markRead(id, u.id); }
+}
+
 @Controller('jobs/:id/messages')
 @UseGuards(AuthGuard)
 export class MessagesController {
@@ -70,5 +135,5 @@ export class MessagesController {
   }
 }
 
-@Module({ providers: [MessagesService], controllers: [MessagesController] })
+@Module({ providers: [MessagesService, ContractChatService], controllers: [MessagesController, ContractChatController] })
 export class MessagesModule {}

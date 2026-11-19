@@ -10,6 +10,21 @@
 5. **Mobile-first**: đa số freelancer Việt dùng điện thoại; thiết kế từ 360px lên.
 6. Dành cho ngách IT: hồ sơ nhấn mạnh kỹ năng, stack, repo/portfolio, mô tả job có cấu trúc (stack, deliverable, tiêu chí nghiệm thu).
 
+### Bảng thuật ngữ hiển thị (bắt buộc dùng trên giao diện, thông báo và lỗi)
+
+Mã nguồn, đường dẫn API và khóa trạng thái giữ tên tiếng Anh; chỉ chữ người dùng nhìn thấy mới dịch.
+
+| Mã/tiếng Anh | Hiển thị | Ghi chú |
+|---|---|---|
+| proposal | **báo giá** | "Gửi báo giá", "Báo giá của tôi" |
+| job | **việc** / **việc làm** | "Đăng việc", "Hủy việc" |
+| client | **khách hàng** | không dùng "client" trên giao diện |
+| milestone | **giai đoạn** | "Nạp tiền cho giai đoạn"; bảng số liệu có thể ghi "mốc" khi đã rõ ngữ cảnh |
+| escrow | **ký quỹ** | "tiền ký quỹ", "đang giữ an toàn" |
+| freelancer | **freelancer** | giữ nguyên vì người dùng Việt quen dùng; chủ dự án có thể đổi thành "người làm tự do" |
+| dispute | **tranh chấp** | |
+| KYC | **xác minh danh tính** | |
+
 ## 2. Người dùng và việc cần làm (JTBD)
 
 | Vai trò | Việc chính | Chỉ số thành công |

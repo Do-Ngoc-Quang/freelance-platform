@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   AdminShell, AppShell, Button, Card, EmptyState, Field, FlowShell, JobCard, Modal, MoneyAmount, Pagination,
   PublicShell, StatusBadge, Table, Tabs, Toast, RegisterForm, DataSettings, LoginForm, ProposalForm, JobsBrowser, PostJobForm, ProposalsPanel, ForgotPasswordForm, ResetPasswordForm, ChangePasswordForm, ReviewForm, AdminDisputes, UserBadge, JobDetailView, DashboardView, ContractView, LegalDocument, Checkbox,
-  ReviewsList, FreelancerProfileView, UserReviewsView, ProfileEditor, FreelancersBrowser, ChatPanel, MyProposalsView, NotificationsView,
+  ReviewsList, FreelancerProfileView, UserReviewsView, ProfileEditor, FreelancersBrowser, ChatPanel, MyProposalsView, NotificationsView, FilterBar, ReportButton, ContractChat, AdminReports, KycCard,
 } from './index';
 
 const nav = [{ href: '/a', label: 'Tổng quan' }, { href: '/b', label: 'Job' }];
@@ -47,6 +47,11 @@ describe('axe: không có vi phạm khả năng truy cập', () => {
     ['ProposalsPanel', <ProposalsPanel key="pp" jobId="j1" />],
     ['ForgotPasswordForm', <ForgotPasswordForm key="fp" />],
     ['ResetPasswordForm', <ResetPasswordForm key="rp" token="t" />],
+    ['FilterBar', <FilterBar key="fb" idPrefix="t" q="" onQ={() => {}} status="" onStatus={() => {}} options={{ a: 'A' }} label="Tìm hợp đồng" />],
+    ['ReportButton', <ReportButton key="rb" targetType="job" targetId="j1" />],
+    ['ContractChat', <ContractChat key="cc" contractId="c1" />],
+    ['AdminReports', <AdminReports key="ar" />],
+    ['KycCard', <KycCard key="kc" />],
     ['ChangePasswordForm', <ChangePasswordForm key="cp" />],
     ['ReviewForm', <ReviewForm key="rv" contractId="c1" />],
     ['AdminDisputes', <AdminDisputes key="ad2" />],

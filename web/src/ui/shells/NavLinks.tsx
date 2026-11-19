@@ -3,13 +3,13 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { currentRole, type Role } from '@/lib/session';
 import {
-  Bell, Briefcase, Database, FileText, Gavel, KeyRound, LayoutDashboard, Plus, UserRound, Users, type LucideIcon,
+  Bell, Briefcase, Database, FileText, Flag, Gavel, KeyRound, LayoutDashboard, Plus, UserRound, Users, type LucideIcon,
 } from '../icons';
 import type { NavIcon, NavItem } from './types';
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   dashboard: LayoutDashboard, jobs: Briefcase, post: Plus, proposals: FileText, notifications: Bell,
-  profile: UserRound, freelancers: Users, password: KeyRound, data: Database, disputes: Gavel,
+  profile: UserRound, freelancers: Users, password: KeyRound, data: Database, disputes: Gavel, reports: Flag,
 };
 
 interface Props {
