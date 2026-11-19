@@ -13,3 +13,4 @@ export { Pagination } from './Pagination';
 export { EmptyState } from './EmptyState';
 export { Skeleton } from './Skeleton';
 export { Toast, ToastRegion } from './Toast';
+export { JobCard } from './JobCard';
