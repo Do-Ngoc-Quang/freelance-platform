@@ -12,7 +12,7 @@ let db: Pool;
 const http = () => request(app.getHttpServer());
 const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
 const reg = async (role: string, email: string) =>
-  (await http().post('/auth/register').send({ email, password: 'password123', role, fullName: email, countryCode: 'vn' })).body.token as string;
+  (await http().post('/auth/register').send({ email, password: 'password123', role, fullName: email, countryCode: 'vn', acceptTerms: true, acceptPrivacy: true, confirmAge18: true })).body.token as string;
 
 beforeAll(async () => {
   app = (await Test.createTestingModule({ imports: [AppModule] }).compile()).createNestApplication();

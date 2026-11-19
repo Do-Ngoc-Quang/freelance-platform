@@ -42,3 +42,11 @@ DATABASE_URL=... JWT_SECRET=x npm test
 ```
 
 Hợp đồng và milestone chạy với nhà cung cấp thanh toán GIẢ LẬP (không chuyển tiền thật). Cờ `PAYMENTS_LIVE` mặc định tắt; bật khi chưa có nhà cung cấp thật thì ứng dụng không khởi động.
+
+## Chạy cục bộ (Docker, tương thích Supabase)
+```
+docker compose up -d                      # Postgres (ảnh supabase/postgres), tự áp db/schema.sql lần đầu
+cp .env.example backend/.env              # DATABASE_URL trỏ cổng 54322
+cd backend && npm ci && npm run start:dev
+```
+Chuyển lên Supabase thật: áp `db/schema.sql` và đổi `DATABASE_URL`. Pháp lý: xem `docs/legal/PHAP-LY.md`.

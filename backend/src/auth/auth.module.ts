@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Global, HttpCode, UseGuards, Inject, Injectable, Module, Post, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Global, HttpCode, UseGuards, Inject, Injectable, Module, Post, Req, UnauthorizedException } from '@nestjs/common';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { IsEmail, IsIn, IsString, Length, MinLength } from 'class-validator';
 import * as argon2 from 'argon2';
@@ -6,8 +6,9 @@ import * as bcrypt from 'bcryptjs';
 import { Pool } from 'pg';
 import { PG } from '../db';
 import { AuthGuard, AuthUser, CurrentUser } from './auth';
+import { ConsentInput, recordConsents } from '../legal';
 
-class RegisterDto {
+class RegisterDto extends ConsentInput {
   @IsEmail() email: string;
   @IsString() @MinLength(8) password: string;
   @IsIn(['client', 'freelancer']) role: 'client' | 'freelancer'; // admin chỉ tạo thủ công
@@ -49,7 +50,7 @@ export class AuthService {
     await this.db.query('UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
   }
 
-  async register(d: RegisterDto) {
+  async register(d: RegisterDto, meta: { ip?: string; ua?: string } = {}) {
     const hash = await this.hash(d.password);
     try {
       const { rows } = await this.db.query(
@@ -59,6 +60,7 @@ export class AuthService {
       if (d.role === 'freelancer') {
         await this.db.query(`INSERT INTO freelancer_profiles(user_id, headline) VALUES($1,'')`, [rows[0].id]);
       }
+      await recordConsents(this.db, rows[0].id, d, meta);
       return { token: await this.token(rows[0]) };
     } catch (e: any) {
       if (e.code === '23505') throw new BadRequestException('Email đã tồn tại');
@@ -80,7 +82,9 @@ export class AuthService {
 @Controller('auth')
 export class AuthController {
   constructor(private s: AuthService) {}
-  @Post('register') register(@Body() d: RegisterDto) { return this.s.register(d); }
+  @Post('register') register(@Body() d: RegisterDto, @Req() req: any) {
+    return this.s.register(d, { ip: req.ip, ua: req.headers?.['user-agent'] });
+  }
   @Post('login') login(@Body() d: LoginDto) { return this.s.login(d); }
   @Post('logout') @HttpCode(204) @UseGuards(AuthGuard)
   logout(@CurrentUser() u: AuthUser) { return this.s.logout(u.sid); }

@@ -22,7 +22,7 @@ beforeEach(async () => { await db.query('TRUNCATE users, skills RESTART IDENTITY
 afterAll(async () => { await app.close(); await db.end(); });
 
 const register = async (email = 'c@x.vn') =>
-  (await http().post('/auth/register').send({ email, password: 'password123', role: 'client', fullName: 'C', countryCode: 'vn' })).body.token as string;
+  (await http().post('/auth/register').send({ email, password: 'password123', role: 'client', fullName: 'C', countryCode: 'vn', acceptTerms: true, acceptPrivacy: true, confirmAge18: true })).body.token as string;
 
 describe('mật khẩu Argon2id', () => {
   it('đăng ký lưu băm Argon2id', async () => {

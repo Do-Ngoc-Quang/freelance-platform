@@ -50,7 +50,7 @@ describe('outbox', () => {
 
   it('tạo job sinh sự kiện job.created trong cùng giao dịch', async () => {
     const reg = await request(app.getHttpServer()).post('/auth/register')
-      .send({ email: 'c@x.vn', password: 'password123', role: 'client', fullName: 'C', countryCode: 'vn' });
+      .send({ email: 'c@x.vn', password: 'password123', role: 'client', fullName: 'C', countryCode: 'vn', acceptTerms: true, acceptPrivacy: true, confirmAge18: true });
     const res = await request(app.getHttpServer()).post('/jobs').set('Authorization', `Bearer ${reg.body.token}`)
       .send({ title: 'Xây API', description: 'mô tả' });
     expect(res.status).toBe(201);
