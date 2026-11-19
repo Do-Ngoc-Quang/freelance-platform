@@ -18,3 +18,8 @@ export { Checkbox } from './Checkbox';
 export { LegalDocument } from './LegalDocument';
 export { RegisterForm } from './RegisterForm';
 export { DataSettings } from './DataSettings';
+export { LoginForm } from './LoginForm';
+export { ProposalForm } from './ProposalForm';
+export { JobDetailView } from './JobDetailView';
+export { DashboardView, pendingTasks } from './DashboardView';
+export { ContractView } from './ContractView';

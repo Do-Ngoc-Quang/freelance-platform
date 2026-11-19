@@ -2,7 +2,7 @@ import { AppShell, DataSettings } from '@/ui';
 
 export const metadata = { title: 'Dữ liệu cá nhân · Freelance IT Việt Nam' };
 
-const nav = [{ href: '/jobs', label: 'Việc làm' }, { href: '/settings/data', label: 'Dữ liệu cá nhân' }];
+import { appNav as nav } from '@/lib/nav';
 
 export default function DataSettingsPage() {
   return (

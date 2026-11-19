@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test --trace off",
-    "legal": "node scripts/sync-legal.mjs",
+    "legal": "node scripts/sync-legal.mjs && node scripts/sync-api.mjs",
     "pretypecheck": "npm run legal",
     "pretest": "npm run legal"
   },
