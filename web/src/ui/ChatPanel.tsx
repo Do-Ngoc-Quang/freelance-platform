@@ -47,7 +47,7 @@ export function ChatPanel({ jobId, freelancerId, title = 'Trò chuyện' }: { jo
           ))}
         </ul>
       )}
-      <form onSubmit={send} className="flex items-end gap-2" aria-label="Gửi tin nhắn">
+      <form onSubmit={send} className="flex items-end gap-2" aria-label="Soạn tin nhắn">
         <div className="flex flex-1 flex-col gap-1">
           <label htmlFor={`msg-${freelancerId ?? 'me'}`} className="text-sm font-medium text-text-primary">Tin nhắn</label>
           <textarea id={`msg-${freelancerId ?? 'me'}`} rows={2} maxLength={5000} value={text} onChange={(e) => setText(e.target.value)} className="rounded-md border border-border-control bg-bg-surface p-3 text-base text-text-primary" />

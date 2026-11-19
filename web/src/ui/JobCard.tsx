@@ -8,9 +8,9 @@ export function JobCard({ job }: { job: JobCardData }) {
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-base font-semibold text-text-primary">
+        <h2 className="text-base font-semibold text-text-primary">
           <Link href={`/jobs/${job.id}`} className="hover:text-primary">{job.title}</Link>
-        </h3>
+        </h2>
         <StatusBadge kind="job" value={job.status} />
       </div>
       <p className="text-sm text-text-secondary">

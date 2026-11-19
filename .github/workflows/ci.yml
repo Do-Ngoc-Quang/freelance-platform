@@ -66,3 +66,44 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
         env: { CI: "true" }
+
+  e2e-full:
+    # Toàn luồng với backend thật (không mock): đăng ký → đăng việc → proposal → chat → hợp đồng → đánh giá, và tranh chấp do admin phân xử.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: pw, POSTGRES_DB: ft_e2e }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:pw@localhost:5432/ft_e2e
+      JWT_SECRET: ci-only-secret
+      CORS_ORIGIN: http://localhost:3100
+      OUTBOX_WORKER_INTERVAL_MS: "1000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: "backend/package-lock.json\nweb/package-lock.json" }
+      - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f db/schema.sql
+      - run: npm ci
+        working-directory: backend
+      - run: npm run build
+        working-directory: backend
+      - name: Chạy backend nền và nạp dữ liệu mẫu (có tài khoản admin demo)
+        working-directory: backend
+        run: |
+          node dist/main.js > ../backend.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/openapi.json > /dev/null && break; sleep 1; done
+          npm run seed
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run e2e:full
+        working-directory: web
+        env: { CI: "true" }
+      - name: Nhật ký backend khi lỗi
+        if: failure()
+        run: tail -n 100 backend.log
