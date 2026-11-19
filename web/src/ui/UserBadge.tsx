@@ -23,8 +23,8 @@ export function UserBadge() {
   }
   if (!role) return <Link href="/login" className="text-sm font-medium text-primary underline">Đăng nhập</Link>;
   return (
-    <span className="flex items-center gap-3">
-      <span className="text-sm font-medium text-text-secondary">{LABEL[role]}</span>
+    <span className="flex shrink-0 items-center gap-3">
+      <span className="hidden text-sm font-medium text-text-secondary sm:inline">{LABEL[role]}</span>
       <Link href="/notifications" className="min-h-11 content-center text-sm font-medium text-primary underline">Thông báo{unread > 0 ? ` (${unread} mới)` : ''}</Link>
       <button type="button" onClick={out} className="min-h-11 text-sm font-medium text-primary underline">Đăng xuất</button>
     </span>
