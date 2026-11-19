@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Controller, ForbiddenException, HttpCode, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, UseGuards, Body } from '@nestjs/common';
+import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, HttpCode, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, UseGuards, Body } from '@nestjs/common';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 import { Pool } from 'pg';
 import { PG } from '../db';
@@ -29,17 +29,44 @@ export class AdminService {
       return { id, is_active: active };
     } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
   }
+  /** Số liệu tổng quan cho quản trị: chỉ đọc, tính từ bảng nguồn và sổ cái (không có dữ liệu cá nhân). */
+  async stats() {
+    const one = async (sql: string) => (await this.db.query(sql)).rows[0];
+    const group = async (sql: string) => Object.fromEntries((await this.db.query(sql)).rows.map((r) => [r.k, Number(r.n)]));
+    const money = await one(`SELECT
+        COALESCE(sum(-amount) FILTER (WHERE account='client'),0)::bigint AS funded,
+        COALESCE(sum(amount)  FILTER (WHERE account='freelancer'),0)::bigint AS paid_out,
+        COALESCE(sum(amount)  FILTER (WHERE account='platform_fee'),0)::bigint AS platform_fee,
+        COALESCE(sum(amount)  FILTER (WHERE account='refund'),0)::bigint AS refunded,
+        COALESCE(sum(amount)  FILTER (WHERE account='escrow'),0)::bigint AS in_escrow
+      FROM ledger_entries`);
+    return {
+      users: await group(`SELECT role::text AS k, count(*) AS n FROM users WHERE is_active AND anonymized_at IS NULL GROUP BY 1`),
+      newUsers30d: Number((await one(`SELECT count(*) AS n FROM users WHERE created_at > now() - interval '30 days'`)).n),
+      jobs: await group(`SELECT status::text AS k, count(*) AS n FROM jobs GROUP BY 1`),
+      contracts: await group(`SELECT status::text AS k, count(*) AS n FROM contracts GROUP BY 1`),
+      queue: {
+        openDisputes: Number((await one(`SELECT count(*) AS n FROM disputes WHERE status='open'`)).n),
+        openReports: Number((await one(`SELECT count(*) AS n FROM reports WHERE status='open'`)).n),
+        kycPending: Number((await one(`SELECT count(*) AS n FROM users WHERE kyc_status='pending'`)).n),
+      },
+      money: { funded: Number(money.funded), paidOut: Number(money.paid_out), platformFee: Number(money.platform_fee),
+               refunded: Number(money.refunded), inEscrow: Number(money.in_escrow) },
+    };
+  }
+
   lock(id: string, adminId: string, reason: string) { return this.setActive(id, adminId, false, reason); }
   unlock(id: string, adminId: string, reason: string) { return this.setActive(id, adminId, true, reason); }
 }
 
-@Controller('admin/users')
+@Controller('admin')
 @UseGuards(AuthGuard)
 @Roles('admin')
 export class AdminController {
   constructor(private s: AdminService) {}
-  @Post(':id/lock') @HttpCode(200) lock(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: LockDto) { return this.s.lock(id, u.id, d.reason); }
-  @Post(':id/unlock') @HttpCode(200) unlock(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: LockDto) { return this.s.unlock(id, u.id, d.reason); }
+  @Get('stats') stats() { return this.s.stats(); }
+  @Post('users/:id/lock') @HttpCode(200) lock(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: LockDto) { return this.s.lock(id, u.id, d.reason); }
+  @Post('users/:id/unlock') @HttpCode(200) unlock(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: LockDto) { return this.s.unlock(id, u.id, d.reason); }
 }
 
 @Module({ providers: [AdminService], controllers: [AdminController] })

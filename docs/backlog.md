@@ -112,6 +112,15 @@ Nguồn: rà soát schema (26 bảng) và module hiện có; các khoảng trố
 - Mức phí nền tảng, chính sách mã giảm phí và thời hạn 14 ngày của đánh giá hai chiều.
 - Có cho phép freelancer mời lại khách hàng cũ (hợp đồng lặp lại) và cách tính phí cho khách quen hay không.
 
+## Mở rộng đề xuất (đợt 9: báo cáo tiền, vận hành, tiện ích)
+
+Nguồn: rà soát khoảng trống sau đợt 8: người dùng chưa xem được thu chi cá nhân, admin chưa có số liệu tổng quan, `availability` đã có trong hồ sơ nhưng chưa lọc được, chưa đăng lại được việc. Gộp cả giai đoạn thành một PR (chạy `scripts/ci-local.sh` trước). Không đụng schema/sổ cái (chỉ đọc).
+
+- [done] (🟡) Thu chi cá nhân: `GET /me/finance?from&to` (khách hàng: nạp/hoàn/chi thực tế; freelancer: nhận sau phí/phí đã trả; kèm tiền đang ký quỹ và theo tháng) và `GET /me/finance/export` (CSV có BOM, chống chèn công thức), trang `/finance` — test số liệu khớp sổ cái, hoàn tiền khi hủy, lọc ngày, phân quyền, axe
+- [done] (🟡) Đăng lại việc: `POST /jobs/{id}/duplicate` (chỉ chủ việc, mọi trạng thái), nút trên trang việc — test quyền, giữ kỹ năng/ngân sách
+- [done] (🟡) Lọc freelancer theo tình trạng sẵn sàng (`availability`) ở danh bạ — test lọc và giá trị sai
+- [done] (🟡) Thống kê quản trị `GET /admin/stats` (hàng đợi tranh chấp/báo cáo/KYC, người dùng, việc, hợp đồng, dòng tiền từ sổ cái) và trang `/admin/stats` — test quyền và số tiền khớp sổ cái
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.

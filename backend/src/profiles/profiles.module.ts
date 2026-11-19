@@ -57,11 +57,12 @@ export class ProfilesService {
    * Danh bạ freelancer: lọc theo kỹ năng, từ khoá (tên/headline) và mức giá giờ tối đa.
    * Phân trang cursor (keyset, ổn định khi dữ liệu đổi) và sắp xếp: rating (mặc định), rate_asc, newest.
    */
-  async search(q?: string, skill?: string, maxRate?: number, limit = 20, cursor?: string, sort = 'rating') {
+  async search(q?: string, skill?: string, maxRate?: number, limit = 20, cursor?: string, sort = 'rating', availability?: string) {
+    if (availability && !['available', 'busy', 'away'].includes(availability)) throw new BadRequestException('availability không hợp lệ (available, busy, away)');
     const spec = SORTS[sort];
     if (!spec) throw new BadRequestException('sort không hợp lệ (rating, rate_asc, newest)');
     const n = Math.min(Math.max(limit, 1), 50);
-    const params: unknown[] = [q || null, skill || null, maxRate ?? null];
+    const params: unknown[] = [q || null, skill || null, maxRate ?? null, availability || null];
     let keyset = '';
     if (cursor) {
       let c: unknown;
@@ -90,6 +91,7 @@ export class ProfilesService {
          AND ($2::text IS NULL OR EXISTS (SELECT 1 FROM freelancer_skills fs JOIN skills s ON s.id=fs.skill_id
                                           WHERE fs.freelancer_id=u.id AND s.name=$2))
          AND ($3::bigint IS NULL OR p.hourly_rate <= $3)
+         AND ($4::text IS NULL OR p.availability = $4)
          ${keyset}
        ORDER BY ${spec.map((k) => `${k.e} ${k.d}`).join(', ')}, u.id LIMIT $${params.length}`, params);
     const page = rows.slice(0, n);
@@ -151,10 +153,10 @@ export class ProfilesController {
   }
   @Delete('me/portfolio/:itemId') @HttpCode(204) @UseGuards(AuthGuard) @Roles('freelancer')
   removePortfolio(@CurrentUser() u: AuthUser, @Param('itemId', ParseUUIDPipe) itemId: string) { return this.s.removePortfolio(u.id, itemId); }
-  @Get() search(@Query('q') q?: string, @Query('skill') skill?: string, @Query('maxRate') maxRate?: string, @Query('limit') limit?: string, @Query('cursor') cursor?: string, @Query('sort') sort?: string) {
+  @Get() search(@Query('q') q?: string, @Query('skill') skill?: string, @Query('maxRate') maxRate?: string, @Query('limit') limit?: string, @Query('cursor') cursor?: string, @Query('sort') sort?: string, @Query('availability') availability?: string) {
     const r = maxRate === undefined || maxRate === '' ? undefined : Number(maxRate);
     if (r !== undefined && (!Number.isInteger(r) || r < 0)) throw new BadRequestException('maxRate phải là số nguyên không âm');
-    return this.s.search(q, skill, r, Number(limit) || 20, cursor || undefined, sort || undefined);
+    return this.s.search(q, skill, r, Number(limit) || 20, cursor || undefined, sort || undefined, availability || undefined);
   }
   @Get(':id') get(@Param('id', ParseUUIDPipe) id: string) { return this.s.get(id); }
 }

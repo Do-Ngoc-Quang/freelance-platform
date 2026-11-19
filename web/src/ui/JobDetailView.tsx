@@ -9,7 +9,7 @@ import type { JobDetail, MyProposal } from '@/lib/types';
 import { Button, ButtonLink } from './Button';
 import { Card, CardHeader } from './Card';
 import { ChatPanel } from './ChatPanel';
-import { Clock, ShieldCheck, Star, Wallet } from './icons';
+import { Clock, Copy, ShieldCheck, Star, Wallet } from './icons';
 import { MoneyAmount } from './MoneyAmount';
 import { ProposalForm } from './ProposalForm';
 import { ReportButton } from './ReportButton';
@@ -51,6 +51,13 @@ export function JobDetailView({ id }: { id: string }) {
     try { setJob(await call<JobDetail>('POST /jobs/{id}/cancel', { params: { id: job.id } })); setMsg({ kind: 'success', text: 'Đã hủy việc.' }); }
     catch (e) { setMsg({ kind: 'danger', text: e instanceof ApiError ? e.message : 'Không kết nối được máy chủ' }); }
     finally { setClosing(false); }
+  }
+
+  async function duplicateJob() {
+    if (!job) return;
+    setClosing(true); setMsg(null);
+    try { const n = await call<JobDetail>('POST /jobs/{id}/duplicate', { params: { id: job.id } }); window.location.assign(`/jobs/${n.id}`); }
+    catch (e) { setMsg({ kind: 'danger', text: e instanceof ApiError ? e.message : 'Không kết nối được máy chủ' }); setClosing(false); }
   }
 
   if (err) return <Toast kind="danger" message={err} />;
@@ -115,6 +122,7 @@ export function JobDetailView({ id }: { id: string }) {
               {owner && job.status === 'open' && <ButtonLink href={`/jobs/${job.id}/edit`} variant="secondary">Sửa việc</ButtonLink>}
               {owner && job.status === 'open' && <Button variant="secondary" loading={closing} onClick={closeJob}>Đóng việc này</Button>}
               {owner && job.status === 'open' && <Button variant="ghost" loading={closing} onClick={cancelJob}>Hủy việc</Button>}
+              {owner && <Button variant={job.status === 'open' ? 'ghost' : 'secondary'} loading={closing} onClick={duplicateJob}><Copy aria-hidden="true" />Đăng lại việc này</Button>}
               {role && role !== 'admin' && !owner && <SaveButton kind="job" id={job.id} />}
               {role && role !== 'admin' && !owner && <ReportButton targetType="job" targetId={job.id} label="Báo cáo việc này" />}
               {job.status === 'open' && !role && (
