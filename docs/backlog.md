@@ -42,10 +42,24 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 - [done] (🟡) Web: đánh giá sau hợp đồng hoàn tất; trang admin xem và phân xử tranh chấp — có test và axe
 - [done] (🟢) Docs: cập nhật PHAP-LY, README, `.env.example` cho các biến và chức năng mới
 
-## Cần con người quyết định (agent không tự làm)
+## Cần làm trước nghiệm thu (đợt 4)
+
+- [todo] (🟡) Web: trang hồ sơ freelancer (xem `GET /freelancers/{id}`, sửa `PUT /freelancers/me`) — có test, axe và e2e
+- [todo] (🟡) Web: chat theo job (`/jobs/{id}/messages`: danh sách, gửi tin) trong trang job/hợp đồng — có test, axe và e2e
+- [todo] (🟡) Web: rà và bổ sung thao tác còn thiếu — đóng job (`POST /jobs/{id}/close`), "proposal của tôi" cho freelancer (`GET /proposals/mine`), xác nhận shortlist/reject hoạt động trên giao diện — có test
+- [todo] (🟡) Web: xem hồ sơ và đánh giá của người dùng (`GET /users/{id}/reviews`) từ proposal, job và hợp đồng — có test
+- [todo] (🟡) Kiểm thử đầu-cuối toàn luồng bằng Playwright: đăng ký → đăng job → proposal → nhận → nạp/nộp/duyệt milestone → tranh chấp → đánh giá — chạy xanh trong CI
+- [todo] (🟡) Tìm kiếm/lọc freelancer hoặc job nâng cao (kỹ năng, ngân sách) — chốt phạm vi MVP trước khi làm
+- [todo] (🟡) Thông báo trong ứng dụng cho sự kiện outbox (proposal, hợp đồng, milestone, tranh chấp) — hiện chỉ có Mailer giả
+- [todo] (🟡) Kịch bản dữ liệu mẫu (seed) cho demo nghiệm thu: client, freelancer, admin, job, hợp đồng
+- [todo] (🟡) Deploy staging (web + backend + Postgres) kèm hướng dẫn biến môi trường — cần chủ dự án chọn hạ tầng
+- [todo] (🟢) Tài liệu nghiệm thu: phạm vi MVP, danh sách kịch bản kiểm thử thủ công, tiêu chí đạt/không đạt
+- [todo] (🟡) Backend: nâng jest để loại 19 cảnh báo moderate trong devDependencies
+
 
 - [blocked] Áp schema lên Supabase thật (hoãn; hiện chạy Docker cục bộ tương thích, xem README)
 - [blocked] Nhà cung cấp thanh toán (hoãn tới giai đoạn sau; hiện mô phỏng, `payments.live` tắt)
+- [blocked] Email thật cho quên mật khẩu và thông báo (chọn nhà cung cấp email; hiện dùng Mailer giả)
 - [blocked] Luật sư xác nhận văn bản và 9 mục trong `docs/legal/PHAP-LY.md` (cơ chế kỹ thuật đã có)
 - [done] 🟡 Web: form đăng ký có 3 ô đồng ý bắt buộc + ô tiếp thị riêng; trang Điều khoản/Bảo mật hiển thị bản nháp kèm banner "chưa xác nhận"; trang cài đặt (xuất dữ liệu, xoá tài khoản, rút đồng ý tiếp thị)
 - [done] 🔴 Backend: sửa/hạn chế xử lý dữ liệu, thông báo vi phạm dữ liệu, thời hạn lưu trữ cấu hình được và job dọn dữ liệu
