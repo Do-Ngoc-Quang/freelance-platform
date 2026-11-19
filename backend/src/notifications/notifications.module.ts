@@ -8,6 +8,7 @@ import { FakeMailer, MAILER, Mailer } from './mailer';
 /** Tiêu đề thông báo trong ứng dụng theo loại sự kiện (người nhận đã được chọn khi ghi sự kiện). */
 export const NOTIFICATION_TITLES: Record<string, string> = {
   'proposal.submitted': 'Có báo giá mới cho việc của bạn',
+  'proposal.withdrawn': 'Một freelancer đã rút báo giá khỏi việc của bạn',
   'contract.created': 'Báo giá của bạn được nhận, hợp đồng đã tạo',
   'milestone.funded': 'Milestone đã được nạp tiền',
   'milestone.submitted': 'Freelancer đã nộp milestone, chờ bạn duyệt',

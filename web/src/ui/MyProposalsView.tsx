@@ -12,22 +12,36 @@ import { MoneyAmount } from './MoneyAmount';
 import { Skeleton } from './Skeleton';
 import { StatusBadge } from './StatusBadge';
 import { Toast } from './Toast';
-import { ButtonLink } from './Button';
+import { Button, ButtonLink } from './Button';
 
 /** Các báo giá freelancer đã gửi, kèm trạng thái. */
 export function MyProposalsView() {
   const [items, setItems] = useState<MyProposal[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ kind: 'success' | 'danger'; text: string } | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
   useEffect(() => {
     if (currentRole() !== 'freelancer') { setErr('Chỉ tài khoản freelancer đã đăng nhập mới có danh sách báo giá.'); return; }
     call<MyProposal[]>('GET /proposals/mine').then(setItems)
       .catch((e) => setErr(e instanceof ApiError ? e.message : 'Không kết nối được máy chủ'));
   }, []);
+  async function withdraw(p: MyProposal) {
+    if (!window.confirm(`Rút báo giá cho việc "${p.job_title}"? Khách hàng sẽ được báo.`)) return;
+    setBusyId(p.id); setMsg(null);
+    try {
+      await call('POST /proposals/{id}/withdraw', { params: { id: p.id } });
+      setItems((cur) => (cur ?? []).map((x) => (x.id === p.id ? { ...x, status: 'withdrawn' } : x)));
+      setMsg({ kind: 'success', text: 'Đã rút báo giá.' });
+    } catch (e) { setMsg({ kind: 'danger', text: e instanceof ApiError ? e.message : 'Không kết nối được máy chủ' }); }
+    finally { setBusyId(null); }
+  }
   if (err) return <Toast kind="danger" message={err} />;
   if (!items) return <Skeleton className="h-32 w-full" />;
   if (items.length === 0) return <EmptyState title="Bạn chưa gửi báo giá nào" description="Vào danh sách việc làm và gửi đề xuất cho việc phù hợp." action={<ButtonLink href="/jobs" variant="soft">Xem việc làm</ButtonLink>} />;
   return (
-    <ul className="flex max-w-3xl flex-col gap-3">
+    <div className="flex max-w-3xl flex-col gap-3">
+    {msg && <Toast kind={msg.kind} message={msg.text} />}
+    <ul className="flex flex-col gap-3">
       {items.map((p) => (
         <li key={p.id}><Card interactive className="group">
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -39,8 +53,14 @@ export function MyProposalsView() {
             <span>Gửi ngày {formatDate(p.created_at)}</span>
           </p>
           <p className="mt-3 line-clamp-3 whitespace-pre-wrap text-sm text-text-secondary">{p.cover_letter}</p>
+          {['submitted', 'shortlisted'].includes(p.status) && (
+            <div className="relative mt-3">
+              <Button variant="secondary" size="sm" loading={busyId === p.id} onClick={() => withdraw(p)} aria-label={`Rút báo giá cho việc ${p.job_title}`}>Rút báo giá</Button>
+            </div>
+          )}
         </Card></li>
       ))}
     </ul>
+    </div>
   );
 }
