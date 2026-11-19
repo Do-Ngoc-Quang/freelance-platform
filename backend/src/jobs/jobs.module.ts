@@ -39,7 +39,7 @@ export class JobsService {
   }
 
   /** Phân trang cursor: ổn định khi có job mới. Cursor = base64url("<created_at ISO>|<id>"). */
-  async search(q?: string, skill?: string, limit = 20, cursor?: string) {
+  async search(q?: string, skill?: string, limit = 20, cursor?: string, budgetMin?: number, budgetMax?: number) {
     let at: string | null = null, id: string | null = null;
     if (cursor) {
       const [a, b] = Buffer.from(cursor, 'base64url').toString().split('|');
@@ -56,8 +56,10 @@ export class JobsService {
          AND ($2::text IS NULL OR EXISTS (SELECT 1 FROM job_skills js JOIN skills s ON s.id=js.skill_id
                                           WHERE js.job_id=j.id AND s.name=$2))
          AND ($4::timestamptz IS NULL OR (j.created_at, j.id) < ($4::timestamptz, $5::uuid))
+         AND ($6::bigint IS NULL OR j.budget_max >= $6)
+         AND ($7::bigint IS NULL OR j.budget_min <= $7)
        ORDER BY j.created_at DESC, j.id DESC LIMIT $3`,
-      [q || null, skill || null, n + 1, at, id]);
+      [q || null, skill || null, n + 1, at, id, budgetMin ?? null, budgetMax ?? null]);
     const items = rows.slice(0, n);
     const last = items[items.length - 1];
     const nextCursor = rows.length > n && last
@@ -89,8 +91,15 @@ export class JobsController {
   @Post() @UseGuards(AuthGuard) @Roles('client')
   create(@CurrentUser() u: AuthUser, @Body() d: JobDto) { return this.s.create(u.id, d); }
   @Get() list(@Query('q') q?: string, @Query('skill') skill?: string,
-              @Query('limit') limit?: string, @Query('cursor') cursor?: string) {
-    return this.s.search(q, skill, Number(limit) || 20, cursor);
+              @Query('limit') limit?: string, @Query('cursor') cursor?: string,
+              @Query('budgetMin') budgetMin?: string, @Query('budgetMax') budgetMax?: string) {
+    const num = (v?: string) => {
+      if (v === undefined || v === '') return undefined;
+      const n = Number(v);
+      if (!Number.isInteger(n) || n < 0) throw new BadRequestException('Ngân sách phải là số nguyên không âm');
+      return n;
+    };
+    return this.s.search(q, skill, Number(limit) || 20, cursor, num(budgetMin), num(budgetMax));
   }
   @Get(':id') get(@Param('id', ParseUUIDPipe) id: string) { return this.s.get(id); }
   @Post(':id/close') @UseGuards(AuthGuard) @Roles('client')

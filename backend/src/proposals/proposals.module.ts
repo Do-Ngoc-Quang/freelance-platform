@@ -2,6 +2,7 @@ import { BadRequestException, Body, Controller, ForbiddenException, Get, Inject,
 import { IsInt, IsString, Min } from 'class-validator';
 import { Pool } from 'pg';
 import { PG } from '../db';
+import { enqueueEvent } from '../outbox';
 import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth';
 
 class ProposalDto {
@@ -14,18 +15,24 @@ export class ProposalsService {
   constructor(@Inject(PG) private db: Pool) {}
 
   async submit(jobId: string, freelancerId: string, d: ProposalDto) {
-    const job = await this.db.query('SELECT status FROM jobs WHERE id=$1', [jobId]);
+    const job = await this.db.query('SELECT status, client_id FROM jobs WHERE id=$1', [jobId]);
     if (!job.rows[0]) throw new NotFoundException();
     if (job.rows[0].status !== 'open') throw new BadRequestException('Job không còn mở');
+    const c = await this.db.connect();
     try {
-      const { rows } = await this.db.query(
+      await c.query('BEGIN');
+      const { rows } = await c.query(
         `INSERT INTO proposals(job_id,freelancer_id,cover_letter,bid_amount) VALUES($1,$2,$3,$4) RETURNING *`,
         [jobId, freelancerId, d.coverLetter, d.bidAmount]);
+      await enqueueEvent(c, { type: 'proposal.submitted', aggregateType: 'proposal', aggregateId: rows[0].id,
+        payload: { notify: [job.rows[0].client_id], link: `/jobs/${jobId}` } });
+      await c.query('COMMIT');
       return rows[0];
     } catch (e: any) {
+      await c.query('ROLLBACK');
       if (e.code === '23505') throw new BadRequestException('Bạn đã gửi proposal cho job này');
       throw e;
-    }
+    } finally { c.release(); }
   }
 
   async listForJob(jobId: string, clientId: string) {
@@ -40,7 +47,8 @@ export class ProposalsService {
 
   async mine(freelancerId: string) {
     const { rows } = await this.db.query(
-      'SELECT * FROM proposals WHERE freelancer_id=$1 ORDER BY created_at DESC', [freelancerId]);
+      `SELECT p.*, j.title AS job_title, j.status AS job_status FROM proposals p JOIN jobs j ON j.id=p.job_id
+       WHERE p.freelancer_id=$1 ORDER BY p.created_at DESC`, [freelancerId]);
     return rows;
   }
 

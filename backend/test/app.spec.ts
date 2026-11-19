@@ -69,12 +69,17 @@ describe('luồng chính', () => {
     expect((await request(app.getHttpServer()).get(`/jobs/${jobId}/proposals`).set('Authorization', `Bearer ${free}`)).status).toBe(403);
   });
 
-  it('chat: chỉ chủ job và người đã gửi proposal', async () => {
-    const send = (t: string) => request(app.getHttpServer()).post(`/jobs/${jobId}/messages`).set('Authorization', `Bearer ${t}`).send({ body: 'xin chào' });
-    expect((await send(client)).status).toBe(201);
+  it('chat: luồng riêng (job, freelancer); người khác không đọc/ghi được', async () => {
+    const fid = (await db.query(`SELECT id FROM users WHERE email='f@x.vn'`)).rows[0].id;
+    const h = () => request(app.getHttpServer());
+    const send = (t: string, body: object = {}) => h().post(`/jobs/${jobId}/messages`).set('Authorization', `Bearer ${t}`).send({ body: 'xin chào', ...body });
+    expect((await send(client)).status).toBe(400); // chủ job phải chọn freelancer
+    expect((await send(client, { freelancerId: fid })).status).toBe(201);
     expect((await send(free)).status).toBe(201);
     expect((await send(other)).status).toBe(403);
-    expect((await request(app.getHttpServer()).get(`/jobs/${jobId}/messages`).set('Authorization', `Bearer ${free}`)).body).toHaveLength(2);
+    expect((await h().get(`/jobs/${jobId}/messages`).set('Authorization', `Bearer ${other}`)).status).toBe(403);
+    expect((await h().get(`/jobs/${jobId}/messages`).set('Authorization', `Bearer ${free}`)).body).toHaveLength(2);
+    expect((await h().get(`/jobs/${jobId}/messages?freelancerId=${fid}`).set('Authorization', `Bearer ${client}`)).body).toHaveLength(2);
   });
 });
 

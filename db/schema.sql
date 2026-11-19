@@ -153,11 +153,14 @@ CREATE TABLE messages (
   job_id      uuid REFERENCES jobs(id) ON DELETE CASCADE,
   contract_id uuid REFERENCES contracts(id) ON DELETE CASCADE,
   sender_id   uuid NOT NULL REFERENCES users(id),
+  -- Chat theo job là luồng riêng giữa chủ job và MỘT freelancer; cột này xác định luồng (NULL = tin cũ/chat theo hợp đồng).
+  thread_freelancer_id uuid REFERENCES users(id),
   body        text NOT NULL,
   created_at  timestamptz NOT NULL DEFAULT now(),
   CHECK (job_id IS NOT NULL OR contract_id IS NOT NULL)
 );
 CREATE INDEX messages_job_idx      ON messages(job_id, created_at);
+CREATE INDEX messages_thread_idx   ON messages(job_id, thread_freelancer_id, created_at);
 CREATE INDEX messages_contract_idx ON messages(contract_id, created_at);
 
 CREATE TABLE reviews (
@@ -207,6 +210,20 @@ CREATE TABLE outbox (
   published_at   timestamptz
 );
 CREATE INDEX outbox_unpublished_idx ON outbox(id) WHERE published_at IS NULL;
+
+-- Thông báo trong ứng dụng: worker outbox ghi mỗi (sự kiện, người nhận) đúng một dòng (UNIQUE giữ idempotent).
+CREATE TABLE notifications (
+  id         bigserial PRIMARY KEY,
+  user_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  event_id   bigint NOT NULL,
+  type       text NOT NULL,
+  title      text NOT NULL,
+  link       text,
+  read_at    timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (event_id, user_id)
+);
+CREATE INDEX notifications_user_idx ON notifications(user_id, id DESC);
 
 -- ===== Pháp lý / quyền dữ liệu (VN). Văn bản pháp lý: chưa xác nhận, xem docs/legal/ =====
 

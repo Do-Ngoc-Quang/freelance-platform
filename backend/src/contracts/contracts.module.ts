@@ -58,7 +58,7 @@ export class ContractsService {
           `INSERT INTO milestones(contract_id,position,title,amount,due_date) VALUES($1,$2,$3,$4,$5)`,
           [ct.rows[0].id, pos++, m.title, m.amount, m.dueDate ?? null]);
       }
-      await enqueueEvent(c, { type: 'contract.created', aggregateType: 'contract', aggregateId: ct.rows[0].id, payload: { notify: [p.freelancer_id] } });
+      await enqueueEvent(c, { type: 'contract.created', aggregateType: 'contract', aggregateId: ct.rows[0].id, payload: { notify: [p.freelancer_id], link: `/contracts/${ct.rows[0].id}` } });
       await c.query('COMMIT');
       return this.get(ct.rows[0].id, clientId);
     } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
@@ -103,7 +103,7 @@ export class ContractsService {
     const { providerRef } = await this.provider.createFunding({ idempotencyKey: key, milestoneId: id, amount, currency: m.currency });
     await this.ledger.fund(`fund:${id}`, id, clientId, amount, m.currency, providerRef);
     const out = await this.setStatus(id, 'fund', 'funded');
-    await enqueueEvent(this.db, { type: 'milestone.funded', aggregateType: 'milestone', aggregateId: id, payload: { notify: [m.freelancer_id] } });
+    await enqueueEvent(this.db, { type: 'milestone.funded', aggregateType: 'milestone', aggregateId: id, payload: { notify: [m.freelancer_id], link: `/contracts/${m.contract_id}` } });
     return out;
   }
 
@@ -112,7 +112,7 @@ export class ContractsService {
     if (m.freelancer_id !== freelancerId) throw new ForbiddenException();
     if (!canApply('submit', m.status)) throw new ConflictException(`Không thể nộp khi milestone đang ${m.status}`);
     const out = await this.setStatus(id, 'submit', 'submitted');
-    await enqueueEvent(this.db, { type: 'milestone.submitted', aggregateType: 'milestone', aggregateId: id, payload: { notify: [m.client_id] } });
+    await enqueueEvent(this.db, { type: 'milestone.submitted', aggregateType: 'milestone', aggregateId: id, payload: { notify: [m.client_id], link: `/contracts/${m.contract_id}` } });
     return out;
   }
 
@@ -125,7 +125,7 @@ export class ContractsService {
       idempotencyKey: `release:${id}`, milestoneId: id, freelancerId: m.freelancer_id, amount, currency: m.currency });
     await this.ledger.release(`release:${id}`, id, m.freelancer_id, amount, m.platform_fee_bps, m.currency, providerRef);
     const out = await this.setStatus(id, 'approve', 'released');
-    await enqueueEvent(this.db, { type: 'milestone.released', aggregateType: 'milestone', aggregateId: id, payload: { notify: [m.freelancer_id] } });
+    await enqueueEvent(this.db, { type: 'milestone.released', aggregateType: 'milestone', aggregateId: id, payload: { notify: [m.freelancer_id], link: `/contracts/${m.contract_id}` } });
     await this.db.query(
       `UPDATE contracts SET status='completed' WHERE id=$1 AND status='active'
          AND NOT EXISTS (SELECT 1 FROM milestones WHERE contract_id=$1 AND status NOT IN ('released','refunded'))`, [m.contract_id]);
