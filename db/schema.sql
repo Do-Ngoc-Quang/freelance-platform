@@ -132,6 +132,9 @@ CREATE TABLE milestones (
   status      milestone_status NOT NULL DEFAULT 'pending',
   revision_count integer NOT NULL DEFAULT 0 CHECK (revision_count BETWEEN 0 AND 3), -- số lần client yêu cầu chỉnh sửa
   revision_note  text,                                                               -- ghi chú của lần yêu cầu gần nhất
+  reminded_at    timestamptz,                                                        -- đã nhắc sắp đến hạn (mỗi milestone nhắc một lần)
+  submission_note     text,                                                          -- lời nhắn kèm bài nộp
+  submission_file_key text,                                                          -- tệp đính kèm bài nộp (files.key)
   UNIQUE (contract_id, position)
 );
 
@@ -308,3 +311,41 @@ CREATE TABLE data_breaches (
   created_by            uuid REFERENCES users(id)
 );
 ALTER TABLE data_breaches ENABLE ROW LEVEL SECURITY;
+
+-- Báo cáo vi phạm: người dùng báo job/người dùng/tin nhắn; admin xử lý. Mỗi người chỉ báo một lần cho mỗi đối tượng.
+CREATE TABLE reports (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  reporter_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  target_type text NOT NULL CHECK (target_type IN ('job','user','message')),
+  target_id   text NOT NULL,
+  reason      text NOT NULL CHECK (reason IN ('spam','fraud','abuse','off_platform','other')),
+  detail      text,
+  status      text NOT NULL DEFAULT 'open' CHECK (status IN ('open','resolved','dismissed')),
+  resolved_by uuid REFERENCES users(id),
+  resolved_at timestamptz,
+  note        text,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (reporter_id, target_type, target_id)
+);
+CREATE INDEX reports_status_idx ON reports(status, created_at);
+
+-- Trạng thái đã đọc của chat theo hợp đồng: tin có id lớn hơn last_message_id là chưa đọc.
+CREATE TABLE message_reads (
+  user_id         uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  contract_id     uuid NOT NULL REFERENCES contracts(id) ON DELETE CASCADE,
+  last_message_id bigint NOT NULL,
+  PRIMARY KEY (user_id, contract_id)
+);
+
+-- Tệp tải lên (cổng Storage giả lập lưu trong CSDL; thay bằng object storage thật ở giai đoạn cuối).
+CREATE TABLE files (
+  key          text PRIMARY KEY,
+  owner_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  filename     text NOT NULL,
+  content_type text NOT NULL,
+  size         integer NOT NULL CHECK (size > 0),
+  sha256       text NOT NULL,
+  data         bytea NOT NULL,
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX files_owner_idx ON files(owner_id);

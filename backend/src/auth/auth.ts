@@ -29,7 +29,7 @@ export class AuthGuard implements CanActivate {
       if (!rowCount) throw new UnauthorizedException();
       req.user = { id: p.sub, role: p.role, sid: p.sid } as AuthUser;
     } catch { throw new UnauthorizedException(); }
-    const roles = this.reflector.get<Role[]>('roles', ctx.getHandler());
+    const roles = this.reflector.getAllAndOverride<Role[]>('roles', [ctx.getHandler(), ctx.getClass()]);
     if (roles?.length && !roles.includes(req.user.role)) throw new ForbiddenException();
     return true;
   }
