@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ApiError } from '@/lib/api';
 import { call } from '@/lib/client';
-import { currentRole, type Role } from '@/lib/session';
+import { currentRole, currentUserId, type Role } from '@/lib/session';
 import type { JobDetail } from '@/lib/types';
 import { Card } from './Card';
 import { MoneyAmount } from './MoneyAmount';
 import { ProposalForm } from './ProposalForm';
+import { ProposalsPanel } from './ProposalsPanel';
 import { Skeleton } from './Skeleton';
 import { StatusBadge } from './StatusBadge';
 import { Toast } from './Toast';
@@ -16,9 +17,10 @@ export function JobDetailView({ id }: { id: string }) {
   const [job, setJob] = useState<JobDetail | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [role, setRole] = useState<Role | null>(null);
+  const [uid, setUid] = useState<string | null>(null);
 
   useEffect(() => {
-    setRole(currentRole());
+    setRole(currentRole()); setUid(currentUserId());
     call<JobDetail>('GET /jobs/{id}', { params: { id } }).then(setJob)
       .catch((e) => setErr(e instanceof ApiError ? (e.status === 404 ? 'Không tìm thấy việc này' : e.message) : 'Không kết nối được máy chủ'));
   }, [id]);
@@ -43,6 +45,9 @@ export function JobDetailView({ id }: { id: string }) {
       </Card>
       {job.status === 'open' && role === 'freelancer' && (
         <Card><h2 className="mb-3 text-lg font-semibold text-text-primary">Gửi proposal</h2><ProposalForm jobId={job.id} /></Card>
+      )}
+      {role === 'client' && uid === job.client_id && (
+        <ProposalsPanel jobId={job.id} onAccepted={(cid) => window.location.assign(`/contracts/${cid}`)} />
       )}
       {job.status === 'open' && !role && (
         <p className="text-text-secondary"><Link href="/login" className="text-primary underline">Đăng nhập</Link> bằng tài khoản freelancer để gửi proposal.</p>

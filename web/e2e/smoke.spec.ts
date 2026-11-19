@@ -8,23 +8,46 @@ test('trang chủ hiển thị tiêu đề và điều hướng tới việc là
   await expect(page.getByRole('heading', { name: 'Việc làm' })).toBeVisible();
 });
 
-test('tìm kiếm danh sách việc làm và trạng thái rỗng', async ({ page }) => {
-  await page.goto('/jobs?q=postgresql');
-  await expect(page.getByText('2 việc')).toBeVisible();
-  await page.goto('/jobs?q=khong-co-ket-qua');
-  await expect(page.getByText('Không tìm thấy việc phù hợp')).toBeVisible();
+const API0 = 'http://localhost:3000';
+const CORS0 = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+const job = (i: number) => ({ id: `00000000-0000-0000-0000-00000000000${i}`, title: `Việc ${i}`, budget_min: '1000000', budget_max: '2000000', currency: 'VND', created_at: new Date().toISOString(), skills: ['NestJS'] });
+
+async function mockJobs(page: import('@playwright/test').Page) {
+  await page.route(`${API0}/**`, async (route) => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS0 });
+    const u = new URL(req.url());
+    const q = u.searchParams.get('q');
+    const cursor = u.searchParams.get('cursor');
+    const body = q === 'khong-co' ? { items: [], nextCursor: null }
+      : cursor ? { items: [job(3)], nextCursor: null } : { items: [job(1), job(2)], nextCursor: 'c2' };
+    return route.fulfill({ status: 200, headers: CORS0, contentType: 'application/json', body: JSON.stringify(body) });
+  });
+}
+
+test('danh sách việc từ API: tải thêm bằng cursor', async ({ page }) => {
+  await mockJobs(page);
+  await page.goto('/jobs');
+  await expect(page.getByText('Việc 1')).toBeVisible();
+  await expect(page.getByText('Việc 3')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Tải thêm' }).click();
+  await expect(page.getByText('Việc 3')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tải thêm' })).toHaveCount(0);
 });
 
-test('phân trang chuyển sang trang 2', async ({ page }) => {
+test('tìm kiếm không có kết quả hiện trạng thái rỗng', async ({ page }) => {
+  await mockJobs(page);
   await page.goto('/jobs');
-  await page.getByRole('link', { name: 'Sau' }).click();
-  await expect(page).toHaveURL(/page=2/);
-  await expect(page.getByText('Trang 2 / 2')).toBeVisible();
+  await page.getByLabel('Tìm theo tên hoặc mô tả').fill('khong-co');
+  await page.getByRole('button', { name: 'Tìm' }).click();
+  await expect(page.getByText('Không tìm thấy việc phù hợp')).toBeVisible();
 });
 
 test('màn hình điện thoại không bị cuộn ngang', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
+  await mockJobs(page);
   await page.goto('/jobs');
+  await expect(page.getByText('Việc 1')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
 });

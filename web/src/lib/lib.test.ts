@@ -32,23 +32,4 @@ describe('contrast', () => {
   it('trắng/đen là 21', () => expect(contrast('#FFFFFF', '#000000')).toBeCloseTo(21, 0));
 });
 
-import { MOCK_JOBS, queryJobs } from './jobs-mock';
 
-describe('queryJobs', () => {
-  it('lọc theo tên hoặc kỹ năng, không phân biệt hoa thường', () => {
-    expect(queryJobs(MOCK_JOBS, 'postgresql', 1, 10).total).toBe(2);
-    expect(queryJobs(MOCK_JOBS, 'NESTJS', 1, 10).items[0].id).toBe('j1');
-  });
-  it('phân trang và kẹp số trang hợp lệ', () => {
-    const p = queryJobs(MOCK_JOBS, undefined, 99, 5);
-    expect(p.totalPages).toBe(2);
-    expect(p.page).toBe(2);
-    expect(p.items.length).toBe(2);
-    expect(queryJobs(MOCK_JOBS, undefined, -3, 5).page).toBe(1);
-  });
-  it('không có kết quả thì totalPages vẫn là 1', () => {
-    const p = queryJobs(MOCK_JOBS, 'không-có', 1, 5);
-    expect(p.total).toBe(0);
-    expect(p.totalPages).toBe(1);
-  });
-});

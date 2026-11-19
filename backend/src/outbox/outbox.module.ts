@@ -12,7 +12,7 @@ export interface DomainEvent {
 export interface OutboxRow extends DomainEvent { id: string }
 
 /** Ghi sự kiện bằng đúng client của giao dịch đang mở: rollback thì sự kiện cũng biến mất. */
-export async function enqueueEvent(client: PoolClient, e: DomainEvent): Promise<void> {
+export async function enqueueEvent(client: Pick<Pool, 'query'>, e: DomainEvent): Promise<void> {
   await client.query(
     `INSERT INTO outbox(event_type, aggregate_type, aggregate_id, payload) VALUES ($1,$2,$3,$4)`,
     [e.type, e.aggregateType, e.aggregateId, JSON.stringify(e.payload ?? {})]);

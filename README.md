@@ -50,3 +50,7 @@ cp .env.example backend/.env              # DATABASE_URL trỏ cổng 54322
 cd backend && npm ci && npm run start:dev
 ```
 Chuyển lên Supabase thật: áp `db/schema.sql` và đổi `DATABASE_URL`. Pháp lý: xem `docs/legal/PHAP-LY.md`.
+
+## Biến môi trường vận hành
+
+Xem `.env.example`: worker outbox (`OUTBOX_WORKER_INTERVAL_MS`), job dọn dữ liệu (`CLEANUP_INTERVAL_MINUTES`, `RETENTION_*_DAYS`). `docs/openapi.json` sinh từ code (`UPDATE_OPENAPI=1 npx jest test/openapi` trong `backend/` để cập nhật); web sinh danh sách endpoint từ tệp này.

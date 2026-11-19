@@ -36,6 +36,7 @@ export function LoginForm({ onDone }: { onDone?: () => void }) {
       <Field label="Mật khẩu" type="password" autoComplete="current-password" value={password} error={errors.password} onChange={(e) => setPassword(e.target.value)} />
       {msg && <Toast kind="danger" message={msg} />}
       <Button type="submit" loading={busy}>Đăng nhập</Button>
+      <p className="text-center text-sm"><Link href="/forgot-password" className="text-primary underline">Quên mật khẩu?</Link></p>
       <p className="text-center text-sm text-text-secondary">Chưa có tài khoản? <Link href="/register" className="text-primary underline">Đăng ký</Link></p>
     </form>
   );

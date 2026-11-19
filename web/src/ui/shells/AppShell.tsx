@@ -9,7 +9,7 @@ interface Props {
   nav: NavItem[];
   current?: string;
   /** Tên hiển thị của tài khoản trên thanh trên. */
-  userLabel: string;
+  userLabel: ReactNode;
   /** Dải cảnh báo hệ thống (dùng cho AdminShell). */
   banner?: ReactNode;
   /** compact = mật độ cao hơn cho quản trị. */

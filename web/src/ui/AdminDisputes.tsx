@@ -1,0 +1,68 @@
+'use client';
+import { useCallback, useEffect, useState } from 'react';
+import { ApiError } from '@/lib/api';
+import { call } from '@/lib/client';
+import { formatDate } from '@/lib/format';
+import { Button } from './Button';
+import { Card } from './Card';
+import { EmptyState } from './EmptyState';
+import { Field } from './Field';
+import { Toast } from './Toast';
+
+interface Dispute { id: string; milestone_id: string; reason: string; status: string; created_at: string }
+const OPEN = ['open', 'under_review'];
+const LABEL: Record<string, string> = { open: 'Mới mở', under_review: 'Đang xem xét', resolved_client: 'Đã hoàn cho client', resolved_freelancer: 'Đã trả freelancer', resolved_split: 'Đã chia' };
+
+export function AdminDisputes() {
+  const [list, setList] = useState<Dispute[] | null>(null);
+  const [msg, setMsg] = useState<{ kind: 'success' | 'danger'; text: string } | null>(null);
+  const [form, setForm] = useState<Record<string, { outcome: string; amount: string; note: string }>>({});
+  const fail = (e: unknown) => setMsg({ kind: 'danger', text: e instanceof ApiError ? e.message : 'Không kết nối được máy chủ' });
+  const load = useCallback(() => call<Dispute[]>('GET /admin/disputes').then(setList).catch(fail), []);
+  useEffect(() => { load(); }, [load]);
+  const f = (id: string) => form[id] ?? { outcome: 'client', amount: '', note: '' };
+  const set = (id: string, patch: Partial<{ outcome: string; amount: string; note: string }>) => setForm({ ...form, [id]: { ...f(id), ...patch } });
+
+  async function resolve(id: string) {
+    const v = f(id);
+    setMsg(null);
+    try {
+      await call('POST /admin/disputes/{id}/resolve', { params: { id }, body: {
+        outcome: v.outcome, note: v.note, ...(v.outcome === 'split' ? { freelancerAmount: Number(v.amount.replace(/[.,\s]/g, '')) } : {}) } });
+      setMsg({ kind: 'success', text: 'Đã phân xử tranh chấp.' });
+      await load();
+    } catch (e) { fail(e); }
+  }
+
+  if (!list) return msg ? <Toast kind="danger" message={msg.text} /> : null;
+  return (
+    <div className="flex max-w-3xl flex-col gap-3">
+      {msg && <Toast kind={msg.kind} message={msg.text} />}
+      {list.length === 0 ? <EmptyState title="Chưa có tranh chấp" description="Tranh chấp do các bên mở sẽ hiện ở đây." /> : (
+        <ul className="flex flex-col gap-3">
+          {list.map((d) => (
+            <li key={d.id}><Card>
+              <p className="text-sm text-text-secondary">{formatDate(d.created_at)} · {LABEL[d.status] ?? d.status}</p>
+              <p className="mt-1 text-text-primary">{d.reason}</p>
+              {OPEN.includes(d.status) && (
+                <div className="mt-3 flex flex-col gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor={`o-${d.id}`} className="text-sm font-medium text-text-primary">Kết quả</label>
+                    <select id={`o-${d.id}`} value={f(d.id).outcome} onChange={(e) => set(d.id, { outcome: e.target.value })} className="h-11 rounded-md border border-border-control bg-bg-surface px-3 text-base text-text-primary">
+                      <option value="client">Hoàn toàn bộ cho client</option>
+                      <option value="freelancer">Trả toàn bộ cho freelancer</option>
+                      <option value="split">Chia</option>
+                    </select>
+                  </div>
+                  {f(d.id).outcome === 'split' && <Field label="Phần freelancer nhận (₫, trước phí)" inputMode="numeric" value={f(d.id).amount} onChange={(e) => set(d.id, { amount: e.target.value })} />}
+                  <Field label="Ghi chú phân xử" value={f(d.id).note} hint="Tối thiểu 5 ký tự" onChange={(e) => set(d.id, { note: e.target.value })} />
+                  <div><Button onClick={() => resolve(d.id)}>Phân xử</Button></div>
+                </div>
+              )}
+            </Card></li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

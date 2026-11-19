@@ -12,3 +12,13 @@ export function roleFromToken(token: string | null): Role | null {
   } catch { return null; }
 }
 export const currentRole = () => roleFromToken(getToken());
+
+export function userIdFromToken(token: string | null): string | null {
+  if (!token) return null;
+  try {
+    const b = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const v = JSON.parse(atob(b)).sub;
+    return typeof v === 'string' ? v : null;
+  } catch { return null; }
+}
+export const currentUserId = () => userIdFromToken(getToken());

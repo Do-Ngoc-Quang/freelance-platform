@@ -32,6 +32,16 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 - [done] (🟡) Worker phát outbox ra log có cấu trúc và cổng Mailer giả cho thông báo — có test idempotent
 - [done] (🟡) Lỗi chuẩn RFC 9457 (`application/problem+json`) và phân trang cursor cho danh sách job — cập nhật OpenAPI
 
+## Tồn đọng đợt 3
+
+- [done] (🟡) Backend: `npm audit` — phụ thuộc production sạch (0 lỗ hổng); 19 cảnh báo moderate còn lại chỉ nằm trong chuỗi jest (devDependencies), vá cần nâng jest bản lớn
+- [done] (🟡) Backend: sự kiện outbox cho proposal được nhận, hợp đồng, milestone, tranh chấp (+ thư giả lập cho các bên); lịch chạy job dọn dữ liệu qua biến môi trường — có test
+- [done] (🟡) Web: danh sách job gọi API thật (cursor, nút "Tải thêm"), bỏ dữ liệu mẫu — có test và e2e
+- [done] (🟡) Web: client đăng job, xem proposal của job và nhận proposal (tạo hợp đồng + milestone) — có test và axe
+- [done] (🟡) Web: quên/đặt lại/đổi mật khẩu, đăng xuất, nhãn người dùng và điều hướng theo vai trò — có test và axe
+- [done] (🟡) Web: đánh giá sau hợp đồng hoàn tất; trang admin xem và phân xử tranh chấp — có test và axe
+- [done] (🟢) Docs: cập nhật PHAP-LY, README, `.env.example` cho các biến và chức năng mới
+
 ## Cần con người quyết định (agent không tự làm)
 
 - [blocked] Áp schema lên Supabase thật (hoãn; hiện chạy Docker cục bộ tương thích, xem README)

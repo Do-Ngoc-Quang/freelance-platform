@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import type { JobSummary } from '@/lib/jobs-mock';
+import type { JobCardData } from '@/lib/jobs';
 import { Card } from './Card';
 import { MoneyAmount } from './MoneyAmount';
 import { StatusBadge } from './StatusBadge';
 
-export function JobCard({ job }: { job: JobSummary }) {
+export function JobCard({ job }: { job: JobCardData }) {
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
@@ -14,7 +14,10 @@ export function JobCard({ job }: { job: JobSummary }) {
         <StatusBadge kind="job" value={job.status} />
       </div>
       <p className="text-sm text-text-secondary">
-        Ngân sách <MoneyAmount amount={job.budgetMin} /> – <MoneyAmount amount={job.budgetMax} /> · đăng {job.postedDaysAgo} ngày trước
+        {job.budgetMin != null && job.budgetMax != null
+          ? <>Ngân sách <MoneyAmount amount={job.budgetMin} /> – <MoneyAmount amount={job.budgetMax} /> · </>
+          : <>Ngân sách thoả thuận · </>}
+        đăng {job.postedDaysAgo === 0 ? 'hôm nay' : `${job.postedDaysAgo} ngày trước`}
       </p>
       <ul className="flex flex-wrap gap-2" aria-label="Kỹ năng">
         {job.skills.map((s) => (

@@ -1,0 +1,26 @@
+'use client';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { call } from '@/lib/client';
+import { clearToken } from '@/lib/api';
+import { currentRole, type Role } from '@/lib/session';
+
+const LABEL: Record<Role, string> = { client: 'Khách hàng', freelancer: 'Freelancer', admin: 'Quản trị' };
+
+/** Vai trò hiện tại và nút đăng xuất (thu hồi phiên phía máy chủ rồi xoá token). */
+export function UserBadge() {
+  const [role, setRole] = useState<Role | null>(null);
+  useEffect(() => setRole(currentRole()), []);
+  async function out() {
+    try { await call('POST /auth/logout'); } catch { /* phiên có thể đã hết hạn */ }
+    clearToken();
+    window.location.href = '/login';
+  }
+  if (!role) return <Link href="/login" className="text-sm font-medium text-primary underline">Đăng nhập</Link>;
+  return (
+    <span className="flex items-center gap-3">
+      <span className="text-sm font-medium text-text-secondary">{LABEL[role]}</span>
+      <button type="button" onClick={out} className="min-h-11 text-sm font-medium text-primary underline">Đăng xuất</button>
+    </span>
+  );
+}

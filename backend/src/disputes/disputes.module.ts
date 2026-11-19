@@ -2,6 +2,7 @@ import { BadRequestException, Body, ConflictException, Controller, ForbiddenExce
 import { IsIn, IsInt, IsOptional, IsString, Min, MinLength } from 'class-validator';
 import { Pool } from 'pg';
 import { PG } from '../db';
+import { enqueueEvent } from '../outbox';
 import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth';
 import { LedgerService, PAYMENT_PROVIDER, PaymentProvider, PaymentsModule } from '../payments';
 
@@ -43,6 +44,8 @@ export class DisputesService {
       await c.query(`UPDATE contracts SET status='disputed' WHERE id=$1`, [m.contract_id]);
       await c.query(`INSERT INTO audit_log(actor_id, action, entity, entity_id, detail) VALUES($1::uuid,'dispute.opened','dispute',$2::text,$3)`,
         [userId, r.rows[0].id, JSON.stringify({ milestoneId })]);
+      await enqueueEvent(c, { type: 'dispute.opened', aggregateType: 'dispute', aggregateId: r.rows[0].id,
+        payload: { notify: [m.client_id === userId ? m.freelancer_id : m.client_id] } });
       await c.query('COMMIT');
       return r.rows[0];
     } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
@@ -108,6 +111,9 @@ export class DisputesService {
          ELSE 'active'::contract_status END
        WHERE id=$1 AND status IN ('active','disputed')`, [x.contract_id]);
     await this.audit(adminId, 'dispute.resolved', id, { outcome: d.outcome, toFree, toClient, note: d.note });
+    const parties = await this.db.query('SELECT client_id, freelancer_id FROM contracts WHERE id=$1', [x.contract_id]);
+    await enqueueEvent(this.db, { type: 'dispute.resolved', aggregateType: 'dispute', aggregateId: id,
+      payload: { notify: [parties.rows[0].client_id, parties.rows[0].freelancer_id] } });
     return r.rows[0];
   }
 }
