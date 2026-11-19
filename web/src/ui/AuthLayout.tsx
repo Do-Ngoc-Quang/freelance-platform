@@ -12,8 +12,6 @@ export function AuthLayout({ title, description, children }: { title: string; de
   return (
     <div className="mx-auto grid w-full max-w-5xl items-stretch gap-8 lg:grid-cols-2">
       <section className="relative hidden overflow-hidden rounded-2xl bg-bg-inverse p-10 text-on-inverse lg:flex lg:flex-col lg:justify-between">
-        <div aria-hidden="true" className="absolute -right-24 -top-24 size-72 rounded-full bg-primary opacity-40 blur-3xl" />
-        <div aria-hidden="true" className="absolute -bottom-24 -left-16 size-64 rounded-full bg-accent opacity-30 blur-3xl" />
         <div className="relative">
           <p className="text-sm font-semibold uppercase tracking-wider text-on-inverse-muted">Freelance IT Việt Nam</p>
           <p className="mt-3 text-3xl font-bold leading-tight">Làm việc rõ ràng, thanh toán theo từng mốc.</p>

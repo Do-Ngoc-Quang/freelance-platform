@@ -5,7 +5,7 @@ import { Code2 } from './icons';
 export function Logo({ tone = 'default', className = '' }: { tone?: 'default' | 'inverse'; className?: string }) {
   return (
     <Link href="/" className={`inline-flex min-h-11 items-center gap-2 rounded-lg ${className}`} aria-label="Freelance IT VN – trang chủ">
-      <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-lg bg-linear-to-br from-primary to-accent text-on-primary shadow-sm">
+      <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-lg bg-primary text-on-primary shadow-sm">
         <Code2 className="size-4" strokeWidth={2.5} />
       </span>
       <span className={`text-base font-bold tracking-tight ${tone === 'inverse' ? 'text-on-inverse' : 'text-text-primary'}`}>

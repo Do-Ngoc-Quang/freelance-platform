@@ -30,14 +30,12 @@ export default function Home() {
     <PublicShell width="full">
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border-default bg-bg-surface">
-        <div aria-hidden="true" className="bg-dots absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
-        <div aria-hidden="true" className="absolute -top-40 left-1/2 size-96 -translate-x-1/2 rounded-full bg-primary-soft blur-3xl" />
         <div className="relative mx-auto flex max-w-6xl flex-col items-center px-4 pb-16 pt-14 text-center sm:pb-24 sm:pt-20">
           <p className="inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-surface px-3 py-1 text-sm font-medium text-text-secondary shadow-sm">
             <Sparkles aria-hidden="true" className="size-4 text-primary" />Dành riêng cho ngành IT &amp; phần mềm
           </p>
           <h1 className="mt-6 max-w-3xl text-4xl font-bold leading-tight text-text-primary sm:text-6xl">
-            Kết nối <span className="bg-linear-to-r from-primary to-accent bg-clip-text text-transparent">freelancer IT</span> và khách hàng tại Việt Nam
+            Kết nối <span className="text-primary">freelancer IT</span> và khách hàng tại Việt Nam
           </h1>
           <p className="mt-5 max-w-xl text-lg text-text-secondary">
             Đăng việc, nhận đề xuất, làm việc theo từng mốc rõ ràng. Tiền chỉ được chuyển khi bạn duyệt.
@@ -105,8 +103,6 @@ export default function Home() {
       {/* Kêu gọi */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
         <div className="relative overflow-hidden rounded-2xl bg-bg-inverse px-6 py-12 text-center sm:px-12">
-          <div aria-hidden="true" className="absolute -left-20 -top-20 size-72 rounded-full bg-primary opacity-40 blur-3xl" />
-          <div aria-hidden="true" className="absolute -bottom-24 -right-10 size-72 rounded-full bg-accent opacity-30 blur-3xl" />
           <div className="relative">
             <h2 className="text-3xl font-bold text-on-inverse">Sẵn sàng bắt đầu?</h2>
             <p className="mx-auto mt-3 max-w-lg text-on-inverse-muted">Tạo tài khoản miễn phí trong một phút, đăng việc hoặc gửi proposal ngay hôm nay.</p>

@@ -17,10 +17,3 @@
   }
 }
 
-@layer utilities {
-  /* Lưới chấm trang trí cho vùng hero (chỉ dùng màu token). */
-  .bg-dots {
-    background-image: radial-gradient(var(--color-border-default) 1px, transparent 1px);
-    background-size: 20px 20px;
-  }
-}

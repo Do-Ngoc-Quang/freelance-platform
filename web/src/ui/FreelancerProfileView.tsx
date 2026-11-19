@@ -31,7 +31,7 @@ export function FreelancerProfileView({ id }: { id: string }) {
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="flex flex-col gap-6 lg:col-span-2">
         <Card padding="lg" className="relative overflow-hidden">
-          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-20 bg-linear-to-r from-primary-soft to-accent-soft" />
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-20 bg-primary-soft" />
           <div className="relative flex flex-col gap-4 pt-6 sm:flex-row sm:items-end">
             <span className="rounded-full ring-4 ring-bg-surface"><Avatar name={p.full_name} size="lg" /></span>
             <div className="min-w-0 flex-1">

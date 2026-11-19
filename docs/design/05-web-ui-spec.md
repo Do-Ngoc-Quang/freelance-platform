@@ -41,6 +41,7 @@ Giá trị chính xác nằm trong `web/tokens/tokens.json`; `npm run tokens` đ
 | `rating` (sao, trang trí kèm chữ) | `#F59E0B` | — |
 
 Quy tắc dùng màu:
+- **Không dùng gradient** (chuyển màu, quầng mờ, chữ chuyển màu): mọi bề mặt dùng màu phẳng từ token. Lint `npm run lint:raw` chặn `bg-linear-*`, `bg-radial-*`, `*-gradient(`.
 - Màu chủ đạo `primary` chỉ cho **một hành động chính mỗi màn hình** và liên kết.
 - Màu ngữ nghĩa luôn đi kèm **biểu tượng hoặc chữ**, không chỉ dùng màu để truyền nghĩa.
 - Vòng focus: viền 2px `primary` + khoảng cách 2px, thấy rõ trên mọi nền.
