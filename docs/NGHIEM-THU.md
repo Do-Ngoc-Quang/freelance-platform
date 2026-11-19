@@ -73,6 +73,8 @@ Mỗi kịch bản ghi: thao tác → kết quả mong đợi. Đạt khi **mọ
 | 37 | Thu chi cá nhân | Mở `/finance`, chọn khoảng ngày, bấm "Tải CSV" | Tổng đã nạp/hoàn/nhận/phí khớp biên nhận; CSV mở được bằng bảng tính, ô bắt đầu bằng `=`/`+`/`-`/`@` được thêm dấu nháy |
 | 38 | Đăng lại việc | Ở việc của mình bấm "Đăng lại việc này" (kể cả việc đã hủy/đóng) | Tạo việc mới đang mở với cùng nội dung, ngân sách, kỹ năng; người khác không đăng lại được việc của bạn |
 | 39 | Lọc freelancer theo tình trạng; thống kê admin | Client lọc "Tình trạng" ở `/freelancers`; admin mở `/admin/stats` | Chỉ hiện đúng tình trạng; số liệu thống kê khớp sổ cái; tài khoản không phải admin bị từ chối |
+| 40 | Uy tín công khai và số báo giá | Mở hồ sơ freelancer có hợp đồng; mở một việc và danh sách việc | Hồ sơ hiện số hợp đồng hoàn thành/đang làm/khách quen; việc hiện số báo giá và số việc đã đăng/lần thuê/hoàn thành của chủ việc |
+| 41 | Nhật ký kiểm toán | Admin mở `/admin/audit`, lọc theo hành động, bấm "Xem thêm" | Bản ghi mới nhất trước, lọc đúng, phân trang đủ; không phải admin bị từ chối |
 | 20 | Phân quyền | Freelancer mở `/jobs/new`; client mở `/profile`; mở `/admin/disputes` bằng tài khoản không phải admin | Không thao tác được (backend từ chối), không lộ dữ liệu |
 
 ## 3. Kiểm thử tự động (chạy trước khi nghiệm thu)
@@ -88,7 +90,7 @@ CI chạy tất cả các lệnh trên (job `e2e-full` dựng Postgres, backend 
 
 ## 4. Tiêu chí đạt / không đạt
 
-**Đạt** khi: (a) 39 kịch bản ở mục 2 đều cho kết quả mong đợi; (b) các lệnh ở mục 3 đều xanh; (c) không có dòng nào chuyển tiền thật hay gửi email thật (kiểm tra log backend: chỉ có `mail.simulated`).
+**Đạt** khi: (a) 41 kịch bản ở mục 2 đều cho kết quả mong đợi; (b) các lệnh ở mục 3 đều xanh; (c) không có dòng nào chuyển tiền thật hay gửi email thật (kiểm tra log backend: chỉ có `mail.simulated`).
 
 **Không đạt** nếu có một trong: mất dữ liệu; một người đọc/ghi được dữ liệu của người khác; sổ cái lệch; thao tác sai vai trò vẫn thành công; lỗi máy chủ 500 trong luồng chính.
 

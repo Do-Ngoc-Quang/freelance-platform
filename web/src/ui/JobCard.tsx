@@ -27,6 +27,7 @@ export function JobCard({ job }: { job: JobCardData }) {
           <Clock aria-hidden="true" className="size-4" />
           Đăng {job.postedDaysAgo === 0 ? 'hôm nay' : `${job.postedDaysAgo} ngày trước`}
         </span>
+        {job.proposalCount != null && <span>{job.proposalCount === 0 ? 'Chưa có báo giá' : `${job.proposalCount} báo giá`}</span>}
       </div>
       <div className="flex items-end justify-between gap-3">
         <TagList items={job.skills} />

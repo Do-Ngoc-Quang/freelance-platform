@@ -121,6 +121,14 @@ Nguồn: rà soát khoảng trống sau đợt 8: người dùng chưa xem đư�
 - [done] (🟡) Lọc freelancer theo tình trạng sẵn sàng (`availability`) ở danh bạ — test lọc và giá trị sai
 - [done] (🟡) Thống kê quản trị `GET /admin/stats` (hàng đợi tranh chấp/báo cáo/KYC, người dùng, việc, hợp đồng, dòng tiền từ sổ cái) và trang `/admin/stats` — test quyền và số tiền khớp sổ cái
 
+## Mở rộng đề xuất (đợt 10: uy tín công khai, minh bạch vận hành)
+
+Nguồn: rà soát sau đợt 9. Chỉ đọc, không đổi schema/sổ cái. Gộp một PR (chạy `scripts/ci-local.sh` trước).
+
+- [done] (🟡) Thành tích công khai của freelancer (`stats` trong `GET /freelancers/{id}`: hợp đồng hoàn thành, đang làm, khách quen) — test số đếm
+- [done] (🟡) Số báo giá (`proposal_count`) ở danh sách và chi tiết việc, hồ sơ khách hàng dạng số đếm (`client_stats`: việc đã đăng, lần thuê, hoàn thành) ở chi tiết việc — test
+- [done] (🟡) Nhật ký kiểm toán cho admin `GET /admin/audit` (lọc hành động/đối tượng, cursor) và trang `/admin/audit`; sửa thống kê tranh chấp tính cả `under_review` — test quyền, lọc, phân trang, axe
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.

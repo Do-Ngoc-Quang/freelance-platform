@@ -20,6 +20,7 @@ export const adminNav: NavItem[] = [
   { href: '/admin/stats', label: 'Thống kê', icon: 'dashboard', group: 'Quản trị' },
   { href: '/admin/disputes', label: 'Tranh chấp', icon: 'disputes', group: 'Quản trị' },
   { href: '/admin/reports', label: 'Báo cáo vi phạm', short: 'Báo cáo', icon: 'reports', group: 'Quản trị' },
+  { href: '/admin/audit', label: 'Nhật ký kiểm toán', short: 'Nhật ký', icon: 'data', group: 'Quản trị' },
   { href: '/admin/promos', label: 'Mã giảm phí', short: 'Giảm phí', icon: 'data', group: 'Quản trị' },
   { href: '/jobs', label: 'Việc làm', icon: 'jobs', group: 'Quản trị' },
 ];

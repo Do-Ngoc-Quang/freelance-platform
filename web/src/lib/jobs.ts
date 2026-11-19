@@ -1,10 +1,10 @@
 export interface JobRow {
   id: string; title: string; budget_min: string | number | null; budget_max: string | number | null;
-  created_at: string; skills?: string[]; status?: string;
+  created_at: string; skills?: string[]; status?: string; proposal_count?: number;
 }
 export interface JobCardData {
   id: string; title: string; budgetMin: number | null; budgetMax: number | null;
-  skills: string[]; postedDaysAgo: number; status: 'open';
+  skills: string[]; postedDaysAgo: number; status: 'open'; proposalCount?: number;
 }
 
 export function toCard(r: JobRow, now = Date.now()): JobCardData {
@@ -13,7 +13,7 @@ export function toCard(r: JobRow, now = Date.now()): JobCardData {
     id: r.id, title: r.title,
     budgetMin: r.budget_min == null ? null : Number(r.budget_min),
     budgetMax: r.budget_max == null ? null : Number(r.budget_max),
-    skills: r.skills ?? [], postedDaysAgo: days, status: 'open',
+    skills: r.skills ?? [], postedDaysAgo: days, status: 'open', proposalCount: r.proposal_count,
   };
 }
 

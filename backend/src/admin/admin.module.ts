@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, HttpCode, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, UseGuards, Body } from '@nestjs/common';
+import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, HttpCode, Query, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, UseGuards, Body } from '@nestjs/common';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 import { Pool } from 'pg';
 import { PG } from '../db';
@@ -46,13 +46,27 @@ export class AdminService {
       jobs: await group(`SELECT status::text AS k, count(*) AS n FROM jobs GROUP BY 1`),
       contracts: await group(`SELECT status::text AS k, count(*) AS n FROM contracts GROUP BY 1`),
       queue: {
-        openDisputes: Number((await one(`SELECT count(*) AS n FROM disputes WHERE status='open'`)).n),
+        openDisputes: Number((await one(`SELECT count(*) AS n FROM disputes WHERE status IN ('open','under_review')`)).n),
         openReports: Number((await one(`SELECT count(*) AS n FROM reports WHERE status='open'`)).n),
         kycPending: Number((await one(`SELECT count(*) AS n FROM users WHERE kyc_status='pending'`)).n),
       },
       money: { funded: Number(money.funded), paidOut: Number(money.paid_out), platformFee: Number(money.platform_fee),
                refunded: Number(money.refunded), inEscrow: Number(money.in_escrow) },
     };
+  }
+
+  /** Nhật ký kiểm toán (chỉ đọc), mới nhất trước, phân trang cursor theo id; lọc theo hành động/đối tượng. */
+  async audit(action?: string, entity?: string, limit = 50, cursor?: string) {
+    const n = Math.min(Math.max(limit, 1), 100);
+    if (cursor && !/^\d{1,18}$/.test(cursor)) throw new BadRequestException('cursor không hợp lệ');
+    const { rows } = await this.db.query(
+      `SELECT a.id, a.action, a.entity, a.entity_id, a.detail, a.created_at, a.actor_id, u.full_name AS actor_name
+         FROM audit_log a LEFT JOIN users u ON u.id=a.actor_id
+        WHERE ($1::text IS NULL OR a.action = $1) AND ($2::text IS NULL OR a.entity = $2)
+          AND ($3::bigint IS NULL OR a.id < $3::bigint)
+        ORDER BY a.id DESC LIMIT $4`, [action || null, entity || null, cursor || null, n + 1]);
+    const items = rows.slice(0, n);
+    return { items, nextCursor: rows.length > n ? String(items[items.length - 1].id) : null };
   }
 
   lock(id: string, adminId: string, reason: string) { return this.setActive(id, adminId, false, reason); }
@@ -65,6 +79,9 @@ export class AdminService {
 export class AdminController {
   constructor(private s: AdminService) {}
   @Get('stats') stats() { return this.s.stats(); }
+  @Get('audit') audit(@Query('action') action?: string, @Query('entity') entity?: string, @Query('limit') limit?: string, @Query('cursor') cursor?: string) {
+    return this.s.audit(action, entity, Number(limit) || 50, cursor);
+  }
   @Post('users/:id/lock') @HttpCode(200) lock(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: LockDto) { return this.s.lock(id, u.id, d.reason); }
   @Post('users/:id/unlock') @HttpCode(200) unlock(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: LockDto) { return this.s.unlock(id, u.id, d.reason); }
 }
