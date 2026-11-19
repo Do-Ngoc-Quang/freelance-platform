@@ -1,6 +1,6 @@
 # Backlog cho agent
 
-Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổi thành `done` trong cùng PR. Việc có nhãn 🔴 cần chủ dự án merge. Việc `blocked` cần quyết định của con người, agent không tự làm.
+Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổi thành `done` trong cùng PR. Việc 🔴 (tiền, xác thực, schema, `.github`, `ops`): chủ dự án đã cho phép agent tự merge khi CI xanh, nhưng vẫn phải ghi rõ trong PR. Việc `blocked` cần quyết định của con người, agent không tự làm.
 
 Định dạng: `- [trạng thái] (bậc) Tiêu đề — tiêu chí nghiệm thu`
 
@@ -13,6 +13,12 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 - [done] (🟢) Thêm axe (kiểm tra a11y) vào CI web — CI fail khi có vi phạm nghiêm trọng
 - [done] (🔴) Thêm bước Playwright vào CI (sửa `.github/workflows/ci.yml`, bậc đỏ) — smoke test trang chủ và danh sách job
 
+- [todo] (🟡) Client TypeScript cho web sinh từ `/openapi.json`; CI fail nếu lệch — có test
+- [todo] (🟡) Trang đăng ký và đăng nhập gọi API thật, lưu token an toàn, trạng thái lỗi rõ — có test và smoke e2e
+- [todo] (🟡) Trang chi tiết job và form gửi proposal (AppShell/FlowShell) — có test và axe
+- [todo] (🟡) Trang tổng quan client và freelancer: hợp đồng, milestone cần xử lý — có test và axe
+- [todo] (🟡) Trang hợp đồng: nạp, nộp, duyệt milestone qua API (thanh toán giả lập, ghi rõ trên giao diện) — có test và e2e
+
 ## Backend
 
 - [done] (🔴) Tách module theo `docs/design/02`: ranh giới module, không import chéo trực tiếp — test hiện có vẫn xanh
@@ -20,6 +26,11 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 - [done] (🔴) Đổi băm mật khẩu sang Argon2id và phiên đăng nhập thu hồi được — chủ dự án duyệt
 - [done] (🟡) OpenAPI cho các endpoint hiện có — sinh tài liệu trong CI
 - [done] (🔴) API hợp đồng và milestone dùng PaymentProvider giả lập (flag `payments.live` tắt) — test trạng thái và sổ cái
+- [todo] (🔴) Tranh chấp và hoàn tiền: máy trạng thái dispute, admin phân xử (hoàn/trả/chia), ghi sổ cái, audit log — test thuộc tính: sổ cái luôn cân bằng
+- [todo] (🔴) Đánh giá hai chiều sau khi hợp đồng hoàn tất — chỉ các bên hợp đồng, mỗi bên một lần
+- [todo] (🔴) Giới hạn tốc độ đăng nhập, đổi mật khẩu, quên mật khẩu (chưa gửi email thật, dùng cổng Mailer giả) — có test
+- [todo] (🟡) Worker phát outbox ra log có cấu trúc và cổng Mailer giả cho thông báo — có test idempotent
+- [todo] (🟡) Lỗi chuẩn RFC 9457 (`application/problem+json`) và phân trang cursor cho danh sách job — cập nhật OpenAPI
 
 ## Cần con người quyết định (agent không tự làm)
 
