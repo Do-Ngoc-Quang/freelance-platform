@@ -71,3 +71,22 @@ Nguồn: rà soát khoảng trống giữa schema/enum và API hiện có. Làm 
 - [todo] (🔴) Yêu cầu chỉnh sửa milestone: thêm `submitted → funded` kèm ghi chú của client, giới hạn số lần, thông báo cho freelancer; giảm tranh chấp không cần thiết — test máy trạng thái và sổ cái luôn cân bằng; chủ dự án duyệt
 - [todo] (🔴) Hủy hợp đồng: `contract_status = cancelled`, hoàn milestone đã nạp chưa giải ngân qua sổ cái, audit log — test thuộc tính: sổ cái cân bằng; chủ dự án duyệt
 - [todo] (🔴) Báo cáo vi phạm (job, người dùng, tin nhắn) và hàng đợi xử lý cho admin: bảng `reports` mới (migration cộng thêm), `POST /reports`, `GET /admin/reports` — test phân quyền; chủ dự án duyệt
+
+## Mở rộng đề xuất (đợt 6: vận hành, an toàn, trải nghiệm)
+
+Nguồn: rà soát tiếp mã nguồn. Các khoảng trống dưới đây đều đã kiểm chứng bằng grep (không có helmet/health/request-id trong `backend/src`; cột `messages.contract_id` và `users.kyc_status` chưa được dùng).
+
+- [todo] (🟡) Backend: endpoint `GET /health` (sống) và `GET /ready` (kiểm tra kết nối Postgres), dùng làm healthcheck cho `docker-compose.yml` và deploy — có test
+- [todo] (🟡) Backend: tiêu đề bảo mật HTTP (helmet), giới hạn kích thước body, cấu hình CORS chặt hơn ở môi trường production — có test kiểm tra header
+- [todo] (🟡) Backend: mã yêu cầu (`X-Request-Id`) ghi vào log có cấu trúc và trả trong lỗi `problem+json` để truy vết — có test
+- [todo] (🟡) Backend: chat theo hợp đồng (dùng cột `messages.contract_id` có sẵn) và trạng thái đã đọc/chưa đọc, phân trang cursor cho tin nhắn — có test phân quyền (người ngoài hợp đồng không đọc được)
+- [todo] (🟡) Backend: phân trang cursor cho `GET /freelancers` (hiện chỉ có `limit` tối đa 50) và sắp xếp theo đánh giá — cập nhật OpenAPI, có test
+- [todo] (🟡) Web: nhắc milestone sắp đến hạn (`due_date`) bằng thông báo trong ứng dụng cho cả hai bên — có test
+- [todo] (🟡) Web: bộ lọc trạng thái và tìm kiếm trong "Proposal của tôi", danh sách hợp đồng và tranh chấp — có test và axe
+- [todo] (🔴) Backend: admin tạm khóa/mở khóa người dùng (dùng `users.is_active`, thu hồi phiên ngay), ghi `audit_log` — test thuộc tính: người bị khóa không đăng nhập và không dùng được token cũ; chủ dự án duyệt
+- [todo] (🔴) Backend: tải tệp đính kèm cho portfolio và bài nộp milestone (dùng `portfolio_items.file_key`), lưu qua cổng `Storage` giả lập, giới hạn loại và dung lượng, quét an toàn — test; cần chọn nhà cung cấp lưu trữ thật ở giai đoạn cuối
+- [todo] (🔴) Backend: xác minh danh tính (KYC) cho freelancer dùng cột `users.kyc_status` có sẵn, cổng `KycProvider` giả lập — phụ thuộc quyết định pháp lý về dữ liệu CCCD, chủ dự án duyệt
+
+## Cần quyết định của con người (ghi nhận, không tự làm)
+
+- Chọn nhà cung cấp lưu trữ tệp, KYC và email thật: nên gộp vào `docs/backlog-giai-doan-cuoi.md` khi đến giai đoạn cuối.
