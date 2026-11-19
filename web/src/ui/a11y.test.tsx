@@ -1,0 +1,40 @@
+// @vitest-environment jsdom
+import axe from 'axe-core';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  AdminShell, AppShell, Button, Card, EmptyState, Field, FlowShell, JobCard, Modal, MoneyAmount, Pagination,
+  PublicShell, StatusBadge, Table, Tabs, Toast,
+} from './index';
+
+const nav = [{ href: '/a', label: 'Tổng quan' }, { href: '/b', label: 'Job' }];
+
+async function violations(node: React.ReactElement) {
+  document.body.innerHTML = renderToStaticMarkup(node);
+  // jsdom không tính được màu thực tế; độ tương phản đã được kiểm tra ở bước tokens (scripts/contrast.mjs).
+  const r = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } });
+  return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`);
+}
+
+afterEach(() => { document.body.innerHTML = ''; });
+
+describe('axe: không có vi phạm khả năng truy cập', () => {
+  const cases: Array<[string, React.ReactElement]> = [
+    ['PublicShell', <PublicShell key="p">nội dung</PublicShell>],
+    ['AppShell', <AppShell key="a" nav={nav} current="/a" userLabel="Quang">x</AppShell>],
+    ['AdminShell', <AdminShell key="ad" nav={nav} userLabel="Admin" alert="Bảo trì">x</AdminShell>],
+    ['FlowShell', <FlowShell key="f" title="Đăng job" steps={['A', 'B']} currentStep={0} actions={<Button>Tiếp tục</Button>}>x</FlowShell>],
+    ['Field có lỗi', <Field key="fl" label="Tiêu đề" error="Bắt buộc" />],
+    ['Card + Badge + Money', <Card key="c"><StatusBadge kind="job" value="open" /><MoneyAmount amount={1000} /></Card>],
+    ['Table', <Table key="t" caption="Ds" columns={[{ key: 'a', header: 'Tên', cell: (r: { a: string }) => r.a }]} rows={[{ a: 'x' }]} rowKey={(r) => r.a} />],
+    ['Tabs', <Tabs key="tb" tabs={[{ id: 'a', label: 'A', content: 'a' }, { id: 'b', label: 'B', content: 'b' }]} />],
+    ['Modal', <Modal key="m" open={false} title="Xác nhận" onClose={() => {}}>nd</Modal>],
+    ['Pagination', <Pagination key="pg" page={2} totalPages={3} hrefFor={(p) => `?p=${p}`} />],
+    ['EmptyState', <EmptyState key="e" title="Chưa có" description="Mô tả" />],
+    ['JobCard', <JobCard key="j" job={{ id: 'j1', title: 'Xây API', budgetMin: 1, budgetMax: 2, skills: ['NestJS'], postedDaysAgo: 1, status: 'open' }} />],
+    ['Toast', <Toast key="to" kind="danger" message="Lỗi" />],
+  ];
+  for (const [name, node] of cases) {
+    it(name, async () => expect(await violations(node)).toEqual([]));
+  }
+});
