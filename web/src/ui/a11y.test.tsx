@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   AdminShell, AppShell, Button, Card, EmptyState, Field, FlowShell, JobCard, Modal, MoneyAmount, Pagination,
-  PublicShell, StatusBadge, Table, Tabs, Toast, RegisterForm, DataSettings, LegalDocument, Checkbox,
+  PublicShell, StatusBadge, Table, Tabs, Toast, RegisterForm, DataSettings, LoginForm, ProposalForm, JobDetailView, DashboardView, ContractView, LegalDocument, Checkbox,
 } from './index';
 
 const nav = [{ href: '/a', label: 'Tổng quan' }, { href: '/b', label: 'Job' }];
@@ -36,6 +36,11 @@ describe('axe: không có vi phạm khả năng truy cập', () => {
     ['DataSettings', <DataSettings key="ds" />],
     ['LegalDocument', <LegalDocument key="ld" source={'# Điều khoản\n\n1. **A**: b'} />],
     ['Checkbox có lỗi', <Checkbox key="cb" label="Đồng ý" error="Bắt buộc" />],
+    ['LoginForm', <LoginForm key="lf" />],
+    ['ProposalForm', <ProposalForm key="pf" jobId="j1" />],
+    ['JobDetailView (đang tải)', <JobDetailView key="jd" id="j1" />],
+    ['DashboardView (đang tải)', <DashboardView key="db" />],
+    ['ContractView (đang tải)', <ContractView key="cv" id="c1" />],
     ['Toast', <Toast key="to" kind="danger" message="Lỗi" />],
   ];
   for (const [name, node] of cases) {

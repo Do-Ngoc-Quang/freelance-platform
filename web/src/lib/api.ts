@@ -7,7 +7,13 @@ export const clearToken = () => { try { sessionStorage.removeItem(KEY); } catch 
 
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 
-/** Gọi API; ném ApiError kèm thông điệp từ backend (message có thể là mảng). */
+/** Thông điệp lỗi từ phản hồi RFC 9457 (`detail`, `errors`) hoặc dạng cũ (`message`). */
+export function problemMessage(body: any): string {
+  const parts = [body?.detail, ...(Array.isArray(body?.errors) ? body.errors : []), ...[body?.message].flat()].filter(Boolean);
+  return parts.join('; ') || body?.title || 'Có lỗi xảy ra';
+}
+
+/** Gọi API; ném ApiError kèm thông điệp từ backend. */
 export async function api<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken();
   const res = await fetch(`${API_URL}${path}`, {
@@ -16,6 +22,6 @@ export async function api<T = unknown>(path: string, init: RequestInit = {}): Pr
   });
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, [body.message].flat().filter(Boolean).join('; ') || 'Có lỗi xảy ra');
+  if (!res.ok) throw new ApiError(res.status, problemMessage(body));
   return body as T;
 }

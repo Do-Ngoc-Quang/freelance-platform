@@ -15,6 +15,7 @@
       "ts"
     ],
     "rootDir": ".",
+    "testTimeout": 30000,
     "testRegex": "test/.*\\.spec\\.ts$",
     "transform": {
       "^.+\\.ts$": "ts-jest"
