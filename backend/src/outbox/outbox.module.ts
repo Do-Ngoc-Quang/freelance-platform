@@ -1,6 +1,6 @@
 import { Global, Inject, Injectable, Module } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
-import { PG } from '../db/db.module';
+import { PG } from '../db';
 
 export interface DomainEvent {
   type: string;

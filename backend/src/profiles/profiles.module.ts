@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Put, UseGuards } from '@nestjs/common';
 import { IsArray, IsIn, IsInt, IsOptional, IsString, Min } from 'class-validator';
 import { Pool } from 'pg';
-import { PG } from '../db/db.module';
-import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth/auth';
+import { PG } from '../db';
+import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth';
 
 class ProfileDto {
   @IsString() headline: string;

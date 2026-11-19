@@ -15,7 +15,7 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 
 ## Backend
 
-- [todo] (🔴) Tách module theo `docs/design/02`: ranh giới module, không import chéo trực tiếp — test hiện có vẫn xanh
+- [done] (🔴) Tách module theo `docs/design/02`: ranh giới module, không import chéo trực tiếp — test hiện có vẫn xanh
 - [done] (🔴) Thêm bảng/outbox giao dịch cho sự kiện miền (migration cộng thêm) — có test
 - [done] (🔴) Đổi băm mật khẩu sang Argon2id và phiên đăng nhập thu hồi được — chủ dự án duyệt
 - [done] (🟡) OpenAPI cho các endpoint hiện có — sinh tài liệu trong CI

@@ -2,7 +2,7 @@ import { CanActivate, Inject, createParamDecorator, ExecutionContext, ForbiddenE
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Pool } from 'pg';
-import { PG } from '../db/db.module';
+import { PG } from '../db';
 
 export type Role = 'client' | 'freelancer' | 'admin';
 export interface AuthUser { id: string; role: Role; sid: string }
