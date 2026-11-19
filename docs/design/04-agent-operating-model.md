@@ -23,12 +23,33 @@ Quy tắc cứng: **người viết không bao giờ là người duyệt cùng 
 
 ```
 Planner tạo issue ─▶ Builder làm (nhánh agent/<issue>) ─▶ PR nhỏ + mô tả theo mẫu
-   ─▶ CI (build, lint, ranh giới module, test các tầng, quét bảo mật, hợp đồng API)
+   ─▶ CI ở local (scripts/ci-local.sh, mục 2.1) ─▶ mở PR ─▶ CI trên GitHub xác nhận một lần
    ─▶ Reviewer + Security (+ UX nếu có giao diện) duyệt
    ─▶ Phân loại bậc rủi ro tự động ─▶ [tự merge | chờ người]
    ─▶ Deploy staging ─▶ smoke/E2E ─▶ canary production sau cờ tính năng
    ─▶ Watcher theo dõi ─▶ (lỗi) tự rollback + issue sự cố
 ```
+
+### 2.1 Quy trình kiểm CI ở local (bắt buộc trước khi mở PR)
+
+Kiểm tra chính chạy **trên máy của agent** bằng `scripts/ci-local.sh`; CI trên GitHub Actions chỉ là **bước xác nhận cuối** trước khi merge, không phải nơi tìm lỗi. Mục đích: không tốn phút Actions cho vòng sửa lỗi, và phát hiện lỗi sớm.
+
+1. Trước khi commit: chạy `node scripts/policy/classify.mjs <tệp đổi>` để biết bậc rủi ro, và `ops/kill-switch.json` phải có `halt: false`.
+2. Chạy nhóm kiểm tra phù hợp với thay đổi:
+
+   | Thay đổi chạm | Chạy |
+   |---|---|
+   | chỉ `docs/**`, `*.md` | `scripts/ci-local.sh policy` |
+   | `backend/**`, `db/**` | `scripts/ci-local.sh policy backend` |
+   | `web/**` | `scripts/ci-local.sh policy web e2e` |
+   | luồng nghiệp vụ nhiều tầng, hoặc vùng 🔴 | `scripts/ci-local.sh policy backend web e2e e2e-full` |
+
+3. Chỉ khi toàn bộ nhóm đạt (`Lỗi: không có`) mới được push và mở PR. Ghi lệnh đã chạy và kết quả vào mục "Cách kiểm chứng" của PR; nhóm nào chưa chạy được ở local (ví dụ không có Chromium) phải ghi rõ là dựa vào CI.
+4. Mở PR để CI trên GitHub chạy **một lần** xác nhận. Nếu CI đỏ mà local xanh thì xem là lỗi môi trường hoặc lệch cấu hình: tìm nguyên nhân, sửa script/CI cho khớp, không chạy lại để cầu may.
+5. CI xanh trên đúng commit đầu PR (`head_sha`) thì mới merge. CI của commit cũ không có giá trị.
+6. Push lên nhánh chưa có PR không kích hoạt CI (workflow chỉ chạy với `pull_request` và `push` vào `main`), nên được dùng để lưu việc đang làm.
+
+Giới hạn: bản chạy local không thay thế cổng bắt buộc của nhánh `main`; nó chỉ giảm số lần phải chạy trên GitHub. Máy agent phải dùng CSDL thử (script xóa sạch rồi nạp lại schema) và không bao giờ trỏ vào dữ liệu thật.
 
 ## 3. Bậc rủi ro và quyền tự merge
 
@@ -46,7 +67,7 @@ Chủ dự án chỉ phải xử lý hàng đợi 🔴. Mục tiêu: hàng đợ
 
 ## 4. Cổng chất lượng bắt buộc (nhánh `main` được bảo vệ)
 - Mọi thay đổi vào `main` qua PR; cấm push trực tiếp; yêu cầu CI xanh, lịch sử tuyến tính, squash merge.
-- Bộ kiểm tra: build, lint, kiểm ranh giới module, test đơn vị/thuộc tính/tích hợp/hợp đồng/E2E, axe, Lighthouse, quét bí mật, SAST, quét phụ thuộc.
+- Bộ kiểm tra: build, lint, kiểm ranh giới module, test đơn vị/thuộc tính/tích hợp/hợp đồng/E2E, axe, Lighthouse, quét bí mật, SAST, quét phụ thuộc. Chạy ở local trước (mục 2.1), GitHub Actions xác nhận lại một lần trước khi merge.
 - PR phải dưới ~300 dòng đổi; lớn hơn thì Planner tách.
 - Mỗi PR có: liên kết issue, tiêu chí nghiệm thu đã tích, cách hoàn tác, ảnh/kết quả kiểm chứng.
 
