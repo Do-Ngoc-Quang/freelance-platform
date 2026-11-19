@@ -1,0 +1,8 @@
+# Vùng đỏ: cần chủ dự án duyệt (xem docs/design/04-agent-operating-model.md)
+/ops/                       @Do-Ngoc-Quang
+/.github/                   @Do-Ngoc-Quang
+/scripts/policy/            @Do-Ngoc-Quang
+/db/                        @Do-Ngoc-Quang
+/backend/src/payments/      @Do-Ngoc-Quang
+/backend/src/auth/          @Do-Ngoc-Quang
+/CODEOWNERS                 @Do-Ngoc-Quang

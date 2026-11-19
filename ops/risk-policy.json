@@ -1,0 +1,13 @@
+{
+  "_comment": "Bậc rủi ro theo đường dẫn tệp. Bậc cao nhất trong PR thắng. Mặc định: green. Sửa tệp này luôn là red.",
+  "red": [
+    "ops/**", ".github/**", "scripts/policy/**", "CODEOWNERS",
+    "db/**", "backend/src/modules/payments/**", "backend/src/payments/**",
+    "backend/src/auth/**", "backend/src/modules/identity/**",
+    "**/migrations/**", "**/.env*", "docs/legal/**"
+  ],
+  "yellow": [
+    "backend/src/**", "web/src/**", "web/tokens/**", "backend/test/**", "package.json", "**/package.json", "**/package-lock.json"
+  ],
+  "green": ["docs/**", "**/*.md", "web/stories/**"]
+}
