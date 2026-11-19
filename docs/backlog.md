@@ -13,11 +13,11 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 - [done] (🟢) Thêm axe (kiểm tra a11y) vào CI web — CI fail khi có vi phạm nghiêm trọng
 - [done] (🔴) Thêm bước Playwright vào CI (sửa `.github/workflows/ci.yml`, bậc đỏ) — smoke test trang chủ và danh sách job
 
-- [todo] (🟡) Client TypeScript cho web sinh từ `/openapi.json`; CI fail nếu lệch — có test
-- [todo] (🟡) Trang đăng ký và đăng nhập gọi API thật, lưu token an toàn, trạng thái lỗi rõ — có test và smoke e2e
-- [todo] (🟡) Trang chi tiết job và form gửi proposal (AppShell/FlowShell) — có test và axe
-- [todo] (🟡) Trang tổng quan client và freelancer: hợp đồng, milestone cần xử lý — có test và axe
-- [todo] (🟡) Trang hợp đồng: nạp, nộp, duyệt milestone qua API (thanh toán giả lập, ghi rõ trên giao diện) — có test và e2e
+- [done] (🟡) Client TypeScript cho web sinh từ `/openapi.json`; CI fail nếu lệch — có test
+- [done] (🟡) Trang đăng ký và đăng nhập gọi API thật, lưu token an toàn, trạng thái lỗi rõ — có test và smoke e2e
+- [done] (🟡) Trang chi tiết job và form gửi proposal (AppShell/FlowShell) — có test và axe
+- [done] (🟡) Trang tổng quan client và freelancer: hợp đồng, milestone cần xử lý — có test và axe
+- [done] (🟡) Trang hợp đồng: nạp, nộp, duyệt milestone qua API (thanh toán giả lập, ghi rõ trên giao diện) — có test và e2e
 
 ## Backend
 

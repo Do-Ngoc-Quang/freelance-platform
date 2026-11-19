@@ -1,5 +1,7 @@
 import 'reflect-metadata';
 import { INestApplication } from '@nestjs/common';
+import { readFileSync, writeFileSync } from 'fs';
+import { join } from 'path';
 import { Test } from '@nestjs/testing';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
@@ -20,5 +22,12 @@ describe('OpenAPI', () => {
     expect(paths).toEqual(expect.arrayContaining(['/auth/register', '/auth/login', '/jobs']));
     expect(doc.components?.securitySchemes).toHaveProperty('bearer');
     expect(doc.info.version).toBe('0.1.0');
+  });
+
+  it('docs/openapi.json khớp code (chạy UPDATE_OPENAPI=1 npx jest test/openapi để cập nhật)', () => {
+    const file = join(__dirname, '..', '..', 'docs', 'openapi.json');
+    const text = JSON.stringify(buildOpenApi(app), null, 2) + '\n';
+    if (process.env.UPDATE_OPENAPI === '1') writeFileSync(file, text);
+    expect(readFileSync(file, 'utf8')).toBe(text);
   });
 });
