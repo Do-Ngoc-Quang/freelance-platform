@@ -1,10 +1,11 @@
-import { BadRequestException, Body, Controller, Global, Inject, Injectable, Module, Post, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Global, HttpCode, UseGuards, Inject, Injectable, Module, Post, UnauthorizedException } from '@nestjs/common';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { IsEmail, IsIn, IsString, Length, MinLength } from 'class-validator';
+import * as argon2 from 'argon2';
 import * as bcrypt from 'bcryptjs';
 import { Pool } from 'pg';
 import { PG } from '../db/db.module';
-import { AuthGuard } from './auth';
+import { AuthGuard, AuthUser, CurrentUser } from './auth';
 
 class RegisterDto {
   @IsEmail() email: string;
@@ -22,12 +23,34 @@ class LoginDto {
 export class AuthService {
   constructor(@Inject(PG) private db: Pool, private jwt: JwtService) {}
 
-  private token(u: { id: string; role: string }) {
-    return this.jwt.signAsync({ sub: u.id, role: u.role });
+  /** Tạo phiên mới trong DB rồi ký token chứa sid. Thu hồi phiên = token hết hiệu lực ngay. */
+  private async token(u: { id: string; role: string }) {
+    const { rows } = await this.db.query(
+      `INSERT INTO sessions(user_id, expires_at) VALUES($1, now() + interval '7 days') RETURNING id`, [u.id]);
+    return this.jwt.signAsync({ sub: u.id, role: u.role, sid: rows[0].id });
+  }
+
+  private hash(password: string) {
+    return argon2.hash(password, { type: argon2.argon2id });
+  }
+
+  /** Hỗ trợ băm bcrypt cũ; trả về hash mới nếu cần nâng cấp lên Argon2id. */
+  private async verify(password: string, stored: string): Promise<{ ok: boolean; upgraded?: string }> {
+    if (stored.startsWith('$argon2')) return { ok: await argon2.verify(stored, password) };
+    const ok = await bcrypt.compare(password, stored);
+    return ok ? { ok, upgraded: await this.hash(password) } : { ok };
+  }
+
+  async logout(sid: string) {
+    await this.db.query('UPDATE sessions SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL', [sid]);
+  }
+
+  async logoutAll(userId: string) {
+    await this.db.query('UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
   }
 
   async register(d: RegisterDto) {
-    const hash = await bcrypt.hash(d.password, 10);
+    const hash = await this.hash(d.password);
     try {
       const { rows } = await this.db.query(
         `INSERT INTO users(email,password_hash,role,full_name,country_code)
@@ -47,8 +70,9 @@ export class AuthService {
     const { rows } = await this.db.query(
       `SELECT id, role, password_hash FROM users WHERE email=$1 AND is_active`, [d.email]);
     const u = rows[0];
-    if (!u?.password_hash || !(await bcrypt.compare(d.password, u.password_hash)))
-      throw new UnauthorizedException('Sai email hoặc mật khẩu');
+    const v = u?.password_hash ? await this.verify(d.password, u.password_hash) : { ok: false };
+    if (!v.ok) throw new UnauthorizedException('Sai email hoặc mật khẩu');
+    if (v.upgraded) await this.db.query('UPDATE users SET password_hash = $1 WHERE id = $2', [v.upgraded, u.id]);
     return { token: await this.token(u) };
   }
 }
@@ -58,6 +82,10 @@ export class AuthController {
   constructor(private s: AuthService) {}
   @Post('register') register(@Body() d: RegisterDto) { return this.s.register(d); }
   @Post('login') login(@Body() d: LoginDto) { return this.s.login(d); }
+  @Post('logout') @HttpCode(204) @UseGuards(AuthGuard)
+  logout(@CurrentUser() u: AuthUser) { return this.s.logout(u.sid); }
+  @Post('logout-all') @HttpCode(204) @UseGuards(AuthGuard)
+  logoutAll(@CurrentUser() u: AuthUser) { return this.s.logoutAll(u.id); }
 }
 
 @Global()
