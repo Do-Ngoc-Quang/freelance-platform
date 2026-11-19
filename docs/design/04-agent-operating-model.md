@@ -49,6 +49,8 @@ Kiểm tra chính chạy **trên máy của agent** bằng `scripts/ci-local.sh`
 5. CI xanh trên đúng commit đầu PR (`head_sha`) thì mới merge. CI của commit cũ không có giá trị.
 6. Push lên nhánh chưa có PR không kích hoạt CI (workflow chỉ chạy với `pull_request` và `push` vào `main`), nên được dùng để lưu việc đang làm.
 
+7. **Gộp theo giai đoạn**: làm trọn một giai đoạn (một nhóm mục backlog liên quan) trên nhánh dev, commit nhỏ theo từng mục, chạy `scripts/ci-local.sh` đầy đủ nhóm liên quan sau mỗi mục và một lần cuối toàn bộ (`policy backend web e2e e2e-full`), rồi mới mở **một PR cho cả giai đoạn**. Nếu PR vượt ~300 dòng thì vẫn giữ một PR nhưng chia commit rõ ràng và ghi mục lục trong mô tả. Mục đích: mỗi giai đoạn chỉ tốn một lần CI trên GitHub.
+
 Giới hạn: bản chạy local không thay thế cổng bắt buộc của nhánh `main`; nó chỉ giảm số lần phải chạy trên GitHub. Máy agent phải dùng CSDL thử (script xóa sạch rồi nạp lại schema) và không bao giờ trỏ vào dữ liệu thật.
 
 ## 3. Bậc rủi ro và quyền tự merge
