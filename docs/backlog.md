@@ -60,3 +60,11 @@ Phạm vi: nghiệm thu **bản thử nghiệm** chạy cục bộ với thanh t
 
 - [done] 🟡 Web: form đăng ký có 3 ô đồng ý bắt buộc + ô tiếp thị riêng; trang Điều khoản/Bảo mật hiển thị bản nháp kèm banner "chưa xác nhận"; trang cài đặt (xuất dữ liệu, xoá tài khoản, rút đồng ý tiếp thị)
 - [done] 🔴 Backend: sửa/hạn chế xử lý dữ liệu, thông báo vi phạm dữ liệu, thời hạn lưu trữ cấu hình được và job dọn dữ liệu
+
+## Đề xuất từ rà soát main (85c3113 — thiết kế lại giao diện, dark mode)
+
+- [todo] (🟡) Web: kiểm tra tương phản màu cho cả giao diện sáng và tối — `web/scripts/contrast.mjs` chưa được gọi ở đâu (không có trong `package.json` hay CI), axe trên jsdom không đo được tương phản; thêm script duyệt cặp token (chữ/nền) cho hai chế độ và chạy trong CI, fail khi dưới 4.5:1
+- [todo] (🟡) Web: chạy axe trên trình duyệt thật (Playwright) cho các trang chính ở chế độ tối — CI fail khi có vi phạm nghiêm trọng
+- [todo] (🟢) Web: `themeColor` trong `web/src/app/layout.tsx` dùng giá trị thô (`white`/`black`), lấy từ token nền cho khớp thiết kế mới
+- [todo] (🟢) Web: thêm test đơn vị cho `web/src/lib/theme.ts` (đọc/áp dụng/lưu, localStorage bị chặn) — hiện chỉ có e2e
+- [todo] (🟡) Web: thêm header bảo mật (CSP, X-Content-Type-Options, Referrer-Policy) trong `next.config.mjs`; script khởi tạo theme là inline nên cần nonce hoặc hash — kiểm tra bằng e2e
