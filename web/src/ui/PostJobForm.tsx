@@ -8,9 +8,15 @@ import { Field, TextAreaField } from './Field';
 import { Toast } from './Toast';
 import { Card, CardHeader } from './Card';
 import { Sparkles, Wallet } from './icons';
+import type { JobDetail } from '@/lib/types';
 
-export function PostJobForm({ onDone }: { onDone?: (id: string) => void }) {
-  const [v, setV] = useState({ title: '', description: '', budgetMin: '', budgetMax: '', skills: '' });
+/** Đăng việc mới, hoặc sửa việc đang mở khi truyền `job`. */
+export function PostJobForm({ onDone, job }: { onDone?: (id: string) => void; job?: JobDetail }) {
+  const [v, setV] = useState({
+    title: job?.title ?? '', description: job?.description ?? '',
+    budgetMin: job?.budget_min == null ? '' : String(job.budget_min), budgetMax: job?.budget_max == null ? '' : String(job.budget_max),
+    skills: job?.skills?.join(', ') ?? '',
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -23,14 +29,16 @@ export function PostJobForm({ onDone }: { onDone?: (id: string) => void }) {
     if (Object.keys(errs).length) return;
     setBusy(true); setMsg(null);
     try {
-      const job = await call<{ id: string }>('POST /jobs', { body: toJobPayload(v) });
-      onDone?.(job.id);
+      const saved = job
+        ? await call<{ id: string }>('PUT /jobs/{id}', { params: { id: job.id }, body: toJobPayload(v) })
+        : await call<{ id: string }>('POST /jobs', { body: toJobPayload(v) });
+      onDone?.(saved.id);
     } catch (err) { setMsg(err instanceof ApiError ? err.message : 'Không kết nối được máy chủ'); }
     finally { setBusy(false); }
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid items-start gap-6 lg:grid-cols-3" aria-label="Đăng việc">
+    <form onSubmit={submit} noValidate className="grid items-start gap-6 lg:grid-cols-3" aria-label={job ? 'Sửa việc' : 'Đăng việc'}>
       <div className="flex flex-col gap-6 lg:col-span-2">
         <Card padding="lg" className="flex flex-col gap-5">
           <CardHeader title="Nội dung công việc" description="Tiêu đề ngắn gọn, mô tả nêu rõ phạm vi, sản phẩm bàn giao và tiêu chí nghiệm thu." />
@@ -48,10 +56,10 @@ export function PostJobForm({ onDone }: { onDone?: (id: string) => void }) {
       </div>
       <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
         <Card>
-          <h2 className="text-base font-semibold text-text-primary">Sẵn sàng đăng?</h2>
-          <p className="mt-1 text-sm text-text-secondary">Việc sẽ hiện ngay trong danh sách việc làm. Bạn có thể đóng việc bất cứ lúc nào.</p>
+          <h2 className="text-base font-semibold text-text-primary">{job ? 'Lưu thay đổi?' : 'Sẵn sàng đăng?'}</h2>
+          <p className="mt-1 text-sm text-text-secondary">{job ? 'Nội dung mới hiện ngay cho freelancer. Báo giá đã gửi vẫn được giữ.' : 'Việc sẽ hiện ngay trong danh sách việc làm. Bạn có thể đóng việc bất cứ lúc nào.'}</p>
           {msg && <div className="mt-4"><Toast kind="danger" message={msg} /></div>}
-          <Button type="submit" loading={busy} className="mt-5 w-full">Đăng việc</Button>
+          <Button type="submit" loading={busy} className="mt-5 w-full">{job ? 'Lưu thay đổi' : 'Đăng việc'}</Button>
         </Card>
         <div className="rounded-xl border border-border-default bg-primary-soft p-4 text-sm text-on-primary-soft">
           <p className="flex items-center gap-2 font-semibold"><Sparkles aria-hidden="true" className="size-4" />Mẹo viết mô tả tốt</p>

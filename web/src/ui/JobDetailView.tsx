@@ -43,6 +43,14 @@ export function JobDetailView({ id }: { id: string }) {
     finally { setClosing(false); }
   }
 
+  async function cancelJob() {
+    if (!job || !window.confirm('Hủy việc này? Các báo giá đang chờ sẽ bị từ chối và freelancer được báo. Không hoàn tác được.')) return;
+    setClosing(true); setMsg(null);
+    try { setJob(await call<JobDetail>('POST /jobs/{id}/cancel', { params: { id: job.id } })); setMsg({ kind: 'success', text: 'Đã hủy việc.' }); }
+    catch (e) { setMsg({ kind: 'danger', text: e instanceof ApiError ? e.message : 'Không kết nối được máy chủ' }); }
+    finally { setClosing(false); }
+  }
+
   if (err) return <Toast kind="danger" message={err} />;
   if (!job) return (
     <div aria-busy="true" className="grid gap-6 lg:grid-cols-3">
@@ -102,7 +110,9 @@ export function JobDetailView({ id }: { id: string }) {
             </p>
             <div className="mt-5 flex flex-col gap-2">
               {job.status === 'open' && role === 'freelancer' && (!mine || mine.status === 'withdrawn') && <ButtonLink href="#gui-proposal">Viết báo giá</ButtonLink>}
+              {owner && job.status === 'open' && <ButtonLink href={`/jobs/${job.id}/edit`} variant="secondary">Sửa việc</ButtonLink>}
               {owner && job.status === 'open' && <Button variant="secondary" loading={closing} onClick={closeJob}>Đóng việc này</Button>}
+              {owner && job.status === 'open' && <Button variant="ghost" loading={closing} onClick={cancelJob}>Hủy việc</Button>}
               {job.status === 'open' && !role && (
                 <p className="text-sm text-text-secondary"><Link href="/login" className="font-medium text-primary underline">Đăng nhập</Link> bằng tài khoản freelancer để gửi báo giá.</p>
               )}

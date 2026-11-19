@@ -9,6 +9,7 @@ import { FakeMailer, MAILER, Mailer } from './mailer';
 export const NOTIFICATION_TITLES: Record<string, string> = {
   'proposal.submitted': 'Có báo giá mới cho việc của bạn',
   'proposal.withdrawn': 'Một freelancer đã rút báo giá khỏi việc của bạn',
+  'job.cancelled': 'Một việc bạn đã gửi báo giá đã bị hủy',
   'contract.created': 'Báo giá của bạn được nhận, hợp đồng đã tạo',
   'milestone.funded': 'Milestone đã được nạp tiền',
   'milestone.submitted': 'Freelancer đã nộp milestone, chờ bạn duyệt',

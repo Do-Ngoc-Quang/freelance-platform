@@ -67,7 +67,7 @@ Nguồn: rà soát khoảng trống giữa schema/enum và API hiện có. Làm 
 
 - [done] (🟡) Portfolio freelancer: CRUD `/freelancers/me/portfolio` dùng bảng `portfolio_items` có sẵn, trả kèm trong `GET /freelancers/{id}`, form quản lý ở trang hồ sơ và danh sách ở trang công khai — có test backend, web, axe; cập nhật OpenAPI; không cần migration
 - [done] (🟡) Rút báo giá: `POST /proposals/{id}/withdraw` (chỉ khi `submitted` hoặc `shortlisted`, chỉ chủ proposal), nút trên "Proposal của tôi", client được thông báo — có test trạng thái và phân quyền
-- [todo] (🟡) Sửa và hủy job: `PUT /jobs/{id}`, `POST /jobs/{id}/cancel` khi chưa nhận proposal nào; dùng trạng thái `draft`/`cancelled` có sẵn — có test và axe
+- [done] (🟡) Sửa và hủy job: `PUT /jobs/{id}`, `POST /jobs/{id}/cancel` khi chưa nhận proposal nào; dùng trạng thái `draft`/`cancelled` có sẵn — có test và axe
 - [todo] (🔴) Yêu cầu chỉnh sửa milestone: thêm `submitted → funded` kèm ghi chú của client, giới hạn số lần, thông báo cho freelancer; giảm tranh chấp không cần thiết — test máy trạng thái và sổ cái luôn cân bằng; chủ dự án duyệt
 - [todo] (🔴) Hủy hợp đồng: `contract_status = cancelled`, hoàn milestone đã nạp chưa giải ngân qua sổ cái, audit log — test thuộc tính: sổ cái cân bằng; chủ dự án duyệt
 - [todo] (🔴) Báo cáo vi phạm (job, người dùng, tin nhắn) và hàng đợi xử lý cho admin: bảng `reports` mới (migration cộng thêm), `POST /reports`, `GET /admin/reports` — test phân quyền; chủ dự án duyệt
