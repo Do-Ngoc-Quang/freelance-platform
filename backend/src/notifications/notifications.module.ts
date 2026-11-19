@@ -10,6 +10,8 @@ export const NOTIFICATION_TITLES: Record<string, string> = {
   'proposal.submitted': 'Có báo giá mới cho việc của bạn',
   'proposal.withdrawn': 'Một freelancer đã rút báo giá khỏi việc của bạn',
   'milestone.changes_requested': 'Khách hàng yêu cầu chỉnh sửa bài nộp của bạn',
+  'milestone.due_soon': 'Một milestone sắp đến hạn',
+  'kyc.decided': 'Kết quả xác minh danh tính của bạn đã có',
   'contract.cancelled': 'Hợp đồng đã bị hủy',
   'job.cancelled': 'Một việc bạn đã gửi báo giá đã bị hủy',
   'contract.created': 'Báo giá của bạn được nhận, hợp đồng đã tạo',

@@ -1,10 +1,11 @@
-import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, Headers, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, Headers, Inject, HttpCode, Injectable, Module, OnApplicationBootstrap, OnApplicationShutdown, NotFoundException, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import { Type } from 'class-transformer';
-import { ArrayMinSize, IsArray, IsDateString, IsInt, IsOptional, IsString, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
+import { ArrayMinSize, IsArray, IsDateString, IsInt, IsOptional, IsString, Matches, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 import { Pool, PoolClient } from 'pg';
 import { PG } from '../db';
 import { enqueueEvent } from '../outbox';
 import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth';
+import { FilesService } from '../files';
 import { LedgerService, PAYMENT_PROVIDER, PaymentProvider, PaymentsModule } from '../payments';
 import { canApply, MAX_REVISIONS, MilestoneAction } from './milestone-machine';
 
@@ -12,6 +13,11 @@ class MilestoneDto {
   @IsString() title: string;
   @IsInt() @Min(1) amount: number;
   @IsOptional() @IsDateString() dueDate?: string;
+}
+class SubmitDto {
+  @IsOptional() @IsString() @MaxLength(2000) note?: string;
+  /** Tệp bài nộp đã tải lên qua POST /files (ảnh/PDF). */
+  @IsOptional() @Matches(/^[0-9a-f]{32}$/) fileKey?: string;
 }
 class RevisionDto { @IsString() @MinLength(5) @MaxLength(1000) note: string; }
 class AcceptDto {
@@ -29,6 +35,7 @@ export class ContractsService {
   constructor(
     @Inject(PG) private db: Pool,
     private ledger: LedgerService,
+    private files: FilesService,
     @Inject(PAYMENT_PROVIDER) private provider: PaymentProvider,
   ) {}
 
@@ -109,11 +116,13 @@ export class ContractsService {
     return out;
   }
 
-  async submit(id: string, freelancerId: string) {
+  async submit(id: string, freelancerId: string, d: SubmitDto = {}) {
     const m = await this.loadMilestone(id);
     if (m.freelancer_id !== freelancerId) throw new ForbiddenException();
     if (m.contract_status !== 'active') throw new ConflictException('Hợp đồng không còn hiệu lực');
     if (!canApply('submit', m.status)) throw new ConflictException(`Không thể nộp khi milestone đang ${m.status}`);
+    if (d.fileKey) await this.files.assertOwned(freelancerId, d.fileKey);
+    await this.db.query(`UPDATE milestones SET submission_note=$2, submission_file_key=$3 WHERE id=$1 AND status='funded'`, [id, d.note ?? null, d.fileKey ?? null]);
     const out = await this.setStatus(id, 'submit', 'submitted');
     await enqueueEvent(this.db, { type: 'milestone.submitted', aggregateType: 'milestone', aggregateId: id, payload: { notify: [m.client_id], link: `/contracts/${m.contract_id}` } });
     return out;
@@ -167,6 +176,29 @@ export class ContractsService {
     } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
   }
 
+  /**
+   * Nhắc milestone sắp đến hạn (trong DUE_REMINDER_DAYS ngày, mặc định 2) cho cả hai bên.
+   * Mỗi milestone chỉ nhắc một lần (đánh dấu reminded_at trong cùng giao dịch với sự kiện), nên chạy lại không nhắc trùng.
+   */
+  async remindDue() {
+    const days = Math.max(1, Math.min(Number(process.env.DUE_REMINDER_DAYS ?? 2) || 2, 30));
+    const c: PoolClient = await this.db.connect();
+    try {
+      await c.query('BEGIN');
+      const { rows } = await c.query(
+        `UPDATE milestones m SET reminded_at=now() FROM contracts ct
+         WHERE ct.id=m.contract_id AND ct.status='active' AND m.reminded_at IS NULL
+           AND m.status IN ('pending','funded') AND m.due_date IS NOT NULL
+           AND m.due_date <= CURRENT_DATE + $1::int
+         RETURNING m.id, m.contract_id, ct.client_id, ct.freelancer_id`, [days]);
+      for (const r of rows) {
+        await enqueueEvent(c, { type: 'milestone.due_soon', aggregateType: 'milestone', aggregateId: r.id, payload: { notify: [r.client_id, r.freelancer_id], link: `/contracts/${r.contract_id}` } });
+      }
+      await c.query('COMMIT');
+      return { reminded: rows.length };
+    } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
+  }
+
   async approve(id: string, clientId: string) {
     const m = await this.loadMilestone(id);
     if (m.client_id !== clientId) throw new ForbiddenException();
@@ -196,7 +228,8 @@ export class ContractsController {
   @Post('milestones/:id/fund') @Roles('client')
   fund(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Headers('idempotency-key') k?: string) { return this.s.fund(id, u.id, k); }
   @Post('milestones/:id/submit') @Roles('freelancer')
-  submit(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.submit(id, u.id); }
+  submit(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: SubmitDto) { return this.s.submit(id, u.id, d); }
+  @Post('admin/maintenance/due-reminders') @HttpCode(200) @Roles('admin') remind() { return this.s.remindDue(); }
   @Post('milestones/:id/request-changes') @Roles('client')
   requestChanges(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: RevisionDto) { return this.s.requestChanges(id, u.id, d); }
   @Post('contracts/:id/cancel')
@@ -205,5 +238,22 @@ export class ContractsController {
   approve(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.approve(id, u.id); }
 }
 
-@Module({ imports: [PaymentsModule], providers: [ContractsService], controllers: [ContractsController] })
+/** Chạy nhắc hạn định kỳ khi đặt DUE_REMINDER_INTERVAL_MINUTES (mặc định tắt). */
+@Injectable()
+export class DueReminderScheduler implements OnApplicationBootstrap, OnApplicationShutdown {
+  private timer?: NodeJS.Timeout;
+  constructor(private s: ContractsService) {}
+  onApplicationBootstrap() {
+    const min = Number(process.env.DUE_REMINDER_INTERVAL_MINUTES);
+    if (!min || min < 1) return;
+    this.timer = setInterval(() => {
+      this.s.remindDue().then((r) => console.log(JSON.stringify({ level: 'info', msg: 'due-reminders.done', ...r })))
+        .catch((e) => console.error(JSON.stringify({ level: 'error', msg: 'due-reminders.failed', error: String(e) })));
+    }, min * 60_000);
+    this.timer.unref();
+  }
+  onApplicationShutdown() { if (this.timer) clearInterval(this.timer); }
+}
+
+@Module({ imports: [PaymentsModule], providers: [ContractsService, DueReminderScheduler], controllers: [ContractsController] })
 export class ContractsModule {}

@@ -98,7 +98,7 @@ describe('tìm kiếm', () => {
     const b = await reg('freelancer', 'b@x.vn');
     await http().put('/freelancers/me').set(auth(a)).send({ headline: 'Backend NestJS', hourlyRate: 300000, skills: ['NestJS'] });
     await http().put('/freelancers/me').set(auth(b)).send({ headline: 'Thiết kế UI', hourlyRate: 500000, skills: ['Figma'] });
-    const names = async (qs: string) => (await http().get(`/freelancers?${qs}`)).body.map((f: any) => f.full_name).sort();
+    const names = async (qs: string) => (await http().get(`/freelancers?${qs}`)).body.items.map((f: any) => f.full_name).sort();
     expect(await names('')).toEqual(['a@x.vn', 'b@x.vn']);
     expect(await names('skill=NestJS')).toEqual(['a@x.vn']);
     expect(await names('q=thiết kế')).toEqual(['b@x.vn']);

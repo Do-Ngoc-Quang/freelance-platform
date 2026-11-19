@@ -91,3 +91,28 @@ describe('admin khóa/mở khóa người dùng', () => {
     expect((await http().post(`/admin/users/${await uid('a2@x.vn')}/lock`).set(auth(a)).send({ reason: 'khóa admin khác' })).status).toBe(403);
   });
 });
+
+describe('xác minh danh tính (KYC giả lập)', () => {
+  it('none → pending → verified/rejected; chỉ admin quyết định; làm lại sau khi bị từ chối; hiện dấu đã xác minh', async () => {
+    const f = await reg('freelancer', 'f@x.vn'); const c = await reg('client', 'c@x.vn');
+    const id = await uid('f@x.vn');
+    const a = await admin();
+    await http().put('/freelancers/me').set(auth(f)).send({ headline: 'Dev' });
+    expect((await http().get('/kyc').set(auth(f))).body).toEqual({ status: 'none' });
+    expect((await http().post('/kyc/start').set(auth(c))).status).toBe(403); // chỉ freelancer
+    expect((await http().post(`/admin/kyc/${id}/decision`).set(auth(a)).send({ approved: true, note: 'sớm quá' })).status).toBe(409); // chưa pending
+    const s = await http().post('/kyc/start').set(auth(f));
+    expect(s.body.status).toBe('pending'); expect(s.body.sessionRef).toMatch(/^sim_kyc_/);
+    expect((await http().post('/kyc/start').set(auth(f))).status).toBe(409);
+    expect((await http().post(`/admin/kyc/${id}/decision`).set(auth(f)).send({ approved: true, note: 'tự duyệt' })).status).toBe(403);
+    expect((await http().post(`/admin/kyc/${id}/decision`).set(auth(a)).send({ approved: false, note: 'ảnh mờ' })).body.status).toBe('rejected');
+    expect((await http().get(`/freelancers/${id}`)).body.verified).toBe(false);
+    expect((await http().post('/kyc/start').set(auth(f))).status).toBe(200); // được làm lại
+    expect((await http().post(`/admin/kyc/${id}/decision`).set(auth(a)).send({ approved: true, note: 'hợp lệ' })).body.status).toBe('verified');
+    expect((await http().get(`/freelancers/${id}`)).body.verified).toBe(true);
+    expect((await http().post('/kyc/start').set(auth(f))).status).toBe(409);
+    expect((await db.query(`SELECT action FROM audit_log WHERE action LIKE 'kyc.%' ORDER BY id`)).rows.map((r) => r.action))
+      .toEqual(['kyc.started', 'kyc.rejected', 'kyc.started', 'kyc.verified']);
+    expect((await db.query(`SELECT 1 FROM outbox WHERE event_type='kyc.decided'`)).rowCount).toBe(2);
+  });
+});
