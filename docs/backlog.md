@@ -11,15 +11,15 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 - [done] (🟢) Component còn thiếu: Modal, Toast, Tabs, Table, Pagination, EmptyState, Skeleton — mỗi cái có test và dùng token
 - [done] (🟢) Trang chủ công khai và danh sách job (dữ liệu giả, chưa gọi API) — responsive, có trạng thái rỗng và đang tải
 - [todo] (🟢) Thêm axe (kiểm tra a11y) vào CI web — CI fail khi có vi phạm nghiêm trọng
-- [todo] (🟡) Thêm Playwright smoke test cho trang chủ và danh sách job — chạy trong CI
+- [todo] (🔴) Thêm bước Playwright vào CI (sửa `.github/workflows/ci.yml`, bậc đỏ) — smoke test trang chủ và danh sách job
 
 ## Backend
 
-- [todo] (🟡) Tách module theo `docs/design/02`: ranh giới module, không import chéo trực tiếp — test hiện có vẫn xanh
-- [todo] (🟡) Thêm bảng/outbox giao dịch cho sự kiện miền (migration cộng thêm) — có test
+- [todo] (🔴) Tách module theo `docs/design/02`: ranh giới module, không import chéo trực tiếp — test hiện có vẫn xanh
+- [todo] (🔴) Thêm bảng/outbox giao dịch cho sự kiện miền (migration cộng thêm) — có test
 - [todo] (🔴) Đổi băm mật khẩu sang Argon2id và phiên đăng nhập thu hồi được — chủ dự án duyệt
-- [todo] (🟡) OpenAPI cho các endpoint hiện có — sinh tài liệu trong CI
-- [todo] (🟡) API hợp đồng và milestone dùng PaymentProvider giả lập (flag `payments.live` tắt) — test trạng thái và sổ cái
+- [done] (🟡) OpenAPI cho các endpoint hiện có — sinh tài liệu trong CI
+- [todo] (🔴) API hợp đồng và milestone dùng PaymentProvider giả lập (flag `payments.live` tắt) — test trạng thái và sổ cái
 
 ## Cần con người quyết định (agent không tự làm)
 
