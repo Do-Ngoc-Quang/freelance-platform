@@ -24,6 +24,16 @@ CREATE TABLE users (
   created_at     timestamptz NOT NULL DEFAULT now()
 );
 
+-- Phiên đăng nhập thu hồi được: token chứa sid, mỗi request kiểm tra phiên còn hiệu lực.
+CREATE TABLE sessions (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  expires_at timestamptz NOT NULL,
+  revoked_at timestamptz
+);
+CREATE INDEX sessions_user_idx ON sessions(user_id) WHERE revoked_at IS NULL;
+
 CREATE TABLE freelancer_profiles (
   user_id        uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   headline       text NOT NULL,
