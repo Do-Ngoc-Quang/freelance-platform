@@ -3,7 +3,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { call } from '@/lib/client';
 import { toMilestonePayload, validateMilestones, type MilestoneRow } from '@/lib/milestones';
+import Link from 'next/link';
 import { Button } from './Button';
+import { ChatPanel } from './ChatPanel';
 import { Card } from './Card';
 import { EmptyState } from './EmptyState';
 import { Field } from './Field';
@@ -11,13 +13,14 @@ import { MoneyAmount } from './MoneyAmount';
 import { StatusBadge } from './StatusBadge';
 import { Toast } from './Toast';
 
-interface Proposal { id: string; full_name: string; cover_letter: string; bid_amount: string | number; status: string }
+interface Proposal { id: string; freelancer_id: string; full_name: string; cover_letter: string; bid_amount: string | number; status: string }
 
 /** Dành cho client chủ job: xem proposal, chọn vào danh sách, từ chối hoặc nhận (tạo hợp đồng + milestone). */
 export function ProposalsPanel({ jobId, onAccepted }: { jobId: string; onAccepted?: (contractId: string) => void }) {
   const [list, setList] = useState<Proposal[] | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [accepting, setAccepting] = useState<string | null>(null);
+  const [chatWith, setChatWith] = useState<string | null>(null);
   const [rows, setRows] = useState<MilestoneRow[]>([{ title: 'Toàn bộ dự án', amount: '' }]);
   const fail = (e: unknown) => setMsg(e instanceof ApiError ? e.message : 'Không kết nối được máy chủ');
 
@@ -50,10 +53,16 @@ export function ProposalsPanel({ jobId, onAccepted }: { jobId: string; onAccepte
           {list.map((p) => (
             <li key={p.id}><Card>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-medium text-text-primary">{p.full_name}</p>
+                <Link href={`/freelancers/${p.freelancer_id}`} className="font-medium text-primary underline">{p.full_name}</Link>
                 <span className="flex items-center gap-3"><MoneyAmount amount={Number(p.bid_amount)} /><StatusBadge kind="proposal" value={p.status} /></span>
               </div>
               <p className="mt-2 whitespace-pre-wrap text-sm text-text-secondary">{p.cover_letter}</p>
+              <div className="mt-2">
+                <Button variant="ghost" size="sm" onClick={() => setChatWith(chatWith === p.freelancer_id ? null : p.freelancer_id)} aria-expanded={chatWith === p.freelancer_id}>
+                  {chatWith === p.freelancer_id ? 'Ẩn trò chuyện' : `Trò chuyện với ${p.full_name}`}
+                </Button>
+                {chatWith === p.freelancer_id && <div className="mt-2"><ChatPanel jobId={jobId} freelancerId={p.freelancer_id} title={`Trò chuyện với ${p.full_name}`} /></div>}
+              </div>
               {['submitted', 'shortlisted'].includes(p.status) && accepting !== p.id && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button onClick={() => { setAccepting(p.id); setRows([{ title: 'Toàn bộ dự án', amount: String(p.bid_amount) }]); }}>Nhận proposal</Button>
