@@ -79,6 +79,8 @@ export function JobDetailView({ id }: { id: string }) {
         <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-text-secondary">
           <span className="inline-flex items-center gap-1.5"><Clock aria-hidden="true" className="size-4" />Đăng ngày {formatDate(job.created_at)}</span>
           <Link href={`/users/${job.client_id}`} className="inline-flex min-h-8 items-center gap-1.5 font-medium text-primary hover:underline"><Star aria-hidden="true" className="size-4" />Xem đánh giá về chủ việc</Link>
+          {job.proposal_count != null && <span>{job.proposal_count === 0 ? 'Chưa có báo giá' : `${job.proposal_count} báo giá`}</span>}
+          {job.client_stats && <span>Chủ việc: {job.client_stats.jobsPosted} việc đã đăng · {job.client_stats.hires} lần thuê · {job.client_stats.completed} hợp đồng hoàn thành</span>}
         </p>
       </div>
       {msg && <Toast kind={msg.kind} message={msg.text} />}

@@ -112,7 +112,14 @@ export class ProfilesService {
     if (!rows[0]) throw new NotFoundException();
     const portfolio = await this.db.query(
       'SELECT id, title, description, file_key, created_at FROM portfolio_items WHERE freelancer_id=$1 ORDER BY created_at DESC, id', [id]);
-    return { ...rows[0], portfolio: portfolio.rows };
+    // Thành tích công khai: chỉ số đếm từ hợp đồng; "khách quen" = khách đã ký từ 2 hợp đồng (không hủy) trở lên.
+    const st = (await this.db.query(
+      `SELECT count(*) FILTER (WHERE status='completed')::int AS completed,
+              count(*) FILTER (WHERE status IN ('active','disputed'))::int AS active,
+              (SELECT count(*)::int FROM (SELECT client_id FROM contracts WHERE freelancer_id=$1 AND status <> 'cancelled'
+                                          GROUP BY client_id HAVING count(*) >= 2) r) AS repeat_clients
+         FROM contracts WHERE freelancer_id=$1`, [id])).rows[0];
+    return { ...rows[0], portfolio: portfolio.rows, stats: { completedContracts: st.completed, activeContracts: st.active, repeatClients: st.repeat_clients } };
   }
 
   async addPortfolio(userId: string, d: PortfolioDto) {

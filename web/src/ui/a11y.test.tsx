@@ -6,7 +6,7 @@ import {
   AdminShell, AppShell, Button, Card, EmptyState, Field, FlowShell, JobCard, Modal, MoneyAmount, Pagination,
   PublicShell, StatusBadge, Table, Tabs, Toast, RegisterForm, DataSettings, LoginForm, ProposalForm, JobsBrowser, PostJobForm, ProposalsPanel, ForgotPasswordForm, ResetPasswordForm, ChangePasswordForm, ReviewForm, AdminDisputes, UserBadge, JobDetailView, DashboardView, ContractView, LegalDocument, Checkbox,
   ReviewsList, FreelancerProfileView, UserReviewsView, ProfileEditor, FreelancersBrowser, ChatPanel, MyProposalsView, NotificationsView, FilterBar, ReportButton, ContractChat, AdminReports, KycCard,
-  SaveButton, SavedView, InvitesView, InviteButton, RecommendedJobs, ContractTimeline, ReceiptButton, NotificationPrefs, AdminPromos, FinanceView, AdminStats,
+  SaveButton, SavedView, InvitesView, InviteButton, RecommendedJobs, ContractTimeline, ReceiptButton, NotificationPrefs, AdminPromos, FinanceView, AdminStats, AdminAudit,
 } from './index';
 
 const nav = [{ href: '/a', label: 'Tổng quan' }, { href: '/b', label: 'Job' }];
@@ -45,6 +45,7 @@ describe('axe: không có vi phạm khả năng truy cập', () => {
     ['AdminPromos', <AdminPromos key="ap" />],
     ['FinanceView', <FinanceView key="fv" />],
     ['AdminStats', <AdminStats key="as" />],
+    ['AdminAudit', <AdminAudit key="aa" />],
     ['RegisterForm', <RegisterForm key="rf" />],
     ['DataSettings', <DataSettings key="ds" />],
     ['LegalDocument', <LegalDocument key="ld" source={'# Điều khoản\n\n1. **A**: b'} />],

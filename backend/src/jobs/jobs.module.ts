@@ -61,7 +61,8 @@ export class JobsService {
                             : `(j.created_at, j.id) < ($5::timestamptz, $8::uuid) AND ($4::bigint IS NOT NULL OR true)`;
     const { rows } = await this.db.query(
       `SELECT j.id, j.title, j.budget_min, j.budget_max, j.currency, j.created_at,
-              COALESCE((SELECT array_agg(s.name::text) FROM job_skills js JOIN skills s ON s.id=js.skill_id WHERE js.job_id=j.id), '{}') AS skills
+              COALESCE((SELECT array_agg(s.name::text) FROM job_skills js JOIN skills s ON s.id=js.skill_id WHERE js.job_id=j.id), '{}') AS skills,
+              (SELECT count(*)::int FROM proposals p WHERE p.job_id=j.id AND p.status <> 'withdrawn') AS proposal_count
        FROM jobs j
        WHERE j.status='open'
          AND ($1::text IS NULL OR j.search @@ plainto_tsquery('simple', $1))
@@ -116,7 +117,16 @@ export class JobsService {
        FROM jobs j WHERE j.id=$1`, [id]);
     if (!rows[0]) throw new NotFoundException();
     const { search, ...job } = rows[0];
-    return job;
+    const [pc, cs] = await Promise.all([
+      this.db.query(`SELECT count(*)::int AS n FROM proposals WHERE job_id=$1 AND status <> 'withdrawn'`, [id]),
+      // Hồ sơ uy tín của khách hàng: chỉ số đếm, không lộ nội dung hợp đồng.
+      this.db.query(
+        `SELECT (SELECT count(*)::int FROM jobs WHERE client_id=$1 AND status <> 'draft') AS jobs_posted,
+                (SELECT count(*)::int FROM contracts WHERE client_id=$1) AS hires,
+                (SELECT count(*)::int FROM contracts WHERE client_id=$1 AND status='completed') AS completed`, [job.client_id]),
+    ]);
+    return { ...job, proposal_count: pc.rows[0].n,
+      client_stats: { jobsPosted: cs.rows[0].jobs_posted, hires: cs.rows[0].hires, completed: cs.rows[0].completed } };
   }
 
   /** Chủ job sửa việc khi còn mở (chưa nhận báo giá nào); kỹ năng được thay toàn bộ. */

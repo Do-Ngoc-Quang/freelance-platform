@@ -87,6 +87,15 @@ export function FreelancerProfileView({ id }: { id: string }) {
               <dt className="text-text-secondary">Đánh giá</dt>
               <dd><RatingStars value={p.rating_avg} count={p.rating_count} /></dd>
             </div>
+            {p.stats && (
+              <div className="flex flex-col gap-1 border-t border-border-default pt-4">
+                <dt className="text-text-secondary">Thành tích</dt>
+                <dd className="font-medium text-text-primary">
+                  {p.stats.completedContracts} hợp đồng hoàn thành · {p.stats.activeContracts} đang thực hiện
+                  {p.stats.repeatClients > 0 && ` · ${p.stats.repeatClients} khách quen`}
+                </dd>
+              </div>
+            )}
           </dl>
         </Card>
         {p.skills.length > 0 && (

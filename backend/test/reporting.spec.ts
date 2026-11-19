@@ -125,3 +125,40 @@ describe('thống kê quản trị', () => {
     expect(s.queue).toEqual({ openDisputes: 0, openReports: 0, kycPending: 0 });
   });
 });
+
+describe('uy tín công khai, số báo giá, nhật ký kiểm toán', () => {
+  it('freelancer có thành tích; việc có số báo giá và hồ sơ khách hàng', async () => {
+    const c = await reg('client', 'c@x.vn'), f = await reg('freelancer', 'f@x.vn');
+    const fid = (await db.query(`SELECT id FROM users WHERE email='f@x.vn'`)).rows[0].id as string;
+    const ct1 = await deal(c, f, [10_000]);
+    const job = (await db.query('SELECT j.id FROM jobs j JOIN contracts c ON c.job_id=j.id WHERE c.id=$1', [ct1.id])).rows[0].id;
+    await deal(c, f, [20_000]);
+    const m = ct1.milestones[0].id;
+    await http().post(`/milestones/${m}/fund`).set(auth(c));
+    await http().post(`/milestones/${m}/submit`).set(auth(f));
+    await http().post(`/milestones/${m}/approve`).set(auth(c));
+    const p = (await http().get(`/freelancers/${fid}`)).body;
+    expect(p.stats).toEqual({ completedContracts: 1, activeContracts: 1, repeatClients: 1 });
+    const j = (await http().get(`/jobs/${job}`)).body;
+    expect(j.proposal_count).toBe(1);
+    expect(j.client_stats).toEqual({ jobsPosted: 2, hires: 2, completed: 1 });
+    expect((await http().get('/jobs')).body.items.every((i: any) => typeof i.proposal_count === 'number')).toBe(true);
+  });
+
+  it('nhật ký kiểm toán: chỉ admin; lọc và phân trang cursor', async () => {
+    const c = await reg('client', 'c@x.vn');
+    await reg('client', 'adm@x.vn');
+    await db.query(`UPDATE users SET role='admin' WHERE email='adm@x.vn'`);
+    const a = (await http().post('/auth/login').send({ email: 'adm@x.vn', password: 'password123' })).body.token;
+    for (const code of ['AAA', 'BBB', 'CCC']) await http().post('/admin/fee-promos').set(auth(a)).send({ code, discountBps: 100 });
+    expect((await http().get('/admin/audit').set(auth(c))).status).toBe(403);
+    const p1 = (await http().get('/admin/audit?limit=2').set(auth(a))).body;
+    expect(p1.items).toHaveLength(2);
+    expect(p1.items[0]).toMatchObject({ action: 'promo.created', entity_id: 'CCC', actor_name: 'adm@x.vn' });
+    const p2 = (await http().get(`/admin/audit?limit=2&cursor=${p1.nextCursor}`).set(auth(a))).body;
+    expect(p2.items.map((i: any) => i.entity_id)).toEqual(['AAA']);
+    expect(p2.nextCursor).toBeNull();
+    expect((await http().get('/admin/audit?action=nope').set(auth(a))).body.items).toEqual([]);
+    expect((await http().get('/admin/audit?cursor=abc').set(auth(a))).status).toBe(400);
+  });
+});

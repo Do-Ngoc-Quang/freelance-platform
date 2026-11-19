@@ -65,3 +65,4 @@ export { NotificationPrefs } from './NotificationPrefs';
 export { AdminPromos } from './AdminPromos';
 export { FinanceView } from './FinanceView';
 export { AdminStats } from './AdminStats';
+export { AdminAudit } from './AdminAudit';
