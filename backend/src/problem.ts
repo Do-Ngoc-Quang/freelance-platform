@@ -2,7 +2,7 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logge
 
 const TITLES: Record<number, string> = {
   400: 'Dữ liệu không hợp lệ', 401: 'Chưa xác thực', 403: 'Không có quyền', 404: 'Không tìm thấy',
-  409: 'Xung đột trạng thái', 429: 'Quá nhiều yêu cầu', 500: 'Lỗi máy chủ',
+  409: 'Xung đột trạng thái', 429: 'Quá nhiều yêu cầu', 500: 'Lỗi máy chủ', 503: 'Dịch vụ chưa sẵn sàng',
 };
 
 /** Lỗi chuẩn RFC 9457: `application/problem+json`. Lỗi 5xx không lộ chi tiết nội bộ. */
@@ -14,7 +14,7 @@ export class ProblemFilter implements ExceptionFilter {
     const res = http.getResponse();
     const req = http.getRequest();
     const status = e instanceof HttpException ? e.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
-    if (status >= 500) this.log.error(e instanceof Error ? e.stack : String(e));
+    if (status >= 500) this.log.error(`[${req?.id ?? '-'}] ${e instanceof Error ? e.stack : String(e)}`);
     let detail: string | undefined;
     let errors: string[] | undefined;
     if (e instanceof HttpException && status < 500) {
@@ -30,6 +30,7 @@ export class ProblemFilter implements ExceptionFilter {
       ...(detail ? { detail } : {}),
       ...(errors ? { errors } : {}),
       instance: req?.url,
+      ...(req?.id ? { requestId: req.id } : {}),
     });
   }
 }
