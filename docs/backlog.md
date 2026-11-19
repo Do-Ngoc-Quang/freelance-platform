@@ -60,3 +60,14 @@ Phạm vi: nghiệm thu **bản thử nghiệm** chạy cục bộ với thanh t
 
 - [done] 🟡 Web: form đăng ký có 3 ô đồng ý bắt buộc + ô tiếp thị riêng; trang Điều khoản/Bảo mật hiển thị bản nháp kèm banner "chưa xác nhận"; trang cài đặt (xuất dữ liệu, xoá tài khoản, rút đồng ý tiếp thị)
 - [done] 🔴 Backend: sửa/hạn chế xử lý dữ liệu, thông báo vi phạm dữ liệu, thời hạn lưu trữ cấu hình được và job dọn dữ liệu
+
+## Mở rộng đề xuất (đợt 5)
+
+Nguồn: rà soát khoảng trống giữa schema/enum và API hiện có. Làm theo thứ tự từ trên xuống, mỗi việc một PR nhỏ.
+
+- [todo] (🟡) Portfolio freelancer: CRUD `/freelancers/me/portfolio` dùng bảng `portfolio_items` có sẵn, trả kèm trong `GET /freelancers/{id}`, form quản lý ở trang hồ sơ và danh sách ở trang công khai — có test backend, web, axe; cập nhật OpenAPI; không cần migration
+- [todo] (🟡) Rút proposal: `POST /proposals/{id}/withdraw` (chỉ khi `submitted` hoặc `shortlisted`, chỉ chủ proposal), nút trên "Proposal của tôi", client được thông báo — có test trạng thái và phân quyền
+- [todo] (🟡) Sửa và hủy job: `PUT /jobs/{id}`, `POST /jobs/{id}/cancel` khi chưa nhận proposal nào; dùng trạng thái `draft`/`cancelled` có sẵn — có test và axe
+- [todo] (🔴) Yêu cầu chỉnh sửa milestone: thêm `submitted → funded` kèm ghi chú của client, giới hạn số lần, thông báo cho freelancer; giảm tranh chấp không cần thiết — test máy trạng thái và sổ cái luôn cân bằng; chủ dự án duyệt
+- [todo] (🔴) Hủy hợp đồng: `contract_status = cancelled`, hoàn milestone đã nạp chưa giải ngân qua sổ cái, audit log — test thuộc tính: sổ cái cân bằng; chủ dự án duyệt
+- [todo] (🔴) Báo cáo vi phạm (job, người dùng, tin nhắn) và hàng đợi xử lý cho admin: bảng `reports` mới (migration cộng thêm), `POST /reports`, `GET /admin/reports` — test phân quyền; chủ dự án duyệt
