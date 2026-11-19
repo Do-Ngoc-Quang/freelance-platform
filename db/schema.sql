@@ -227,7 +227,7 @@ CREATE INDEX consents_user_idx ON consents(user_id, purpose, id DESC);
 CREATE TABLE data_requests (
   id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id      uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  kind         text NOT NULL CHECK (kind IN ('export','delete')),
+  kind         text NOT NULL CHECK (kind IN ('export','delete','restrict','rectify')),
   status       text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','done','rejected')),
   reason       text,
   created_at   timestamptz NOT NULL DEFAULT now(),
@@ -274,3 +274,18 @@ CREATE TABLE password_resets (
 );
 ALTER TABLE login_failures ENABLE ROW LEVEL SECURITY;
 ALTER TABLE password_resets ENABLE ROW LEVEL SECURITY;
+
+-- ===== Quyền dữ liệu bổ sung: hạn chế xử lý, thông báo vi phạm =====
+ALTER TABLE users ADD COLUMN processing_restricted_at timestamptz; -- yêu cầu hạn chế xử lý dữ liệu
+
+-- Sự kiện vi phạm dữ liệu: ghi thời điểm phát hiện để theo dõi hạn thông báo (xem docs/legal/PHAP-LY.md, chưa xác nhận).
+CREATE TABLE data_breaches (
+  id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  detected_at           timestamptz NOT NULL DEFAULT now(),
+  description           text NOT NULL,
+  affected_count        integer,
+  authority_notified_at timestamptz,
+  users_notified_at     timestamptz,
+  created_by            uuid REFERENCES users(id)
+);
+ALTER TABLE data_breaches ENABLE ROW LEVEL SECURITY;

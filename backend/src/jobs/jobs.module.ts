@@ -38,7 +38,15 @@ export class JobsService {
     } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
   }
 
-  async search(q?: string, skill?: string, limit = 20, offset = 0) {
+  /** Phân trang cursor: ổn định khi có job mới. Cursor = base64url("<created_at ISO>|<id>"). */
+  async search(q?: string, skill?: string, limit = 20, cursor?: string) {
+    let at: string | null = null, id: string | null = null;
+    if (cursor) {
+      const [a, b] = Buffer.from(cursor, 'base64url').toString().split('|');
+      if (!a || !b || isNaN(Date.parse(a)) || !/^[0-9a-f-]{36}$/.test(b)) throw new BadRequestException('cursor không hợp lệ');
+      at = a; id = b;
+    }
+    const n = Math.min(Math.max(limit, 1), 100);
     const { rows } = await this.db.query(
       `SELECT j.id, j.title, j.budget_min, j.budget_max, j.currency, j.created_at
        FROM jobs j
@@ -46,9 +54,14 @@ export class JobsService {
          AND ($1::text IS NULL OR j.search @@ plainto_tsquery('simple', $1))
          AND ($2::text IS NULL OR EXISTS (SELECT 1 FROM job_skills js JOIN skills s ON s.id=js.skill_id
                                           WHERE js.job_id=j.id AND s.name=$2))
-       ORDER BY j.created_at DESC LIMIT $3 OFFSET $4`,
-      [q || null, skill || null, Math.min(limit, 100), offset]);
-    return rows;
+         AND ($4::timestamptz IS NULL OR (j.created_at, j.id) < ($4::timestamptz, $5::uuid))
+       ORDER BY j.created_at DESC, j.id DESC LIMIT $3`,
+      [q || null, skill || null, n + 1, at, id]);
+    const items = rows.slice(0, n);
+    const last = items[items.length - 1];
+    const nextCursor = rows.length > n && last
+      ? Buffer.from(`${(last.created_at as Date).toISOString()}|${last.id}`).toString('base64url') : null;
+    return { items, nextCursor };
   }
 
   async get(id: string) {
@@ -75,8 +88,8 @@ export class JobsController {
   @Post() @UseGuards(AuthGuard) @Roles('client')
   create(@CurrentUser() u: AuthUser, @Body() d: JobDto) { return this.s.create(u.id, d); }
   @Get() list(@Query('q') q?: string, @Query('skill') skill?: string,
-              @Query('limit') limit?: string, @Query('offset') offset?: string) {
-    return this.s.search(q, skill, Number(limit) || 20, Number(offset) || 0);
+              @Query('limit') limit?: string, @Query('cursor') cursor?: string) {
+    return this.s.search(q, skill, Number(limit) || 20, cursor);
   }
   @Get(':id') get(@Param('id', ParseUUIDPipe) id: string) { return this.s.get(id); }
   @Post(':id/close') @UseGuards(AuthGuard) @Roles('client')
