@@ -1,5 +1,7 @@
 # Frontend: UI/UX
 
+> **Cập nhật:** giai đoạn 1 chỉ làm web, chỉ nền sáng, không có chế độ tối. Chi tiết token, khung trang, component: xem [05-web-ui-spec.md](05-web-ui-spec.md). Nếu có mâu thuẫn, `05` thắng.
+
 ## 1. Nguyên tắc sản phẩm
 1. **Tin cậy trước, đẹp sau.** Nền tảng giữ tiền và uy tín: mọi màn hình phải trả lời "việc gì đang xảy ra với tiền và hợp đồng của tôi?".
 2. **Một việc tiếp theo rõ ràng** trên mỗi màn hình (một nút chính).
@@ -47,10 +49,10 @@ Công khai (SSR, SEO)        Đã đăng nhập
 
 ## 6. Hệ thống thiết kế
 - **Token thiết kế** là nguồn sự thật (JSON): màu, khoảng cách (thang 4px), bán kính, bóng, kiểu chữ, chuyển động. Sinh ra biến CSS/Tailwind. Agent chỉ dùng token, không dùng giá trị thô (lint chặn).
-- Màu: một màu chủ đạo, màu ngữ nghĩa (thành công/cảnh báo/lỗi/thông tin), chế độ sáng và tối. Đạt tương phản WCAG AA.
+- Màu: một màu chủ đạo, màu ngữ nghĩa (thành công/cảnh báo/lỗi/thông tin), chỉ nền sáng. Đạt tương phản WCAG AA.
 - Chữ: Inter (hỗ trợ tiếng Việt đầy đủ dấu), thang cỡ chữ cố định.
 - Bộ component cơ sở (Radix/shadcn làm nền, bọc lại thành bộ riêng): Button, Input, Select, Dialog, Table, Tabs, Toast, Stepper, StatusBadge, MoneyAmount, FeeBreakdown, MilestoneTimeline, EmptyState.
-- **Storybook** là danh mục sống; mỗi component có story cho mọi trạng thái (mặc định, tải, lỗi, rỗng, dài, tối).
+- **Storybook** là danh mục sống; mỗi component có story cho mọi trạng thái (mặc định, tải, lỗi, rỗng, dài).
 
 ## 7. Khả năng tiếp cận và hiệu năng
 - WCAG 2.2 AA: điều hướng bàn phím, focus rõ, nhãn cho đọc màn hình, không chỉ dùng màu để truyền nghĩa. `axe` chạy trong CI và chặn merge.

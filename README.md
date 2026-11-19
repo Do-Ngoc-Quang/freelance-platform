@@ -16,7 +16,7 @@ Nền tảng freelance marketplace kiểu Upwork cho thị trường Việt Nam.
 | `docs/report.html` | Báo cáo khảo sát đầy đủ (thị trường, phí, kiến trúc, thanh toán, pháp lý, lộ trình) |
 | `docs/KHAO-SAT.md` | Bản tóm tắt khảo sát dạng văn bản |
 | `backend/` | NestJS: auth JWT, hồ sơ freelancer, job (tìm kiếm full-text), proposal, chat theo job, sổ cái + interface `PaymentProvider` |
-| `docs/design/` | Thiết kế nền móng: ADR (`00`), system design (`01`), mẫu backend (`02`), UI/UX (`03`), mô hình đội agent tự hành (`04`) |
+| `docs/design/` | Thiết kế nền móng: ADR (`00`), system design (`01`), mẫu backend (`02`), UI/UX (`03`), mô hình đội agent tự hành (`04`), đặc tả giao diện web nền sáng (`05`) |
 | `db/schema.sql` | Schema PostgreSQL 15+ cho MVP (15 bảng), đã chạy thử trên PostgreSQL 16 |
 
 ## Lưu ý
