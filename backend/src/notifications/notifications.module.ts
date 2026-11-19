@@ -1,4 +1,5 @@
-import { Controller, Get, Global, HttpCode, Inject, Injectable, Module, NotFoundException, OnApplicationBootstrap, OnApplicationShutdown, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
+import { Body, BadRequestException, Controller, Get, Put, Global, HttpCode, Inject, Injectable, Module, NotFoundException, OnApplicationBootstrap, OnApplicationShutdown, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
+import { IsBoolean } from 'class-validator';
 import { Pool } from 'pg';
 import { PG } from '../db';
 import { AuthGuard, AuthUser, CurrentUser } from '../auth';
@@ -20,6 +21,8 @@ export const NOTIFICATION_TITLES: Record<string, string> = {
   'milestone.released': 'Giai đoạn đã được duyệt, tiền chuyển cho bạn (giả lập)',
   'dispute.opened': 'Một tranh chấp đã được mở trên giai đoạn của bạn',
   'dispute.resolved': 'Tranh chấp đã được phân xử',
+  'job.invited': 'Bạn được mời báo giá cho một việc',
+  'review.replied': 'Có người trả lời đánh giá của bạn',
   'message.sent': 'Bạn có tin nhắn mới',
 };
 
@@ -39,7 +42,8 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
       for (const u of rows) {
         await this.mailer.send({ key: `outbox:${e.id}:${u.id}`, to: u.email, template: e.type, data: { aggregateId: e.aggregateId } });
         const title = NOTIFICATION_TITLES[e.type];
-        if (title) {
+        const muted = await this.db.query('SELECT 1 FROM notification_prefs WHERE user_id=$1 AND type=$2 AND NOT enabled', [u.id, e.type]);
+        if (title && !muted.rowCount) {
           const link = typeof e.payload?.link === 'string' && e.payload.link.startsWith('/') ? e.payload.link : null;
           await this.db.query(
             `INSERT INTO notifications(user_id, event_id, type, title, link) VALUES($1,$2,$3,$4,$5) ON CONFLICT (event_id, user_id) DO NOTHING`,
@@ -69,6 +73,8 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
   onApplicationShutdown() { if (this.timer) clearInterval(this.timer); }
 }
 
+class PrefDto { @IsBoolean() enabled: boolean; }
+
 @Controller('notifications')
 @UseGuards(AuthGuard)
 export class NotificationsController {
@@ -80,6 +86,21 @@ export class NotificationsController {
       `SELECT id, type, title, link, read_at, created_at FROM notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 50`, [u.id]);
     const c = await this.db.query('SELECT count(*)::int AS n FROM notifications WHERE user_id=$1 AND read_at IS NULL', [u.id]);
     return { unread: c.rows[0].n, items: rows };
+  }
+
+  /** Tùy chọn thông báo trong ứng dụng theo loại; mặc định bật. Thư giao dịch không bị ảnh hưởng. */
+  @Get('preferences') async prefs(@CurrentUser() u: AuthUser) {
+    const { rows } = await this.db.query('SELECT type, enabled FROM notification_prefs WHERE user_id=$1', [u.id]);
+    const off = new Map(rows.map((r) => [r.type as string, r.enabled as boolean]));
+    return { items: Object.entries(NOTIFICATION_TITLES).map(([type, title]) => ({ type, title, enabled: off.get(type) ?? true })) };
+  }
+
+  @Put('preferences/:type') async setPref(@Param('type') type: string, @Body() d: PrefDto, @CurrentUser() u: AuthUser) {
+    if (!(type in NOTIFICATION_TITLES)) throw new BadRequestException('Loại thông báo không hợp lệ');
+    if (d.enabled) await this.db.query('DELETE FROM notification_prefs WHERE user_id=$1 AND type=$2', [u.id, type]);
+    else await this.db.query(
+      `INSERT INTO notification_prefs(user_id,type,enabled) VALUES($1,$2,false) ON CONFLICT (user_id,type) DO UPDATE SET enabled=false`, [u.id, type]);
+    return { type, enabled: d.enabled };
   }
 
   @Post('read-all') @HttpCode(200) async readAll(@CurrentUser() u: AuthUser) {

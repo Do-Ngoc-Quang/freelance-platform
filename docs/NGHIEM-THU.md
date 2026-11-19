@@ -63,13 +63,20 @@ Mỗi kịch bản ghi: thao tác → kết quả mong đợi. Đạt khi **mọ
 | 27 | Báo cáo vi phạm | Bấm "Báo cáo" trên việc, hồ sơ, tin nhắn; admin vào `/admin/reports` xử lý, khóa tài khoản | Mỗi người báo một lần mỗi đối tượng; người bị khóa bị đăng xuất ngay và không đăng nhập lại được |
 | 28 | Xác minh danh tính | Freelancer "Bắt đầu xác minh"; admin quyết định (qua API) | Trạng thái chờ → đã xác minh/từ chối; hồ sơ công khai hiện dấu "Đã xác minh danh tính" (bản giả lập, không thu giấy tờ thật) |
 | 29 | Lọc danh sách | Lọc theo trạng thái và từ khóa ở **Báo giá của tôi**, hợp đồng ở Tổng quan, tranh chấp | Tìm không phân biệt dấu |
+| 30 | Lưu và mời | Bấm "Lưu lại" ở việc/freelancer, xem `/saved`; client bấm "Mời báo giá" ở hồ sơ freelancer; freelancer xem `/invites` | Chỉ thấy mục của mình; không mời trùng, không mời người đã báo giá; freelancer nhận thông báo |
+| 31 | Gợi ý và tìm nâng cao | Freelancer vào `/jobs`: mục "Gợi ý cho bạn"; chọn nhiều kỹ năng, sắp xếp theo ngân sách | Gợi ý xếp theo số kỹ năng trùng, bỏ việc đã báo giá; phân trang không lặp/sót |
+| 32 | Mẫu báo giá | Ở form báo giá: lưu thư làm mẫu, chọn lại, xóa | Tối đa 10 mẫu mỗi người; không thấy mẫu của người khác |
+| 33 | Đánh giá công bằng | Một bên đánh giá trước | Đánh giá ẩn đến khi bên kia đánh giá hoặc sau 14 ngày; người được đánh giá trả lời công khai đúng một lần |
+| 34 | Tiến độ và biên nhận | Ở trang hợp đồng: xem "Tiến độ và hoạt động", bấm "Biên nhận" ở giai đoạn | Tiến độ theo tiền; biên nhận khớp sổ cái (phí + phần freelancer = tổng); chỉ hai bên xem được |
+| 35 | Thông báo theo loại | Ở `/notifications` mở "Tùy chọn thông báo", tắt một loại | Loại bị tắt không tạo thông báo trong ứng dụng mới |
+| 36 | Mã giảm phí | Admin tạo mã ở `/admin/promos`; client nhập mã khi nhận báo giá | Phí hợp đồng giảm đúng mức; mã sai/hết hạn/hết lượt/không phải hợp đồng đầu bị từ chối; sổ cái cân bằng |
 | 20 | Phân quyền | Freelancer mở `/jobs/new`; client mở `/profile`; mở `/admin/disputes` bằng tài khoản không phải admin | Không thao tác được (backend từ chối), không lộ dữ liệu |
 
 ## 3. Kiểm thử tự động (chạy trước khi nghiệm thu)
 
 | Lệnh | Nội dung |
 |---|---|
-| `cd backend && npm test` | 67 test: API, quyền, sổ cái cân bằng, outbox, thông báo, chat theo luồng, tranh chấp, đánh giá, pháp lý (cần Postgres đã nạp `db/schema.sql`) |
+| `cd backend && npm test` | ~110 test: API, quyền, sổ cái cân bằng, outbox, thông báo, chat theo luồng, tranh chấp, đánh giá, pháp lý (cần Postgres đã nạp `db/schema.sql`) |
 | `cd web && npm test` | Test thành phần, axe (khả năng truy cập), hàm tiện ích |
 | `cd web && npm run e2e` | Smoke test giao diện với API giả |
 | `cd web && npm run e2e:full` | **Toàn luồng với backend thật**: đăng ký → đăng việc → hồ sơ → tìm việc → báo giá → chat → nhận → nạp/nộp/duyệt → đánh giá → thông báo; đóng việc; tranh chấp do admin phân xử (cần backend đang chạy và đã `npm run seed`) |
@@ -78,7 +85,7 @@ CI chạy tất cả các lệnh trên (job `e2e-full` dựng Postgres, backend 
 
 ## 4. Tiêu chí đạt / không đạt
 
-**Đạt** khi: (a) 20 kịch bản ở mục 2 đều cho kết quả mong đợi; (b) các lệnh ở mục 3 đều xanh; (c) không có dòng nào chuyển tiền thật hay gửi email thật (kiểm tra log backend: chỉ có `mail.simulated`).
+**Đạt** khi: (a) 36 kịch bản ở mục 2 đều cho kết quả mong đợi; (b) các lệnh ở mục 3 đều xanh; (c) không có dòng nào chuyển tiền thật hay gửi email thật (kiểm tra log backend: chỉ có `mail.simulated`).
 
 **Không đạt** nếu có một trong: mất dữ liệu; một người đọc/ghi được dữ liệu của người khác; sổ cái lệch; thao tác sai vai trò vẫn thành công; lỗi máy chủ 500 trong luồng chính.
 

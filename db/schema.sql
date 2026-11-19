@@ -116,6 +116,7 @@ CREATE TABLE contracts (
   currency      char(3) NOT NULL,
   platform_fee_bps integer NOT NULL CHECK (platform_fee_bps BETWEEN 0 AND 5000),
   status        contract_status NOT NULL DEFAULT 'active',
+  promo_code    text,                        -- mã giảm phí đã áp dụng (phí đã trừ vào platform_fee_bps)
   created_at    timestamptz NOT NULL DEFAULT now(),
   CHECK (client_id <> freelancer_id)
 );
@@ -175,6 +176,8 @@ CREATE TABLE reviews (
   target_id   uuid NOT NULL REFERENCES users(id),
   rating      smallint NOT NULL CHECK (rating BETWEEN 1 AND 5),
   comment     text,
+  reply       text,                          -- người được đánh giá trả lời công khai một lần
+  replied_at  timestamptz,
   created_at  timestamptz NOT NULL DEFAULT now(),
   UNIQUE (contract_id, author_id)
 );
@@ -349,3 +352,52 @@ CREATE TABLE files (
   created_at   timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX files_owner_idx ON files(owner_id);
+
+-- ===== Mở rộng đợt 8: lưu mục, lời mời, mẫu báo giá, tùy chọn thông báo, mã giảm phí =====
+
+CREATE TABLE saved_items (
+  user_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind       text NOT NULL CHECK (kind IN ('job','freelancer')),
+  target_id  uuid NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, kind, target_id)
+);
+
+CREATE TABLE job_invites (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id        uuid NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  freelancer_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  message       text,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (job_id, freelancer_id)
+);
+CREATE INDEX job_invites_freelancer_idx ON job_invites(freelancer_id, created_at DESC);
+
+CREATE TABLE proposal_templates (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  freelancer_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name          text NOT NULL,
+  body          text NOT NULL,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX proposal_templates_owner_idx ON proposal_templates(freelancer_id);
+
+-- Chỉ lưu các loại bị tắt/bật khác mặc định; không có dòng = bật.
+CREATE TABLE notification_prefs (
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type    text NOT NULL,
+  enabled boolean NOT NULL,
+  PRIMARY KEY (user_id, type)
+);
+
+CREATE TABLE fee_promos (
+  code        text PRIMARY KEY CHECK (code ~ '^[A-Z0-9_-]{3,32}$'),
+  discount_bps integer NOT NULL CHECK (discount_bps BETWEEN 1 AND 5000),
+  max_uses    integer CHECK (max_uses > 0),
+  used_count  integer NOT NULL DEFAULT 0,
+  expires_at  timestamptz,
+  first_contract_only boolean NOT NULL DEFAULT true,
+  created_by  uuid REFERENCES users(id),
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  CHECK (max_uses IS NULL OR used_count <= max_uses)
+);

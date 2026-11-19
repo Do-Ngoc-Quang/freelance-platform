@@ -22,6 +22,7 @@ export function ProposalsPanel({ jobId, onAccepted }: { jobId: string; onAccepte
   const [msg, setMsg] = useState<string | null>(null);
   const [accepting, setAccepting] = useState<string | null>(null);
   const [chatWith, setChatWith] = useState<string | null>(null);
+  const [promo, setPromo] = useState('');
   const [rows, setRows] = useState<MilestoneRow[]>([{ title: 'Toàn bộ dự án', amount: '' }]);
   const fail = (e: unknown) => setMsg(e instanceof ApiError ? e.message : 'Không kết nối được máy chủ');
 
@@ -39,7 +40,7 @@ export function ProposalsPanel({ jobId, onAccepted }: { jobId: string; onAccepte
     if (err) { setMsg(err); return; }
     setMsg(null);
     try {
-      const c = await call<{ id: string }>('POST /proposals/{id}/accept', { params: { id: p.id }, body: { milestones: toMilestonePayload(rows) } });
+      const c = await call<{ id: string }>('POST /proposals/{id}/accept', { params: { id: p.id }, body: { milestones: toMilestonePayload(rows), ...(promo.trim() ? { promoCode: promo.trim() } : {}) } });
       onAccepted?.(c.id);
     } catch (e) { fail(e); }
   }
@@ -86,6 +87,7 @@ export function ProposalsPanel({ jobId, onAccepted }: { jobId: string; onAccepte
                       <Field label="Số tiền (₫)" inputMode="numeric" value={r.amount} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)))} />
                     </div>
                   ))}
+                  <Field label="Mã giảm phí (không bắt buộc)" hint="Mã giảm phí nền tảng, nếu bạn có." value={promo} onChange={(e) => setPromo(e.target.value)} />
                   <div className="flex flex-wrap gap-2">
                     <Button variant="secondary" onClick={() => setRows([...rows, { title: '', amount: '' }])}>Thêm milestone</Button>
                     <Button onClick={() => accept(p)}>Xác nhận nhận</Button>

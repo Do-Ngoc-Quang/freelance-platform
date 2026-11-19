@@ -18,7 +18,7 @@ export interface FreelancerRow {
 }
 export interface PortfolioItem { id: string; title: string; description: string | null; file_key?: string | null; created_at: string }
 export interface FreelancerProfile extends FreelancerRow { bio: string | null; verified?: boolean; portfolio?: PortfolioItem[] }
-export interface ReviewItem { id: string; contract_id: string; author_id: string; author_name: string; rating: number; comment: string | null; created_at: string }
+export interface ReviewItem { id: string; contract_id: string; author_id: string; author_name: string; rating: number; comment: string | null; reply?: string | null; replied_at?: string | null; created_at: string }
 export interface ReviewsResult { count: number; average: number | null; reviews: ReviewItem[] }
 export interface MyProposal {
   id: string; job_id: string; job_title: string; job_status: string; cover_letter: string; bid_amount: string | number; status: string; created_at: string;
