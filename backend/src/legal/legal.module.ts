@@ -1,21 +1,99 @@
-import { BadRequestException, Body, ConflictException, Controller, Get, HttpCode, Inject, Injectable, Module, Post, Req, UseGuards } from '@nestjs/common';
-import { IsBoolean } from 'class-validator';
+import { BadRequestException, Body, ConflictException, Controller, Get, HttpCode, Inject, Injectable, Module, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { IsBoolean, IsInt, IsOptional, IsString, Length, Min, MinLength } from 'class-validator';
 import { Pool } from 'pg';
 import { PG } from '../db';
-import { AuthGuard, AuthUser, CurrentUser } from '../auth';
+import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth';
+import { MAILER, Mailer } from '../notifications';
 import { LEGAL_VERSIONS, legalConfirmed } from './versions';
 
 class MarketingDto { @IsBoolean() granted: boolean; }
+class RectifyDto {
+  @IsOptional() @IsString() @MinLength(1) fullName?: string;
+  @IsOptional() @IsString() @Length(2, 2) countryCode?: string;
+}
+class RestrictDto { @IsBoolean() restricted: boolean; }
+class BreachDto {
+  @IsString() @MinLength(10) description: string;
+  @IsOptional() @IsInt() @Min(0) affectedCount?: number;
+}
+
+/** Thời hạn lưu trữ (ngày), cấu hình bằng biến môi trường. Sổ cái và nhật ký kiểm toán KHÔNG bị dọn (nghĩa vụ kế toán/kiểm toán). */
+const days = (name: string, d: number) => { const v = Number(process.env[name] ?? d); return Number.isInteger(v) && v >= 1 ? v : d; };
+export const retention = () => ({
+  loginFailures: days('RETENTION_LOGIN_FAILURES_DAYS', 1),
+  sessions: days('RETENTION_SESSIONS_DAYS', 30),
+  passwordResets: days('RETENTION_PASSWORD_RESETS_DAYS', 7),
+  outbox: days('RETENTION_OUTBOX_DAYS', 30),
+});
 
 @Injectable()
 export class LegalService {
-  constructor(@Inject(PG) private db: Pool) {}
+  constructor(@Inject(PG) private db: Pool, @Inject(MAILER) private mailer: Mailer) {}
 
   status() {
     return {
       versions: LEGAL_VERSIONS,
       confirmed: legalConfirmed(), // false = bản nháp, chưa luật sư xác nhận, không mở cho người dùng thật
       paymentsLive: false,
+    };
+  }
+
+  /** Sửa dữ liệu không chính xác (quyền chỉnh sửa). */
+  async rectify(userId: string, d: RectifyDto) {
+    const r = await this.db.query(
+      `UPDATE users SET full_name = COALESCE($2, full_name), country_code = COALESCE(upper($3), country_code)
+       WHERE id=$1 AND is_active RETURNING id, email, full_name, country_code`, [userId, d.fullName ?? null, d.countryCode ?? null]);
+    await this.db.query(`INSERT INTO data_requests(user_id,kind,status,completed_at) VALUES($1,'rectify','done',now())`, [userId]);
+    await this.db.query(`INSERT INTO audit_log(actor_id,action,entity,entity_id) VALUES($1::uuid,'account.rectified','user',$1::text)`, [userId]);
+    return r.rows[0];
+  }
+
+  /** Hạn chế xử lý: tắt tiếp thị và không gửi thông báo không thiết yếu cho tới khi bỏ hạn chế. */
+  async restrict(userId: string, restricted: boolean, m: { ip?: string; ua?: string }) {
+    await this.db.query(`UPDATE users SET processing_restricted_at = ${restricted ? 'now()' : 'NULL'} WHERE id=$1`, [userId]);
+    if (restricted) await this.setMarketing(userId, false, m);
+    await this.db.query(`INSERT INTO data_requests(user_id,kind,status,reason,completed_at) VALUES($1,'restrict','done',$2,now())`,
+      [userId, restricted ? 'restricted' : 'unrestricted']);
+    return { restricted };
+  }
+
+  /** Ghi nhận vi phạm dữ liệu; trả về hạn dự kiến thông báo (72 giờ là giả định, chưa xác nhận pháp lý). */
+  async reportBreach(adminId: string, d: BreachDto) {
+    const r = await this.db.query(
+      `INSERT INTO data_breaches(description, affected_count, created_by) VALUES($1,$2,$3) RETURNING *`,
+      [d.description, d.affectedCount ?? null, adminId]);
+    await this.db.query(`INSERT INTO audit_log(actor_id,action,entity,entity_id) VALUES($1::uuid,'breach.reported','breach',$2::text)`, [adminId, r.rows[0].id]);
+    return { ...r.rows[0], notifyBy: new Date(new Date(r.rows[0].detected_at).getTime() + 72 * 3600_000).toISOString() };
+  }
+
+  async markAuthorityNotified(id: string, adminId: string) {
+    const r = await this.db.query(`UPDATE data_breaches SET authority_notified_at = COALESCE(authority_notified_at, now()) WHERE id=$1 RETURNING *`, [id]);
+    if (!r.rows[0]) throw new BadRequestException('Không tìm thấy vụ việc');
+    await this.db.query(`INSERT INTO audit_log(actor_id,action,entity,entity_id) VALUES($1::uuid,'breach.authority_notified','breach',$2::text)`, [adminId, id]);
+    return r.rows[0];
+  }
+
+  /** Thông báo cho mọi người dùng còn hoạt động (thư giả lập, idempotent theo vụ việc + người dùng). */
+  async notifyUsers(id: string, adminId: string) {
+    const b = await this.db.query('SELECT 1 FROM data_breaches WHERE id=$1', [id]);
+    if (!b.rowCount) throw new BadRequestException('Không tìm thấy vụ việc');
+    const { rows } = await this.db.query('SELECT id, email FROM users WHERE is_active');
+    for (const u of rows) await this.mailer.send({ key: `breach:${id}:${u.id}`, to: u.email, template: 'data.breach', data: { breachId: id } });
+    await this.db.query(`UPDATE data_breaches SET users_notified_at = COALESCE(users_notified_at, now()) WHERE id=$1`, [id]);
+    await this.db.query(`INSERT INTO audit_log(actor_id,action,entity,entity_id,detail) VALUES($1::uuid,'breach.users_notified','breach',$2::text,$3)`,
+      [adminId, id, JSON.stringify({ recipients: rows.length })]);
+    return { recipients: rows.length };
+  }
+
+  /** Dọn dữ liệu quá hạn lưu trữ. Idempotent; trả về số dòng đã xoá theo bảng. */
+  async cleanup() {
+    const r = retention();
+    const del = async (sql: string, n: number) => (await this.db.query(sql, [n])).rowCount ?? 0;
+    return {
+      loginFailures: await del(`DELETE FROM login_failures WHERE created_at < now() - ($1 || ' days')::interval`, r.loginFailures),
+      sessions: await del(`DELETE FROM sessions WHERE (revoked_at < now() - ($1 || ' days')::interval) OR (expires_at < now() - ($1 || ' days')::interval)`, r.sessions),
+      passwordResets: await del(`DELETE FROM password_resets WHERE (used_at IS NOT NULL OR expires_at < now()) AND created_at < now() - ($1 || ' days')::interval`, r.passwordResets),
+      outbox: await del(`DELETE FROM outbox WHERE published_at IS NOT NULL AND published_at < now() - ($1 || ' days')::interval`, r.outbox),
     };
   }
 
@@ -94,6 +172,15 @@ export class LegalController {
   @Get('me/consents') @UseGuards(AuthGuard) consents(@CurrentUser() u: AuthUser) { return this.s.consents(u.id); }
   @Get('me/data-export') @UseGuards(AuthGuard) exportData(@CurrentUser() u: AuthUser) { return this.s.exportData(u.id); }
   @Post('me/delete-account') @HttpCode(204) @UseGuards(AuthGuard) deleteAccount(@CurrentUser() u: AuthUser) { return this.s.deleteAccount(u.id); }
+  @Patch('me') @UseGuards(AuthGuard) rectify(@CurrentUser() u: AuthUser, @Body() d: RectifyDto) { return this.s.rectify(u.id, d); }
+  @Post('me/restrict-processing') @HttpCode(200) @UseGuards(AuthGuard)
+  restrict(@CurrentUser() u: AuthUser, @Body() d: RestrictDto, @Req() req: any) { return this.s.restrict(u.id, d.restricted, meta(req)); }
+  @Post('admin/breaches') @UseGuards(AuthGuard) @Roles('admin') breach(@CurrentUser() u: AuthUser, @Body() d: BreachDto) { return this.s.reportBreach(u.id, d); }
+  @Post('admin/breaches/:id/authority-notified') @HttpCode(200) @UseGuards(AuthGuard) @Roles('admin')
+  authority(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.markAuthorityNotified(id, u.id); }
+  @Post('admin/breaches/:id/notify-users') @HttpCode(200) @UseGuards(AuthGuard) @Roles('admin')
+  notify(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.notifyUsers(id, u.id); }
+  @Post('admin/maintenance/cleanup') @HttpCode(200) @UseGuards(AuthGuard) @Roles('admin') cleanup() { return this.s.cleanup(); }
   @Post('me/consents/marketing') @HttpCode(200) @UseGuards(AuthGuard)
   marketing(@CurrentUser() u: AuthUser, @Body() d: MarketingDto, @Req() req: any) {
     if (typeof d.granted !== 'boolean') throw new BadRequestException();

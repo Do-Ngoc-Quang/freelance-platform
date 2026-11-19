@@ -5,6 +5,7 @@ import request from 'supertest';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
 import { PG } from '../src/db';
+import { FakeMailer, MAILER } from '../src/notifications';
 
 let app: INestApplication;
 let db: Pool;
@@ -19,7 +20,7 @@ beforeAll(async () => {
   await app.init();
   db = app.get(PG);
 });
-beforeEach(async () => { await db.query('TRUNCATE users, skills RESTART IDENTITY CASCADE'); });
+beforeEach(async () => { await db.query('TRUNCATE users, skills, outbox, login_failures RESTART IDENTITY CASCADE'); });
 afterAll(async () => { await app.close(); await db.end(); });
 
 describe('đồng ý khi đăng ký', () => {
@@ -92,5 +93,56 @@ describe('mã số thuế', () => {
     for (const ok of ['0123456789', '0123456789-001'])
       await db.query('UPDATE freelancer_profiles SET tax_code=$1', [ok]);
     await expect(db.query(`UPDATE freelancer_profiles SET tax_code='abc'`)).rejects.toThrow();
+  });
+});
+
+describe('sửa, hạn chế, vi phạm dữ liệu, lưu trữ', () => {
+  const adminToken = async () => {
+    await http().post('/auth/register').send(body('admin@x.vn'));
+    await db.query(`UPDATE users SET role='admin' WHERE email='admin@x.vn'`);
+    return (await http().post('/auth/login').send({ email: 'admin@x.vn', password: 'password123' })).body.token as string;
+  };
+
+  it('sửa họ tên và quốc gia', async () => {
+    const t = (await http().post('/auth/register').send(body('a@x.vn'))).body.token;
+    const r = await http().patch('/me').set(auth(t)).send({ fullName: 'Tran B', countryCode: 'sg' });
+    expect(r.body).toMatchObject({ full_name: 'Tran B', country_code: 'SG' });
+    expect((await http().patch('/me').set(auth(t)).send({ countryCode: 'VNM' })).status).toBe(400);
+  });
+
+  it('hạn chế xử lý: tắt tiếp thị, bỏ qua thư không thiết yếu; bỏ hạn chế được', async () => {
+    const t = (await http().post('/auth/register').send(body('a@x.vn'))).body.token;
+    await http().post('/me/consents/marketing').set(auth(t)).send({ granted: true });
+    expect((await http().post('/me/restrict-processing').set(auth(t)).send({ restricted: true })).body).toEqual({ restricted: true });
+    const c = await http().get('/me/consents').set(auth(t));
+    expect(c.body.find((x: any) => x.purpose === 'marketing').granted).toBe(false);
+    expect((await db.query('SELECT processing_restricted_at FROM users')).rows[0].processing_restricted_at).not.toBeNull();
+    await http().post('/me/restrict-processing').set(auth(t)).send({ restricted: false });
+    expect((await db.query('SELECT processing_restricted_at FROM users')).rows[0].processing_restricted_at).toBeNull();
+  });
+
+  it('vi phạm dữ liệu: chỉ admin, ghi hạn thông báo, thông báo người dùng idempotent', async () => {
+    const t = (await http().post('/auth/register').send(body('a@x.vn'))).body.token;
+    expect((await http().post('/admin/breaches').set(auth(t)).send({ description: 'Lộ danh sách email' })).status).toBe(403);
+    const admin = await adminToken();
+    const b = await http().post('/admin/breaches').set(auth(admin)).send({ description: 'Lộ danh sách email', affectedCount: 2 });
+    expect(b.status).toBe(201);
+    expect(new Date(b.body.notifyBy).getTime() - new Date(b.body.detected_at).getTime()).toBe(72 * 3600_000);
+    const mailer = app.get(MAILER) as FakeMailer;
+    expect((await http().post(`/admin/breaches/${b.body.id}/notify-users`).set(auth(admin))).body.recipients).toBe(2);
+    await http().post(`/admin/breaches/${b.body.id}/notify-users`).set(auth(admin));
+    expect(mailer.sent.filter((m) => m.template === 'data.breach')).toHaveLength(2);
+    expect((await http().post(`/admin/breaches/${b.body.id}/authority-notified`).set(auth(admin))).body.authority_notified_at).not.toBeNull();
+  });
+
+  it('dọn dữ liệu quá hạn nhưng giữ sổ cái và nhật ký', async () => {
+    await http().post('/auth/register').send(body('a@x.vn'));
+    const admin = await adminToken();
+    await db.query(`INSERT INTO login_failures(email, created_at) VALUES('a@x.vn', now() - interval '3 days'), ('a@x.vn', now())`);
+    await db.query(`INSERT INTO outbox(event_type,aggregate_type,aggregate_id,published_at) VALUES('x','x','1', now() - interval '90 days'), ('x','x','2', NULL)`);
+    const r = await http().post('/admin/maintenance/cleanup').set(auth(admin));
+    expect(r.body).toMatchObject({ loginFailures: 1, outbox: 1 });
+    expect((await db.query('SELECT count(*)::int n FROM login_failures')).rows[0].n).toBe(1);
+    expect((await db.query('SELECT count(*)::int n FROM outbox')).rows[0].n).toBe(1);
   });
 });

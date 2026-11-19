@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
+import { ProblemFilter } from './problem';
 import { DbModule } from './db';
 import { AuthModule } from './auth';
 import { ProfilesModule } from './profiles';
@@ -10,8 +12,11 @@ import { ContractsModule } from './contracts';
 import { LegalModule } from './legal';
 import { PaymentsModule } from './payments';
 import { NotificationsModule } from './notifications';
+import { DisputesModule } from './disputes';
+import { ReviewsModule } from './reviews';
 
 @Module({
-  imports: [DbModule, OutboxModule, NotificationsModule, AuthModule, LegalModule, ProfilesModule, JobsModule, ProposalsModule, MessagesModule, PaymentsModule, ContractsModule],
+  providers: [{ provide: APP_FILTER, useClass: ProblemFilter }],
+  imports: [DbModule, OutboxModule, NotificationsModule, AuthModule, LegalModule, ProfilesModule, JobsModule, ProposalsModule, MessagesModule, PaymentsModule, ContractsModule, DisputesModule, ReviewsModule],
 })
 export class AppModule {}

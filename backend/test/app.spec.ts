@@ -53,9 +53,9 @@ describe('luồng chính', () => {
       .send({ title: 'Xây API NestJS', description: 'Cần dev backend', budgetMin: 1000000, budgetMax: 5000000, skills: ['NestJS'] });
     expect(r.status).toBe(201);
     jobId = r.body.id;
-    expect((await request(app.getHttpServer()).get('/jobs?q=nestjs')).body).toHaveLength(1);
-    expect((await request(app.getHttpServer()).get('/jobs?skill=NestJS')).body).toHaveLength(1);
-    expect((await request(app.getHttpServer()).get('/jobs?q=java')).body).toHaveLength(0);
+    expect((await request(app.getHttpServer()).get('/jobs?q=nestjs')).body.items).toHaveLength(1);
+    expect((await request(app.getHttpServer()).get('/jobs?skill=NestJS')).body.items).toHaveLength(1);
+    expect((await request(app.getHttpServer()).get('/jobs?q=java')).body.items).toHaveLength(0);
     const fr = await request(app.getHttpServer()).post('/jobs').set('Authorization', `Bearer ${free}`).send({ title: 't', description: 'd' });
     expect(fr.status).toBe(403);
   });

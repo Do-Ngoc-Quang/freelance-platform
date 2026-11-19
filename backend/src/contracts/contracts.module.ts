@@ -121,7 +121,7 @@ export class ContractsService {
     const out = await this.setStatus(id, 'approve', 'released');
     await this.db.query(
       `UPDATE contracts SET status='completed' WHERE id=$1 AND status='active'
-         AND NOT EXISTS (SELECT 1 FROM milestones WHERE contract_id=$1 AND status<>'released')`, [m.contract_id]);
+         AND NOT EXISTS (SELECT 1 FROM milestones WHERE contract_id=$1 AND status NOT IN ('released','refunded'))`, [m.contract_id]);
     return out;
   }
 }

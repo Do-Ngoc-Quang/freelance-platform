@@ -14,7 +14,7 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
     console.log(JSON.stringify({ level: 'info', msg: 'outbox.event', id: e.id, type: e.type,
       aggregateType: e.aggregateType, aggregateId: e.aggregateId }));
     if (e.type === 'job.created') {
-      const { rows } = await this.db.query('SELECT email FROM users WHERE id=$1 AND is_active', [e.payload?.clientId]);
+      const { rows } = await this.db.query('SELECT email FROM users WHERE id=$1 AND is_active AND processing_restricted_at IS NULL', [e.payload?.clientId]);
       if (rows[0]) await this.mailer.send({ key: `outbox:${e.id}`, to: rows[0].email, template: 'job.created', data: { jobId: e.aggregateId } });
     }
   }
