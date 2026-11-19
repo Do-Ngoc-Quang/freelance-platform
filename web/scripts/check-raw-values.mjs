@@ -10,6 +10,7 @@ const rules = [
   [/\[\s*-?\d+(?:\.\d+)?(?:px|rem|em)\s*\]/, 'kích thước tuỳ ý trong class (dùng thang token)'],
   [/\[#[0-9a-fA-F]+\]/, 'màu tuỳ ý trong class'],
   [/style=\{\{[^}]*(?:color|background|border)/, 'style inline về màu'],
+  [/\b(?:bg-linear|bg-radial|bg-conic|bg-gradient)-|\b(?:linear|radial|conic)-gradient\(/, 'gradient (giao diện chỉ dùng màu phẳng)'],
 ];
 
 export function scan(text) {

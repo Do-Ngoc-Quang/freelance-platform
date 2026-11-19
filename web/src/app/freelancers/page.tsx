@@ -1,11 +1,11 @@
-import { FreelancersBrowser, PublicShell } from '@/ui';
+import { FreelancersBrowser, PageHeader, PublicShell } from '@/ui';
 
 export const metadata = { title: 'Freelancer · Freelance IT Việt Nam' };
 
 export default function FreelancersPage() {
   return (
     <PublicShell current="/freelancers">
-      <h1 className="mb-4 text-2xl font-semibold text-text-primary">Freelancer</h1>
+      <PageHeader title="Freelancer" description="Tìm người phù hợp theo kỹ năng, kinh nghiệm và đánh giá." />
       <FreelancersBrowser />
     </PublicShell>
   );

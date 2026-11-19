@@ -6,8 +6,9 @@ import { formatDate } from '@/lib/format';
 import { Button } from './Button';
 import { Card } from './Card';
 import { EmptyState } from './EmptyState';
-import { Field } from './Field';
+import { Field, SelectField } from './Field';
 import { Toast } from './Toast';
+import { Gavel } from './icons';
 
 interface Dispute { id: string; milestone_id: string; reason: string; status: string; created_at: string }
 const OPEN = ['open', 'under_review'];
@@ -38,22 +39,24 @@ export function AdminDisputes() {
   return (
     <div className="flex max-w-3xl flex-col gap-3">
       {msg && <Toast kind={msg.kind} message={msg.text} />}
-      {list.length === 0 ? <EmptyState title="Chưa có tranh chấp" description="Tranh chấp do các bên mở sẽ hiện ở đây." /> : (
+      {list.length === 0 ? <EmptyState icon={<Gavel />} title="Chưa có tranh chấp" description="Tranh chấp do các bên mở sẽ hiện ở đây." /> : (
         <ul className="flex flex-col gap-3">
           {list.map((d) => (
             <li key={d.id}><Card>
-              <p className="text-sm text-text-secondary">{formatDate(d.created_at)} · {LABEL[d.status] ?? d.status}</p>
-              <p className="mt-1 text-text-primary">{d.reason}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${OPEN.includes(d.status) ? 'bg-danger-soft text-on-danger-soft' : 'bg-bg-subtle text-text-secondary'}`}>
+                  <Gavel aria-hidden="true" className="size-3.5" />{LABEL[d.status] ?? d.status}
+                </span>
+                <span className="text-sm text-text-secondary">{formatDate(d.created_at)}</span>
+              </div>
+              <p className="mt-3 text-text-primary">{d.reason}</p>
               {OPEN.includes(d.status) && (
-                <div className="mt-3 flex flex-col gap-3">
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor={`o-${d.id}`} className="text-sm font-medium text-text-primary">Kết quả</label>
-                    <select id={`o-${d.id}`} value={f(d.id).outcome} onChange={(e) => set(d.id, { outcome: e.target.value })} className="h-11 rounded-md border border-border-control bg-bg-surface px-3 text-base text-text-primary">
-                      <option value="client">Hoàn toàn bộ cho client</option>
-                      <option value="freelancer">Trả toàn bộ cho freelancer</option>
-                      <option value="split">Chia</option>
-                    </select>
-                  </div>
+                <div className="mt-4 flex flex-col gap-3 border-t border-border-default pt-4">
+                  <SelectField id={`o-${d.id}`} label="Kết quả" value={f(d.id).outcome} onChange={(e) => set(d.id, { outcome: e.target.value })}>
+                    <option value="client">Hoàn toàn bộ cho client</option>
+                    <option value="freelancer">Trả toàn bộ cho freelancer</option>
+                    <option value="split">Chia</option>
+                  </SelectField>
                   {f(d.id).outcome === 'split' && <Field label="Phần freelancer nhận (₫, trước phí)" inputMode="numeric" value={f(d.id).amount} onChange={(e) => set(d.id, { amount: e.target.value })} />}
                   <Field label="Ghi chú phân xử" value={f(d.id).note} hint="Tối thiểu 5 ký tự" onChange={(e) => set(d.id, { note: e.target.value })} />
                   <div><Button onClick={() => resolve(d.id)}>Phân xử</Button></div>

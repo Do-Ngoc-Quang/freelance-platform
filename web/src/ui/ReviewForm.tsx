@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { ApiError } from '@/lib/api';
 import { call } from '@/lib/client';
 import { Button } from './Button';
+import { SelectField, TextAreaField } from './Field';
 import { Toast } from './Toast';
 
 export function ReviewForm({ contractId }: { contractId: string }) {
@@ -21,18 +22,12 @@ export function ReviewForm({ contractId }: { contractId: string }) {
   }
   return (
     <form onSubmit={submit} className="flex flex-col gap-3" aria-label="Đánh giá hợp đồng">
-      <div className="flex flex-col gap-1">
-        <label htmlFor="rating" className="text-sm font-medium text-text-primary">Điểm</label>
-        <select id="rating" value={rating} onChange={(e) => setRating(e.target.value)} className="h-11 rounded-md border border-border-control bg-bg-surface px-3 text-base text-text-primary">
-          {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} sao</option>)}
-        </select>
-      </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="comment" className="text-sm font-medium text-text-primary">Nhận xét (không bắt buộc)</label>
-        <textarea id="comment" rows={3} maxLength={2000} value={comment} onChange={(e) => setComment(e.target.value)} className="rounded-md border border-border-control bg-bg-surface p-3 text-base text-text-primary" />
-      </div>
+      <SelectField id="rating" label="Điểm" value={rating} onChange={(e) => setRating(e.target.value)} className="sm:max-w-48">
+        {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} sao</option>)}
+      </SelectField>
+      <TextAreaField id="comment" label="Nhận xét (không bắt buộc)" rows={3} maxLength={2000} value={comment} onChange={(e) => setComment(e.target.value)} />
       {msg && <Toast kind={msg.kind} message={msg.text} />}
-      <Button type="submit" loading={busy}>Gửi đánh giá</Button>
+      <div><Button type="submit" loading={busy}>Gửi đánh giá</Button></div>
     </form>
   );
 }

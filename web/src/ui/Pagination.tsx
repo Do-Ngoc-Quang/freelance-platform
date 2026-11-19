@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 interface Props { page: number; totalPages: number; hrefFor: (page: number) => string }
 
-const item = 'flex min-h-11 min-w-11 items-center justify-center rounded-md px-3 text-sm font-medium';
+const item = 'flex min-h-11 min-w-11 items-center justify-center rounded-lg px-3 text-sm font-medium';
 
 export function Pagination({ page, totalPages, hrefFor }: Props) {
   if (totalPages <= 1) return null;

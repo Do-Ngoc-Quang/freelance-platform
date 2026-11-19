@@ -1,6 +1,6 @@
-# Đặc tả giao diện web (giai đoạn 1: chỉ web, chỉ nền sáng)
+# Đặc tả giao diện web (giai đoạn 1: chỉ web; giao diện sáng và tối)
 
-Phạm vi: **web responsive** (điện thoại → máy tính). Chưa làm app mobile. **Chỉ một giao diện nền sáng**, không có chế độ tối. Tài liệu này thay thế các mục về chế độ tối/sáng-tối trong `03-frontend-uiux.md`.
+Phạm vi: **web responsive** (điện thoại → máy tính). Chưa làm app mobile. **Hai giao diện sáng và tối**; người dùng chọn *Theo hệ thống* (mặc định), *Sáng* hoặc *Tối* bằng `ThemeToggle` (thanh trên và chân trang). Lựa chọn lưu trong trình duyệt (`localStorage`, khoá `ft_theme`); một đoạn script nhỏ trong `<head>` áp dụng trước khi vẽ trang để không nháy màu. Tài liệu này thay thế các mục về chế độ sáng/tối trong `03-frontend-uiux.md`.
 
 ## 1. Nguyên tắc thống nhất (luật, không phải gợi ý)
 1. **Một nguồn sự thật**: toàn bộ màu, cỡ chữ, khoảng cách, bo góc, bóng, chuyển động nằm trong `tokens` (JSON → biến CSS + cấu hình Tailwind). Mã giao diện **không được** chứa giá trị thô (`#fff`, `13px`, `margin: 7px`).
@@ -9,35 +9,41 @@ Phạm vi: **web responsive** (điện thoại → máy tính). Chưa làm app m
 4. **Một giọng nói**: cùng thuật ngữ, cùng cách viết nhãn nút/lỗi (mục 7).
 5. Máy kiểm tra, không dựa vào trí nhớ của agent: lint chặn giá trị thô và import component ngoài bộ chung; ảnh chụp so sánh trực quan chặn thay đổi ngoài ý muốn; `axe` chặn lỗi tiếp cận.
 
-## 2. Màu (nền sáng duy nhất)
+## 2. Màu (bộ sáng và bộ tối)
 
-Tỷ lệ tương phản đã đo bằng công thức WCAG 2.x.
+Giá trị chính xác nằm trong `web/tokens/tokens.json`: `color` (sáng) và `colorDark` (tối) phải có cùng danh sách khoá; `npm run tokens` đo tương phản WCAG 2.x cho mọi cặp khai báo **ở cả hai bộ** và dừng nếu không đạt. Component chỉ dùng tên token (`bg-bg-surface`, `text-text-primary`…), không bao giờ viết riêng cho chế độ tối (`dark:`), nên một component đúng ở chế độ sáng sẽ tự đúng ở chế độ tối.
 
-**Trung tính (slate)**
+Nguyên tắc giảm độ đậm (11/2026): không dùng khối nền đen lớn (chân trang, khối kêu gọi, cột giới thiệu dùng nền trắng hoặc `primary-soft`); chữ chính là xám than `#1F2637` thay vì gần đen; tiêu đề dùng độ đậm 600, chỉ tiêu đề trang chủ dùng 700. Chế độ tối dùng nền xám xanh (`#141A26` / `#1B2232`), không dùng đen tuyền.
 
-| Token | Giá trị | Dùng cho | Tương phản |
-|---|---|---|---|
-| `bg.page` | `#F8FAFC` | nền trang | — |
-| `bg.surface` | `#FFFFFF` | thẻ, bảng, hộp thoại, ô nhập | — |
-| `bg.subtle` | `#F1F5F9` | vùng phụ, hàng xen kẽ, hover nhẹ | — |
-| `border.default` | `#CBD5E1` | viền thẻ, đường kẻ (trang trí) | 1,48 trên trắng (không dùng cho ranh giới điều khiển) |
-| `border.control` | `#64748B` | viền ô nhập, checkbox, radio | 4,76 trên trắng |
-| `text.primary` | `#0F172A` | nội dung chính | 17,85 trên trắng |
-| `text.secondary` | `#475569` | mô tả, nhãn phụ | 7,58 trên trắng |
-| `text.placeholder` | `#64748B` | gợi ý trong ô nhập | 4,76 trên trắng |
+**Trung tính**
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `bg.page` | `#F7F8FB` | nền trang |
+| `bg.surface` | `#FFFFFF` | thẻ, bảng, hộp thoại, ô nhập |
+| `bg.subtle` | `#F1F3F8` | vùng phụ, hover nhẹ, nhóm tab |
+| `overlay` | `#1F263766` | nền phủ sau hộp thoại |
+| `border.default` | `#E3E7EF` | viền thẻ, đường kẻ (trang trí, không dùng cho ranh giới điều khiển) |
+| `border.control` | `#687286` | viền ô nhập, checkbox, radio (≥ 3:1 trên trắng) |
+| `text.primary` / `text.secondary` / `text.placeholder` | `#1F2637` / `#525C70` / `#687286` | nội dung / mô tả / gợi ý |
 
 **Thương hiệu và ngữ nghĩa**
 
-| Token | Nền | Chữ/biểu tượng | Tương phản chữ |
-|---|---|---|---|
-| `primary` | `#2563EB` (hover `#1D4ED8`) | `#FFFFFF` | 5,17 / 6,70 |
-| `success.soft` | `#DCFCE7` | `#166534` | 6,49 |
-| `warning.soft` | `#FEF3C7` | `#92400E` | 6,37 |
-| `danger.soft` | `#FEE2E2` | `#991B1B` | 6,80 |
-| `info.soft` | `#DBEAFE` | `#1E40AF` | 7,15 |
-| `danger` (nút nguy hiểm) | `#DC2626` | `#FFFFFF` | 4,83 |
+| Token | Nền | Chữ/biểu tượng |
+|---|---|---|
+| `primary` (hover `#4338CA`) | `#4F46E5` | `#FFFFFF` |
+| `primary-soft` | `#EEF0FF` | `#3730A3` |
+| `accent` / `accent-soft` | `#0D9488` / `#E6F7F5` | `#115E59` |
+| `success` (chấm, đường tiến độ) | `#16A34A` | — |
+| `success.soft` | `#DCFCE7` | `#166534` |
+| `warning.soft` | `#FEF3C7` | `#92400E` |
+| `danger.soft` | `#FEE2E2` | `#991B1B` |
+| `info.soft` | `#DBEAFE` | `#1E40AF` |
+| `danger` (nút nguy hiểm) | `#DC2626` | `#FFFFFF` |
+| `rating` (sao, trang trí kèm chữ) | `#F59E0B` | — |
 
 Quy tắc dùng màu:
+- **Không dùng gradient** (chuyển màu, quầng mờ, chữ chuyển màu): mọi bề mặt dùng màu phẳng từ token. Lint `npm run lint:raw` chặn `bg-linear-*`, `bg-radial-*`, `*-gradient(`.
 - Màu chủ đạo `primary` chỉ cho **một hành động chính mỗi màn hình** và liên kết.
 - Màu ngữ nghĩa luôn đi kèm **biểu tượng hoặc chữ**, không chỉ dùng màu để truyền nghĩa.
 - Vòng focus: viền 2px `primary` + khoảng cách 2px, thấy rõ trên mọi nền.
@@ -47,13 +53,13 @@ Quy tắc dùng màu:
 
 - **Phông**: Inter (đủ dấu tiếng Việt), dự phòng `system-ui`. Số dùng `tabular-nums` cho tiền và bảng.
 - **Thang chữ cố định** (px / dòng): `xs 12/16`, `sm 14/20`, `base 16/24`, `lg 18/28`, `xl 20/28`, `2xl 24/32`, `3xl 30/36`. Nội dung chính tối thiểu 16px trên điện thoại.
-- **Độ đậm**: 400 thường, 500 nhãn, 600 tiêu đề.
+- **Độ đậm**: 400 thường, 500 nhãn, 600 tiêu đề (700 chỉ cho tiêu đề trang chủ).
 - **Khoảng cách**: thang 4px (`1=4, 2=8, 3=12, 4=16, 6=24, 8=32, 12=48`). Không giá trị ngoài thang.
-- **Bo góc**: `sm 6`, `md 8` (mặc định), `lg 12` (thẻ lớn, hộp thoại), `full` (huy hiệu, avatar).
-- **Bóng**: chỉ ba mức (`none`, `sm` cho thẻ nổi nhẹ, `md` cho menu/hộp thoại). Ưu tiên viền hơn bóng.
+- **Bo góc**: `sm 6`, `md 8`, `lg 12` (nút, ô nhập), `xl 16` (thẻ), `2xl 24` (hộp thoại, khối lớn), `full` (huy hiệu, avatar).
+- **Bóng**: bốn mức (`none`, `sm` thẻ, `md` menu/khung nổi, `lg` thẻ đang rê chuột/hộp thoại). Ưu tiên viền hơn bóng.
 - **Chuyển động**: 150ms cho tương tác nhỏ, 250ms cho hộp thoại/ngăn kéo; tôn trọng `prefers-reduced-motion`.
 - **Mục tiêu chạm**: tối thiểu 44×44px trên điện thoại.
-- **Biểu tượng**: một bộ duy nhất (Lucide), nét 1,5–2px, cỡ 16/20/24.
+- **Biểu tượng**: một bộ duy nhất (Lucide, qua `web/src/ui/icons.ts`), nét 1,5–2px, cỡ 16/20/24; luôn `aria-hidden` khi đi kèm chữ.
 
 ## 4. Bố cục đáp ứng
 

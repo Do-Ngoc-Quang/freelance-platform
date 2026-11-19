@@ -12,6 +12,7 @@ import { Field } from './Field';
 import { MoneyAmount } from './MoneyAmount';
 import { StatusBadge } from './StatusBadge';
 import { Toast } from './Toast';
+import { Avatar } from './Avatar';
 
 interface Proposal { id: string; freelancer_id: string; full_name: string; cover_letter: string; bid_amount: string | number; status: string }
 
@@ -46,17 +47,23 @@ export function ProposalsPanel({ jobId, onAccepted }: { jobId: string; onAccepte
   if (!list) return msg ? <Toast kind="danger" message={msg} /> : null;
   return (
     <section aria-labelledby="props" className="flex flex-col gap-3">
-      <h2 id="props" className="text-lg font-semibold text-text-primary">Proposal nhận được</h2>
+      <h2 id="props" className="text-lg font-semibold text-text-primary">Proposal nhận được{list.length ? ` (${list.length})` : ''}</h2>
       {msg && <Toast kind="danger" message={msg} />}
       {list.length === 0 ? <EmptyState title="Chưa có proposal" description="Khi freelancer gửi đề xuất, chúng sẽ hiện ở đây." /> : (
         <ul className="flex flex-col gap-3">
           {list.map((p) => (
             <li key={p.id}><Card>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <Link href={`/freelancers/${p.freelancer_id}`} className="font-medium text-primary underline">{p.full_name}</Link>
-                <span className="flex items-center gap-3"><MoneyAmount amount={Number(p.bid_amount)} /><StatusBadge kind="proposal" value={p.status} /></span>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="flex min-w-0 items-center gap-3">
+                  <Avatar name={p.full_name} />
+                  <span className="min-w-0">
+                    <Link href={`/freelancers/${p.freelancer_id}`} className="block font-semibold text-text-primary hover:text-primary hover:underline">{p.full_name}</Link>
+                    <span className="block text-sm text-text-secondary">Giá chào <MoneyAmount amount={Number(p.bid_amount)} className="font-semibold text-text-primary" /></span>
+                  </span>
+                </span>
+                <StatusBadge kind="proposal" value={p.status} />
               </div>
-              <p className="mt-2 whitespace-pre-wrap text-sm text-text-secondary">{p.cover_letter}</p>
+              <p className="mt-4 whitespace-pre-wrap text-sm text-text-primary">{p.cover_letter}</p>
               <div className="mt-2">
                 <Button variant="ghost" size="sm" onClick={() => setChatWith(chatWith === p.freelancer_id ? null : p.freelancer_id)} aria-expanded={chatWith === p.freelancer_id}>
                   {chatWith === p.freelancer_id ? 'Ẩn trò chuyện' : `Trò chuyện với ${p.full_name}`}
@@ -71,7 +78,7 @@ export function ProposalsPanel({ jobId, onAccepted }: { jobId: string; onAccepte
                 </div>
               )}
               {accepting === p.id && (
-                <fieldset className="mt-3 flex flex-col gap-3">
+                <fieldset className="mt-4 flex flex-col gap-3 rounded-xl border border-border-default bg-bg-subtle p-4">
                   <legend className="text-sm font-medium text-text-primary">Chia milestone (tổng phải bằng giá chào)</legend>
                   {rows.map((r, i) => (
                     <div key={i} className="grid gap-2 sm:grid-cols-[1fr_10rem]">

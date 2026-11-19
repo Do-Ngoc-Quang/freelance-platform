@@ -137,7 +137,8 @@ test('toàn luồng: đăng ký → đăng việc → proposal → chat → nh�
   await client.goto(`/freelancers/${freeId}`);
   await expect(client.getByRole('heading', { name: freeName })).toBeVisible();
   await expect(client.getByText('Làm việc chuyên nghiệp, đúng hạn.')).toBeVisible();
-  await expect(client.getByText('Kỹ năng: E2E, NestJS')).toBeVisible();
+  await expect(client.getByRole('list', { name: 'Kỹ năng' })).toContainText('E2E');
+  await expect(client.getByRole('list', { name: 'Kỹ năng' })).toContainText('NestJS');
 
   // Danh bạ freelancer lọc theo kỹ năng
   await client.goto('/freelancers');

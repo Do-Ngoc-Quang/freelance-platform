@@ -1,13 +1,14 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { LoginForm, PublicShell } from '@/ui';
+import { AuthLayout, LoginForm, PublicShell } from '@/ui';
 
 export default function LoginPage() {
   const router = useRouter();
   return (
     <PublicShell>
-      <h1 className="mb-6 text-center text-2xl font-semibold text-text-primary">Đăng nhập</h1>
-      <LoginForm onDone={() => router.push('/dashboard')} />
+      <AuthLayout title="Đăng nhập" description="Chào mừng bạn quay lại. Tiếp tục các việc và hợp đồng đang dở.">
+        <LoginForm onDone={() => router.push('/dashboard')} />
+      </AuthLayout>
     </PublicShell>
   );
 }
