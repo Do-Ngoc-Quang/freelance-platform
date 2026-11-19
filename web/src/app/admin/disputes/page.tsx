@@ -6,7 +6,7 @@ export const metadata = { title: 'Tranh chấp · Quản trị' };
 export default function Page() {
   return (
     <AdminShell nav={adminNav} current="/admin/disputes" userLabel={<UserBadge />}>
-      <PageHeader title="Tranh chấp" description="Các milestone đang tranh chấp chờ phân xử." />
+      <PageHeader title="Tranh chấp" description="Các giai đoạn đang tranh chấp chờ phân xử." />
       <AdminDisputes />
     </AdminShell>
   );

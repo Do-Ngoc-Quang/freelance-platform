@@ -32,7 +32,7 @@ export function AppShell({ children, nav, current, userLabel, banner, density = 
         </div>
         <div className="m-3 rounded-xl border border-border-default bg-bg-subtle p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <ShieldCheck aria-hidden="true" className="size-4 text-accent" />Thanh toán theo milestone
+            <ShieldCheck aria-hidden="true" className="size-4 text-accent" />Thanh toán theo giai đoạn
           </p>
           <p className="mt-1 text-xs text-text-secondary">Tiền chỉ chuyển cho freelancer khi bạn duyệt từng mốc.</p>
           <Link href="/terms" className="mt-2 inline-flex min-h-8 items-center text-xs font-medium text-primary hover:underline">Điều khoản sử dụng</Link>

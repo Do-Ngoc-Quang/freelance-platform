@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { BadgeCheck, MessageSquare, ShieldCheck } from './icons';
 
 const points = [
-  { icon: ShieldCheck, title: 'Tiền giữ theo từng milestone', text: 'Khách hàng nạp trước, freelancer nhận khi mốc được duyệt.' },
+  { icon: ShieldCheck, title: 'Tiền giữ theo từng giai đoạn', text: 'Khách hàng nạp trước, freelancer nhận khi mốc được duyệt.' },
   { icon: MessageSquare, title: 'Trao đổi ngay trên nền tảng', text: 'Chat theo từng việc, lưu lại mọi thoả thuận.' },
   { icon: BadgeCheck, title: 'Đánh giá từ hợp đồng thật', text: 'Chỉ người đã làm việc cùng nhau mới đánh giá được.' },
 ];

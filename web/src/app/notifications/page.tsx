@@ -6,7 +6,7 @@ export const metadata = { title: 'Thông báo · Freelance IT Việt Nam' };
 export default function NotificationsPage() {
   return (
     <AppShell nav={appNav} current="/notifications" userLabel={<UserBadge />}>
-      <PageHeader title="Thông báo" description="Cập nhật về báo giá, hợp đồng và milestone của bạn." />
+      <PageHeader title="Thông báo" description="Cập nhật về báo giá, hợp đồng và giai đoạn của bạn." />
       <NotificationsView />
     </AppShell>
   );

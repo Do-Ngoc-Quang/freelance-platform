@@ -90,8 +90,8 @@ export function DashboardView() {
         <div className="grid gap-6 lg:grid-cols-5">
           <section aria-labelledby="todo" className="lg:col-span-2">
             <Card>
-              <CardHeader id="todo" title="Cần xử lý" description={tasks.length ? `${tasks.length} milestone đang chờ bạn` : undefined} />
-              {tasks.length === 0 ? <EmptyState title="Không có việc cần xử lý" description="Khi có milestone cần bạn nạp, nộp hoặc duyệt, chúng sẽ hiện ở đây." /> : (
+              <CardHeader id="todo" title="Cần xử lý" description={tasks.length ? `${tasks.length} giai đoạn đang chờ bạn` : undefined} />
+              {tasks.length === 0 ? <EmptyState title="Không có việc cần xử lý" description="Khi có giai đoạn cần bạn nạp, nộp hoặc duyệt, chúng sẽ hiện ở đây." /> : (
                 <ul className="flex flex-col gap-2">
                   {tasks.map((t) => (
                     <li key={t.milestoneId}>
@@ -127,7 +127,7 @@ export function DashboardView() {
                           <Link href={`/contracts/${c.id}`} className="font-semibold text-text-primary hover:text-primary hover:underline">Hợp đồng {c.id.slice(0, 8)}</Link>
                           <span className="text-sm font-semibold text-text-primary"><MoneyAmount amount={total} currency={c.currency} /></span>
                         </div>
-                        <p className="mt-1 text-sm text-text-secondary">{ms.length} milestone · tạo {formatDate(c.created_at)}</p>
+                        <p className="mt-1 text-sm text-text-secondary">{ms.length} giai đoạn · tạo {formatDate(c.created_at)}</p>
                         <div className="mt-3 flex items-center gap-3">
                           <Progress value={finished} max={ms.length} label={`Tiến độ hợp đồng ${c.id.slice(0, 8)}`} />
                           <span className="shrink-0 text-xs font-medium tabular-nums text-text-secondary">{finished}/{ms.length} xong</span>

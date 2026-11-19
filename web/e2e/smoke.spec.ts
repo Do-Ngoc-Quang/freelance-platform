@@ -99,13 +99,14 @@ test('đăng nhập sai hiện lỗi, đúng thì vào tổng quan', async ({ pa
   await expect(page.getByText('Không có việc cần xử lý')).toBeVisible();
 });
 
-test('trang hợp đồng: client nạp tiền milestone, có nhãn giả lập', async ({ page }) => {
+test('trang hợp đồng: khách hàng nạp tiền giai đoạn, có nhãn giả lập', async ({ page }) => {
   await page.addInitScript((t) => sessionStorage.setItem('ft_token', t), fakeToken('client'));
   let status = 'pending';
   await page.route(`${API}/**`, async (route) => {
     const req = route.request();
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     const p = new URL(req.url()).pathname;
+    if (p.endsWith('/messages')) return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ items: [], nextCursor: null, unread: 0 }) });
     if (p.endsWith('/fund')) { status = 'funded'; return route.fulfill({ status: 201, headers: cors, contentType: 'application/json', body: '{}' }); }
     return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({
       id: 'c1c1c1c1-0000-0000-0000-000000000000', currency: 'VND', status: 'active', created_at: '2026-01-01T00:00:00Z',

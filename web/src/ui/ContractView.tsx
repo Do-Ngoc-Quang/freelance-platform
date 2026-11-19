@@ -66,7 +66,7 @@ export function ContractView({ id }: { id: string }) {
 
   async function run(mid: string, action: keyof typeof ENDPOINT) {
     setBusy(mid); setMsg(null);
-    try { await call(ENDPOINT[action], { params: { id: mid } }); await load(); setMsg({ kind: 'success', text: 'Đã cập nhật milestone.' }); }
+    try { await call(ENDPOINT[action], { params: { id: mid } }); await load(); setMsg({ kind: 'success', text: 'Đã cập nhật giai đoạn.' }); }
     catch (e) { fail(e); } finally { setBusy(null); }
   }
 
@@ -104,7 +104,7 @@ export function ContractView({ id }: { id: string }) {
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <section aria-labelledby="ms-title" className="lg:col-span-2">
           <Card padding="lg">
-            <h2 id="ms-title" className="mb-6 text-base font-semibold text-text-primary">Milestone</h2>
+            <h2 id="ms-title" className="mb-6 text-base font-semibold text-text-primary">Các giai đoạn</h2>
             <ol className="flex flex-col">
               {ms.map((m, i) => {
                 const a = active ? nextAction(role, m.status) : null;
@@ -159,7 +159,7 @@ export function ContractView({ id }: { id: string }) {
           {role !== 'admin' && canCancelContract(c.status, ms) && <Button variant="danger" onClick={cancelContract}>Hủy hợp đồng</Button>}
           <div className="rounded-xl border border-border-default bg-bg-subtle p-4 text-sm text-text-secondary">
             <p className="flex items-center gap-2 font-semibold text-text-primary"><Gavel aria-hidden="true" className="size-4" />Có vướng mắc?</p>
-            <p className="mt-1">Mở tranh chấp trên milestone đã nạp tiền. Quản trị viên sẽ xem xét và phân xử.</p>
+            <p className="mt-1">Mở tranh chấp trên giai đoạn đã nạp tiền. Quản trị viên sẽ xem xét và phân xử.</p>
           </div>
         </aside>
       </div>
@@ -167,7 +167,7 @@ export function ContractView({ id }: { id: string }) {
       {role !== 'admin' && c.status !== 'cancelled' && <Card padding="lg"><ContractChat contractId={c.id} /></Card>}
       {c.status === 'completed' && <Card padding="lg"><CardHeader title="Đánh giá đối tác" description="Đánh giá của bạn giúp cộng đồng chọn đúng người." /><ReviewForm contractId={c.id} /></Card>}
       <Modal open={!!submitFor} title="Nộp bài cho giai đoạn này" onClose={() => setSubmitFor(null)}
-        footer={<><Button variant="ghost" onClick={() => setSubmitFor(null)}>Huỷ</Button><Button loading={!!busy} onClick={submitWork}>Nộp bài</Button></>}>
+        footer={<><Button variant="ghost" onClick={() => setSubmitFor(null)}>Huỷ</Button><Button loading={!!busy} onClick={submitWork}>Gửi bài nộp</Button></>}>
         <div className="flex flex-col gap-3">
           <TextAreaField id="sub-note" label="Lời nhắn cho khách hàng (không bắt buộc)" rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
           <div className="flex flex-col gap-1">

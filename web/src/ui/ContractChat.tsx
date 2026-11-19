@@ -23,8 +23,8 @@ export function ContractChat({ contractId }: { contractId: string }) {
   const load = useCallback(async () => {
     try {
       const p = await call<ContractChatPage>('GET /contracts/{id}/messages', { params: { id: contractId }, query: { limit: 30 } });
-      setPage(p); setErr(null);
-      if (p.unread > 0) { await call('POST /contracts/{id}/messages/read', { params: { id: contractId } }); }
+      setPage({ ...p, items: Array.isArray(p.items) ? p.items : [], unread: p.unread ?? 0 }); setErr(null);
+      if ((p.unread ?? 0) > 0) { await call('POST /contracts/{id}/messages/read', { params: { id: contractId } }); }
     } catch (e) { fail(e); }
   }, [contractId]);
   useEffect(() => { setMe(currentUserId()); load(); }, [load]);

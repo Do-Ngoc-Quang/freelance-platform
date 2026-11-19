@@ -122,7 +122,7 @@ export function JobDetailView({ id }: { id: string }) {
           </Card>
           <div className="rounded-xl border border-border-default bg-accent-soft p-4 text-sm text-on-accent-soft">
             <p className="flex items-center gap-2 font-semibold"><ShieldCheck aria-hidden="true" className="size-4" />Thanh toán an toàn</p>
-            <p className="mt-1">Tiền được nạp theo từng milestone và chỉ chuyển cho freelancer khi khách hàng duyệt.</p>
+            <p className="mt-1">Tiền được nạp theo từng giai đoạn và chỉ chuyển cho freelancer khi khách hàng duyệt.</p>
           </div>
         </aside>
       </div>

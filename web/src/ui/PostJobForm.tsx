@@ -66,7 +66,7 @@ export function PostJobForm({ onDone, job }: { onDone?: (id: string) => void; jo
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Nêu công nghệ đang dùng và môi trường triển khai.</li>
             <li>Liệt kê sản phẩm bàn giao cụ thể.</li>
-            <li>Ghi tiêu chí để bạn duyệt từng milestone.</li>
+            <li>Ghi tiêu chí để bạn duyệt từng giai đoạn.</li>
           </ul>
         </div>
       </aside>

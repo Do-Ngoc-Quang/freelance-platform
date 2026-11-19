@@ -28,7 +28,7 @@ export class MessagesService {
     if (userId === clientId && !fid) throw new BadRequestException('Cần chỉ rõ freelancerId để chọn luồng trò chuyện');
     const bid = await this.db.query('SELECT 1 FROM proposals WHERE job_id=$1 AND freelancer_id=$2', [jobId, fid]);
     if (!bid.rowCount) {
-      if (userId === clientId) throw new BadRequestException('Freelancer này chưa gửi báo giá cho job');
+      if (userId === clientId) throw new BadRequestException('Freelancer này chưa gửi báo giá cho việc');
       throw new ForbiddenException();
     }
     return { clientId, freelancerId: fid as string };

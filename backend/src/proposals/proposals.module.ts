@@ -17,7 +17,7 @@ export class ProposalsService {
   async submit(jobId: string, freelancerId: string, d: ProposalDto) {
     const job = await this.db.query('SELECT status, client_id FROM jobs WHERE id=$1', [jobId]);
     if (!job.rows[0]) throw new NotFoundException();
-    if (job.rows[0].status !== 'open') throw new BadRequestException('Job không còn mở');
+    if (job.rows[0].status !== 'open') throw new BadRequestException('Việc không còn mở');
     const c = await this.db.connect();
     try {
       await c.query('BEGIN');
@@ -29,14 +29,14 @@ export class ProposalsService {
            WHERE proposals.status='withdrawn'
          RETURNING *`,
         [jobId, freelancerId, d.coverLetter, d.bidAmount]);
-      if (!rows[0]) throw new BadRequestException('Bạn đã gửi báo giá cho job này');
+      if (!rows[0]) throw new BadRequestException('Bạn đã gửi báo giá cho việc này');
       await enqueueEvent(c, { type: 'proposal.submitted', aggregateType: 'proposal', aggregateId: rows[0].id,
         payload: { notify: [job.rows[0].client_id], link: `/jobs/${jobId}` } });
       await c.query('COMMIT');
       return rows[0];
     } catch (e: any) {
       await c.query('ROLLBACK');
-      if (e.code === '23505') throw new BadRequestException('Bạn đã gửi báo giá cho job này');
+      if (e.code === '23505') throw new BadRequestException('Bạn đã gửi báo giá cho việc này');
       throw e;
     } finally { c.release(); }
   }

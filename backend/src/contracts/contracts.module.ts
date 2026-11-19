@@ -52,9 +52,9 @@ export class ContractsService {
       if (p.client_id !== clientId) throw new ForbiddenException();
       if (!['submitted', 'shortlisted'].includes(p.status)) throw new ConflictException('Báo giá không còn ở trạng thái có thể nhận');
       const sum = d.milestones.reduce((s, m) => s + m.amount, 0);
-      if (sum !== Number(p.bid_amount)) throw new BadRequestException('Tổng milestone phải bằng giá đã chào');
+      if (sum !== Number(p.bid_amount)) throw new BadRequestException('Tổng giai đoạn phải bằng giá đã chào');
       const job = await c.query(`UPDATE jobs SET status='in_progress' WHERE id=$1 AND status='open' RETURNING id`, [p.job_id]);
-      if (!job.rowCount) throw new ConflictException('Job không còn mở');
+      if (!job.rowCount) throw new ConflictException('Việc không còn mở');
       await c.query(`UPDATE proposals SET status='accepted' WHERE id=$1`, [proposalId]);
       const ct = await c.query(
         `INSERT INTO contracts(job_id,proposal_id,client_id,freelancer_id,currency,platform_fee_bps)
@@ -106,7 +106,7 @@ export class ContractsService {
     const m = await this.loadMilestone(id);
     if (m.client_id !== clientId) throw new ForbiddenException();
     if (m.contract_status !== 'active') throw new ConflictException('Hợp đồng không còn hiệu lực');
-    if (!canApply('fund', m.status) && m.status !== 'funded') throw new ConflictException(`Không thể nạp tiền khi milestone đang ${m.status}`);
+    if (!canApply('fund', m.status) && m.status !== 'funded') throw new ConflictException(`Không thể nạp tiền khi giai đoạn đang ${m.status}`);
     const key = idemKey ? `fund:${id}:${idemKey}` : `fund:${id}`;
     const amount = Number(m.amount);
     const { providerRef } = await this.provider.createFunding({ idempotencyKey: key, milestoneId: id, amount, currency: m.currency });
@@ -120,7 +120,7 @@ export class ContractsService {
     const m = await this.loadMilestone(id);
     if (m.freelancer_id !== freelancerId) throw new ForbiddenException();
     if (m.contract_status !== 'active') throw new ConflictException('Hợp đồng không còn hiệu lực');
-    if (!canApply('submit', m.status)) throw new ConflictException(`Không thể nộp khi milestone đang ${m.status}`);
+    if (!canApply('submit', m.status)) throw new ConflictException(`Không thể nộp khi giai đoạn đang ${m.status}`);
     if (d.fileKey) await this.files.assertOwned(freelancerId, d.fileKey);
     await this.db.query(`UPDATE milestones SET submission_note=$2, submission_file_key=$3 WHERE id=$1 AND status='funded'`, [id, d.note ?? null, d.fileKey ?? null]);
     const out = await this.setStatus(id, 'submit', 'submitted');
@@ -133,12 +133,12 @@ export class ContractsService {
     const m = await this.loadMilestone(id);
     if (m.client_id !== clientId) throw new ForbiddenException();
     if (m.contract_status !== 'active') throw new ConflictException('Hợp đồng không còn hiệu lực');
-    if (!canApply('request_changes', m.status)) throw new ConflictException(`Không thể yêu cầu chỉnh sửa khi milestone đang ${m.status}`);
+    if (!canApply('request_changes', m.status)) throw new ConflictException(`Không thể yêu cầu chỉnh sửa khi giai đoạn đang ${m.status}`);
     if (m.revision_count >= MAX_REVISIONS) throw new ConflictException(`Đã dùng hết ${MAX_REVISIONS} lần yêu cầu chỉnh sửa; hãy duyệt hoặc mở tranh chấp`);
     const r = await this.db.query(
       `UPDATE milestones SET status='funded', revision_count=revision_count+1, revision_note=$2
        WHERE id=$1 AND status='submitted' RETURNING *`, [id, d.note]);
-    if (!r.rowCount) throw new ConflictException('Milestone vừa đổi trạng thái, hãy tải lại');
+    if (!r.rowCount) throw new ConflictException('Giai đoạn vừa đổi trạng thái, hãy tải lại');
     await enqueueEvent(this.db, { type: 'milestone.changes_requested', aggregateType: 'milestone', aggregateId: id, payload: { notify: [m.freelancer_id], link: `/contracts/${m.contract_id}` } });
     return r.rows[0];
   }
@@ -156,7 +156,7 @@ export class ContractsService {
       if (ct.client_id !== userId && ct.freelancer_id !== userId) throw new ForbiddenException();
       if (ct.status !== 'active') throw new ConflictException('Hợp đồng không còn ở trạng thái đang thực hiện');
       const ms = (await c.query('SELECT * FROM milestones WHERE contract_id=$1 ORDER BY position FOR UPDATE', [id])).rows;
-      if (ms.some((m) => ['submitted', 'disputed'].includes(m.status))) throw new ConflictException('Còn milestone đang chờ duyệt hoặc tranh chấp, hãy xử lý trước khi hủy');
+      if (ms.some((m) => ['submitted', 'disputed'].includes(m.status))) throw new ConflictException('Còn giai đoạn đang chờ duyệt hoặc tranh chấp, hãy xử lý trước khi hủy');
       let refunded = 0;
       for (const m of ms.filter((x) => x.status === 'funded')) {
         const amount = Number(m.amount);
@@ -203,7 +203,7 @@ export class ContractsService {
     const m = await this.loadMilestone(id);
     if (m.client_id !== clientId) throw new ForbiddenException();
     if (m.contract_status !== 'active') throw new ConflictException('Hợp đồng không còn hiệu lực');
-    if (!canApply('approve', m.status)) throw new ConflictException(`Không thể duyệt khi milestone đang ${m.status}`);
+    if (!canApply('approve', m.status)) throw new ConflictException(`Không thể duyệt khi giai đoạn đang ${m.status}`);
     const amount = Number(m.amount);
     const { providerRef } = await this.provider.payout({
       idempotencyKey: `release:${id}`, milestoneId: id, freelancerId: m.freelancer_id, amount, currency: m.currency });
