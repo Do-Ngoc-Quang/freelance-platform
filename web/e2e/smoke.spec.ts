@@ -28,3 +28,22 @@ test('màn hình điện thoại không bị cuộn ngang', async ({ page }) => 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
 });
+
+test('trang điều khoản hiển thị banner bản nháp', async ({ page }) => {
+  await page.goto('/terms');
+  await expect(page.getByRole('note')).toContainText('chưa được luật sư xác nhận');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Điều khoản');
+});
+
+test('đăng ký trống bị chặn và báo lỗi từng ô', async ({ page }) => {
+  await page.goto('/register');
+  await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
+  await expect(page.getByText('Lỗi: Cần đồng ý Điều khoản sử dụng')).toBeVisible();
+  await expect(page.getByText('Lỗi: Cần xác nhận đủ 18 tuổi')).toBeVisible();
+});
+
+test('đăng ký trên điện thoại không cuộn ngang', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/register');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+});

@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   AdminShell, AppShell, Button, Card, EmptyState, Field, FlowShell, JobCard, Modal, MoneyAmount, Pagination,
-  PublicShell, StatusBadge, Table, Tabs, Toast,
+  PublicShell, StatusBadge, Table, Tabs, Toast, RegisterForm, DataSettings, LegalDocument, Checkbox,
 } from './index';
 
 const nav = [{ href: '/a', label: 'Tổng quan' }, { href: '/b', label: 'Job' }];
@@ -32,6 +32,10 @@ describe('axe: không có vi phạm khả năng truy cập', () => {
     ['Pagination', <Pagination key="pg" page={2} totalPages={3} hrefFor={(p) => `?p=${p}`} />],
     ['EmptyState', <EmptyState key="e" title="Chưa có" description="Mô tả" />],
     ['JobCard', <JobCard key="j" job={{ id: 'j1', title: 'Xây API', budgetMin: 1, budgetMax: 2, skills: ['NestJS'], postedDaysAgo: 1, status: 'open' }} />],
+    ['RegisterForm', <RegisterForm key="rf" />],
+    ['DataSettings', <DataSettings key="ds" />],
+    ['LegalDocument', <LegalDocument key="ld" source={'# Điều khoản\n\n1. **A**: b'} />],
+    ['Checkbox có lỗi', <Checkbox key="cb" label="Đồng ý" error="Bắt buộc" />],
     ['Toast', <Toast key="to" kind="danger" message="Lỗi" />],
   ];
   for (const [name, node] of cases) {

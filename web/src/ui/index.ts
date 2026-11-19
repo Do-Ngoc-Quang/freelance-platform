@@ -14,3 +14,7 @@ export { EmptyState } from './EmptyState';
 export { Skeleton } from './Skeleton';
 export { Toast, ToastRegion } from './Toast';
 export { JobCard } from './JobCard';
+export { Checkbox } from './Checkbox';
+export { LegalDocument } from './LegalDocument';
+export { RegisterForm } from './RegisterForm';
+export { DataSettings } from './DataSettings';
