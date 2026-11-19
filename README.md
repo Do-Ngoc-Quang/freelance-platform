@@ -1,12 +1,12 @@
 # Freelance Platform (Việt Nam)
 
-Nền tảng freelance marketplace kiểu Upwork cho thị trường Việt Nam. Dự án đang ở giai đoạn khảo sát và thiết kế, **chưa có code ứng dụng**.
+Nền tảng freelance marketplace kiểu Upwork cho thị trường Việt Nam. Đã có khung backend (không phụ thuộc thanh toán). Frontend Next.js chưa làm.
 
 ## Trạng thái
 
-- Ngách mục tiêu: **chưa chốt** (ứng viên: IT, thiết kế, dịch thuật, hoặc freelancer Việt làm cho client nước ngoài).
-- Stack backend: **chưa chốt** (NestJS hoặc Django).
-- Nơi chạy PostgreSQL: **chưa chốt**.
+- Ngách mục tiêu: **IT / phần mềm**.
+- Backend: **NestJS 11** (TypeScript, SQL thuần qua `pg`).
+- PostgreSQL: **Supabase** (schema chưa áp dụng lên dự án Supabase nào; chạy cục bộ để phát triển).
 - Cổng thanh toán: **chưa chốt**. Không tự giữ tiền; phần thanh toán sẽ nằm sau interface `PaymentProvider` để đổi nhà cung cấp.
 
 ## Cấu trúc
@@ -15,6 +15,7 @@ Nền tảng freelance marketplace kiểu Upwork cho thị trường Việt Nam.
 |---|---|
 | `docs/report.html` | Báo cáo khảo sát đầy đủ (thị trường, phí, kiến trúc, thanh toán, pháp lý, lộ trình) |
 | `docs/KHAO-SAT.md` | Bản tóm tắt khảo sát dạng văn bản |
+| `backend/` | NestJS: auth JWT, hồ sơ freelancer, job (tìm kiếm full-text), proposal, chat theo job, sổ cái + interface `PaymentProvider` |
 | `db/schema.sql` | Schema PostgreSQL 15+ cho MVP (15 bảng), đã chạy thử trên PostgreSQL 16 |
 
 ## Lưu ý
@@ -27,3 +28,14 @@ Số liệu trong khảo sát lấy từ nguồn bên thứ ba và chưa kiểm 
 createdb freelance
 psql -v ON_ERROR_STOP=1 -d freelance -f db/schema.sql
 ```
+
+## Chạy backend
+
+```bash
+cd backend && cp .env.example .env   # sửa DATABASE_URL, JWT_SECRET
+npm install && npm run build && npm start
+# test (cần Postgres đã nạp db/schema.sql; test sẽ TRUNCATE dữ liệu, chỉ dùng DB thử)
+DATABASE_URL=... JWT_SECRET=x npm test
+```
+
+Phần thanh toán mới có `PaymentProvider` (interface) và `LedgerService` (sổ cái chỉ thêm, idempotent); chưa gắn nhà cung cấp, chưa có API tạo hợp đồng/milestone.
