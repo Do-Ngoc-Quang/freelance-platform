@@ -1,6 +1,6 @@
 # Backlog cho agent
 
-Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổi thành `done` trong cùng PR. Việc 🔴 (tiền, xác thực, schema, `.github`, `ops`): chủ dự án đã cho phép agent tự merge khi CI xanh, nhưng vẫn phải ghi rõ trong PR. Việc `blocked` cần quyết định của con người, agent không tự làm.
+Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổi thành `done` trong cùng PR. Việc 🔴 (tiền, xác thực, schema, `.github`, `ops`): chủ dự án đã cho phép agent tự merge khi CI xanh, nhưng vẫn phải ghi rõ trong PR. Việc cần quyết định của con người (`blocked`) nằm riêng ở `docs/backlog-giai-doan-cuoi.md`; agent không tự làm.
 
 Định dạng: `- [trạng thái] (bậc) Tiêu đề — tiêu chí nghiệm thu`
 
@@ -44,7 +44,7 @@ Quy tắc: agent lấy **một** việc `todo` trên cùng, làm xong thì đổ
 
 ## Cần làm trước nghiệm thu (đợt 4)
 
-Phạm vi: nghiệm thu **bản thử nghiệm** chạy cục bộ với thanh toán và email giả lập. Các việc `blocked` (Supabase thật, thanh toán thật, email thật, luật sư, deploy staging) để làm sau.
+Phạm vi: nghiệm thu **bản thử nghiệm** chạy cục bộ với thanh toán và email giả lập. Các việc `blocked` nằm ở `docs/backlog-giai-doan-cuoi.md` (giai đoạn cuối, nghiệm thu thực tế).
 
 - [todo] (🟡) Web: trang hồ sơ freelancer (xem `GET /freelancers/{id}`, sửa `PUT /freelancers/me`) — có test, axe và e2e
 - [todo] (🟡) Web: chat theo job (`/jobs/{id}/messages`: danh sách, gửi tin) trong trang job/hợp đồng — có test, axe và e2e
@@ -58,10 +58,5 @@ Phạm vi: nghiệm thu **bản thử nghiệm** chạy cục bộ với thanh t
 - [todo] (🟡) Backend: nâng jest để loại 19 cảnh báo moderate trong devDependencies
 
 
-- [blocked] Áp schema lên Supabase thật (hoãn; hiện chạy Docker cục bộ tương thích, xem README)
-- [blocked] Nhà cung cấp thanh toán (hoãn tới giai đoạn sau; hiện mô phỏng, `payments.live` tắt)
-- [blocked] Deploy staging (web + backend + Postgres) kèm hướng dẫn biến môi trường — cần chọn hạ tầng; bản thử nghiệm chạy cục bộ
-- [blocked] Email thật cho quên mật khẩu và thông báo (chọn nhà cung cấp email; hiện dùng Mailer giả)
-- [blocked] Luật sư xác nhận văn bản và 9 mục trong `docs/legal/PHAP-LY.md` (cơ chế kỹ thuật đã có)
 - [done] 🟡 Web: form đăng ký có 3 ô đồng ý bắt buộc + ô tiếp thị riêng; trang Điều khoản/Bảo mật hiển thị bản nháp kèm banner "chưa xác nhận"; trang cài đặt (xuất dữ liệu, xoá tài khoản, rút đồng ý tiếp thị)
 - [done] 🔴 Backend: sửa/hạn chế xử lý dữ liệu, thông báo vi phạm dữ liệu, thời hạn lưu trữ cấu hình được và job dọn dữ liệu
