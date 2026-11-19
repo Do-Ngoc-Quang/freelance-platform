@@ -2,6 +2,7 @@ import { BadRequestException, Body, Controller, ForbiddenException, Get, Inject,
 import { IsArray, IsInt, IsOptional, IsString, Min } from 'class-validator';
 import { Pool } from 'pg';
 import { PG } from '../db/db.module';
+import { enqueueEvent } from '../outbox/outbox.module';
 import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth/auth';
 
 class JobDto {
@@ -31,6 +32,7 @@ export class JobsService {
           `INSERT INTO skills(name) VALUES($1) ON CONFLICT (name) DO UPDATE SET name=EXCLUDED.name RETURNING id`, [name]);
         await c.query('INSERT INTO job_skills VALUES($1,$2)', [rows[0].id, s.rows[0].id]);
       }
+      await enqueueEvent(c, { type: 'job.created', aggregateType: 'job', aggregateId: rows[0].id, payload: { clientId } });
       await c.query('COMMIT');
       return this.get(rows[0].id);
     } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }

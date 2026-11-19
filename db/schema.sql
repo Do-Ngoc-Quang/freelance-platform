@@ -182,3 +182,15 @@ CREATE TABLE audit_log (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX audit_entity_idx ON audit_log(entity, entity_id);
+
+-- Outbox giao dịch: sự kiện miền được ghi cùng giao dịch với dữ liệu, rồi một worker phát đi.
+CREATE TABLE outbox (
+  id             bigserial PRIMARY KEY,
+  event_type     text NOT NULL,
+  aggregate_type text NOT NULL,
+  aggregate_id   text NOT NULL,
+  payload        jsonb NOT NULL DEFAULT '{}',
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  published_at   timestamptz
+);
+CREATE INDEX outbox_unpublished_idx ON outbox(id) WHERE published_at IS NULL;
