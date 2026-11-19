@@ -14,18 +14,18 @@ import { StatusBadge } from './StatusBadge';
 import { Toast } from './Toast';
 import { ButtonLink } from './Button';
 
-/** Các proposal freelancer đã gửi, kèm trạng thái. */
+/** Các báo giá freelancer đã gửi, kèm trạng thái. */
 export function MyProposalsView() {
   const [items, setItems] = useState<MyProposal[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
-    if (currentRole() !== 'freelancer') { setErr('Chỉ tài khoản freelancer đã đăng nhập mới có danh sách proposal.'); return; }
+    if (currentRole() !== 'freelancer') { setErr('Chỉ tài khoản freelancer đã đăng nhập mới có danh sách báo giá.'); return; }
     call<MyProposal[]>('GET /proposals/mine').then(setItems)
       .catch((e) => setErr(e instanceof ApiError ? e.message : 'Không kết nối được máy chủ'));
   }, []);
   if (err) return <Toast kind="danger" message={err} />;
   if (!items) return <Skeleton className="h-32 w-full" />;
-  if (items.length === 0) return <EmptyState title="Bạn chưa gửi proposal nào" description="Vào danh sách việc làm và gửi đề xuất cho việc phù hợp." action={<ButtonLink href="/jobs" variant="soft">Xem việc làm</ButtonLink>} />;
+  if (items.length === 0) return <EmptyState title="Bạn chưa gửi báo giá nào" description="Vào danh sách việc làm và gửi đề xuất cho việc phù hợp." action={<ButtonLink href="/jobs" variant="soft">Xem việc làm</ButtonLink>} />;
   return (
     <ul className="flex max-w-3xl flex-col gap-3">
       {items.map((p) => (

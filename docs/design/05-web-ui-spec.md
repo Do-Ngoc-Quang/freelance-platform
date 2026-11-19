@@ -75,7 +75,7 @@ Vùng nội dung tối đa 1200px, đoạn văn tối đa ~70 ký tự mỗi dò
 
 1. **Khung công khai** (`PublicShell`): thanh trên (logo, Việc làm, Freelancer, Đăng nhập/Đăng ký), chân trang. Dùng cho trang chủ, danh sách job, hồ sơ công khai.
 2. **Khung ứng dụng** (`AppShell`): thanh bên (máy tính) / thanh dưới (điện thoại), thanh trên có tìm kiếm, thông báo, tài khoản. Dùng cho mọi trang sau đăng nhập.
-3. **Khung quy trình** (`FlowShell`): một cột hẹp, thanh bước (Stepper), nút Quay lại / Tiếp tục cố định đáy. Dùng cho đăng job, gửi proposal, nạp tiền, mở tranh chấp.
+3. **Khung quy trình** (`FlowShell`): một cột hẹp, thanh bước (Stepper), nút Quay lại / Tiếp tục cố định đáy. Dùng cho đăng job, gửi báo giá, nạp tiền, mở tranh chấp.
 4. **Khung quản trị** (`AdminShell`): như `AppShell` nhưng mật độ cao hơn (bảng dày, bộ lọc), có dải cảnh báo hệ thống.
 
 Mẫu nội dung bên trong khung: **Danh sách + bộ lọc**, **Chi tiết** (tiêu đề + hành động chính góc phải + tab), **Biểu mẫu** (một cột, nhãn trên ô), **Tổng quan** (lưới thẻ thống kê + danh sách việc cần làm).
@@ -101,10 +101,10 @@ Mỗi component có: kiểu props có kiểu chặt, đủ trạng thái (mặc 
 | job: `open` | Đang mở | info |
 | job: `in_progress` | Đang thực hiện | info |
 | job: `closed` | Đã đóng | trung tính |
-| proposal: `submitted` | Đã gửi | trung tính |
-| proposal: `shortlisted` | Được chọn vào danh sách | info |
-| proposal: `accepted` | Được nhận | success |
-| proposal: `rejected` | Không được chọn | trung tính |
+| báo giá: `submitted` | Đã gửi | trung tính |
+| báo giá: `shortlisted` | Được chọn vào danh sách | info |
+| báo giá: `accepted` | Được nhận | success |
+| báo giá: `rejected` | Không được chọn | trung tính |
 | milestone: `pending` | Chưa nạp tiền | warning |
 | milestone: `funded` | Đã nạp, đang giữ an toàn | info |
 | milestone: `submitted` | Chờ bạn duyệt / Chờ client duyệt | warning |
@@ -114,7 +114,7 @@ Mỗi component có: kiểu props có kiểu chặt, đủ trạng thái (mặc 
 
 ## 7. Giọng nói và nội dung
 - Xưng hô: "bạn". Câu ngắn, chủ động, không thuật ngữ nội bộ (`escrow`, `ledger`, `payout` không xuất hiện).
-- Nhãn nút là động từ + đối tượng: "Gửi proposal", "Nạp 1.000.000 ₫", "Giải ngân 900.000 ₫". Không "OK", "Xác nhận" trần.
+- Nhãn nút là động từ + đối tượng: "Gửi báo giá", "Nạp 1.000.000 ₫", "Giải ngân 900.000 ₫". Không "OK", "Xác nhận" trần.
 - Lỗi theo công thức: *chuyện gì xảy ra → làm gì tiếp*, kèm mã tham chiếu cho lỗi hệ thống.
 - Số tiền: `1.500.000 ₫`; ngày `19/11/2026`; thời gian tương đối chỉ trong 7 ngày gần nhất.
 - Chuỗi hiển thị nằm trong tệp i18n (`vi` là chính, `en` dự phòng); không viết cứng trong component.
@@ -132,7 +132,7 @@ Next.js (App Router) + TypeScript + Tailwind (đọc từ tokens) + Radix làm n
 2. Bốn khung trang + component cơ sở (hành động, biểu mẫu, phản hồi).
 3. Màn hình công khai: trang chủ, danh sách job, chi tiết job, hồ sơ freelancer.
 4. Đăng ký/đăng nhập, `AppShell`, tổng quan theo vai trò.
-5. Quy trình đăng job, gửi proposal, danh sách proposal.
+5. Quy trình đăng job, gửi báo giá, danh sách báo giá.
 6. Hợp đồng/milestone/chat (dữ liệu mô phỏng, thanh toán giả lập).
 7. Màn hình quản trị.
 

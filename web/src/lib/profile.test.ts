@@ -31,3 +31,17 @@ describe('điều hướng theo vai trò', () => {
     expect(roleFromToken('rác')).toBeNull();
   });
 });
+
+import { toPortfolioPayload, validatePortfolio } from './portfolio';
+describe('portfolio', () => {
+  it('kiểm tra tên và độ dài mô tả', () => {
+    expect(validatePortfolio({ title: ' ', description: '' }).title).toBeDefined();
+    expect(validatePortfolio({ title: 'x'.repeat(201), description: '' }).title).toMatch(/200/);
+    expect(validatePortfolio({ title: 'ok', description: 'y'.repeat(2001) }).description).toMatch(/2000/);
+    expect(validatePortfolio({ title: 'ok', description: '' })).toEqual({});
+  });
+  it('payload bỏ mô tả rỗng và cắt khoảng trắng', () => {
+    expect(toPortfolioPayload({ title: ' A ', description: '  ' })).toEqual({ title: 'A' });
+    expect(toPortfolioPayload({ title: 'A', description: ' d ' })).toEqual({ title: 'A', description: 'd' });
+  });
+});

@@ -436,6 +436,84 @@
         ]
       }
     },
+    "/freelancers/me/portfolio": {
+      "post": {
+        "operationId": "ProfilesController_addPortfolio",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortfolioDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Profiles"
+        ]
+      }
+    },
+    "/freelancers/me/portfolio/{itemId}": {
+      "put": {
+        "operationId": "ProfilesController_updatePortfolio",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortfolioDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Profiles"
+        ]
+      },
+      "delete": {
+        "operationId": "ProfilesController_removePortfolio",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Profiles"
+        ]
+      }
+    },
     "/freelancers": {
       "get": {
         "operationId": "ProfilesController_search",
@@ -1188,6 +1266,10 @@
         "properties": {}
       },
       "ProfileDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "PortfolioDto": {
         "type": "object",
         "properties": {}
       },

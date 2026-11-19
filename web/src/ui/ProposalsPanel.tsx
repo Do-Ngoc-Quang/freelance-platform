@@ -16,7 +16,7 @@ import { Avatar } from './Avatar';
 
 interface Proposal { id: string; freelancer_id: string; full_name: string; cover_letter: string; bid_amount: string | number; status: string }
 
-/** Dành cho client chủ job: xem proposal, chọn vào danh sách, từ chối hoặc nhận (tạo hợp đồng + milestone). */
+/** Dành cho client chủ job: xem báo giá, chọn vào danh sách, từ chối hoặc nhận (tạo hợp đồng + milestone). */
 export function ProposalsPanel({ jobId, onAccepted }: { jobId: string; onAccepted?: (contractId: string) => void }) {
   const [list, setList] = useState<Proposal[] | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -47,9 +47,9 @@ export function ProposalsPanel({ jobId, onAccepted }: { jobId: string; onAccepte
   if (!list) return msg ? <Toast kind="danger" message={msg} /> : null;
   return (
     <section aria-labelledby="props" className="flex flex-col gap-3">
-      <h2 id="props" className="text-lg font-semibold text-text-primary">Proposal nhận được{list.length ? ` (${list.length})` : ''}</h2>
+      <h2 id="props" className="text-lg font-semibold text-text-primary">Báo giá nhận được{list.length ? ` (${list.length})` : ''}</h2>
       {msg && <Toast kind="danger" message={msg} />}
-      {list.length === 0 ? <EmptyState title="Chưa có proposal" description="Khi freelancer gửi đề xuất, chúng sẽ hiện ở đây." /> : (
+      {list.length === 0 ? <EmptyState title="Chưa có báo giá" description="Khi freelancer gửi đề xuất, chúng sẽ hiện ở đây." /> : (
         <ul className="flex flex-col gap-3">
           {list.map((p) => (
             <li key={p.id}><Card>
@@ -72,7 +72,7 @@ export function ProposalsPanel({ jobId, onAccepted }: { jobId: string; onAccepte
               </div>
               {['submitted', 'shortlisted'].includes(p.status) && accepting !== p.id && (
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Button onClick={() => { setAccepting(p.id); setRows([{ title: 'Toàn bộ dự án', amount: String(p.bid_amount) }]); }}>Nhận proposal</Button>
+                  <Button onClick={() => { setAccepting(p.id); setRows([{ title: 'Toàn bộ dự án', amount: String(p.bid_amount) }]); }}>Nhận báo giá</Button>
                   {p.status === 'submitted' && <Button variant="secondary" onClick={() => act(p.id, 'POST /proposals/{id}/shortlist')}>Chọn vào danh sách</Button>}
                   <Button variant="ghost" onClick={() => act(p.id, 'POST /proposals/{id}/reject')}>Từ chối</Button>
                 </div>

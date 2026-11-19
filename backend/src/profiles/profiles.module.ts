@@ -1,5 +1,5 @@
-import { BadRequestException, Body, Controller, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Put, Query, UseGuards } from '@nestjs/common';
-import { IsArray, IsIn, IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Post, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Put, Query, UseGuards } from '@nestjs/common';
+import { IsArray, IsIn, IsInt, IsOptional, IsString, MaxLength, Min, MinLength } from 'class-validator';
 import { Pool } from 'pg';
 import { PG } from '../db';
 import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth';
@@ -11,6 +11,13 @@ class ProfileDto {
   @IsOptional() @IsIn(['available', 'busy', 'away']) availability?: string;
   @IsOptional() @IsArray() @IsString({ each: true }) skills?: string[];
 }
+
+class PortfolioDto {
+  @IsString() @MinLength(1) @MaxLength(200) title: string;
+  @IsOptional() @IsString() @MaxLength(2000) description?: string;
+}
+
+const MAX_PORTFOLIO_ITEMS = 20;
 
 @Injectable()
 export class ProfilesService {
@@ -63,7 +70,31 @@ export class ProfilesService {
                         JOIN skills s ON s.id=fs.skill_id WHERE fs.freelancer_id=u.id), '{}') AS skills
        FROM users u JOIN freelancer_profiles p ON p.user_id=u.id WHERE u.id=$1`, [id]);
     if (!rows[0]) throw new NotFoundException();
+    const portfolio = await this.db.query(
+      'SELECT id, title, description, created_at FROM portfolio_items WHERE freelancer_id=$1 ORDER BY created_at DESC, id', [id]);
+    return { ...rows[0], portfolio: portfolio.rows };
+  }
+
+  async addPortfolio(userId: string, d: PortfolioDto) {
+    const n = await this.db.query('SELECT count(*)::int AS n FROM portfolio_items WHERE freelancer_id=$1', [userId]);
+    if (n.rows[0].n >= MAX_PORTFOLIO_ITEMS) throw new BadRequestException(`Tối đa ${MAX_PORTFOLIO_ITEMS} sản phẩm trong portfolio`);
+    const { rows } = await this.db.query(
+      `INSERT INTO portfolio_items(freelancer_id, title, description) VALUES($1,$2,$3)
+       RETURNING id, title, description, created_at`, [userId, d.title.trim(), d.description ?? null]);
     return rows[0];
+  }
+
+  async updatePortfolio(userId: string, id: string, d: PortfolioDto) {
+    const { rows } = await this.db.query(
+      `UPDATE portfolio_items SET title=$3, description=$4 WHERE id=$1 AND freelancer_id=$2
+       RETURNING id, title, description, created_at`, [id, userId, d.title.trim(), d.description ?? null]);
+    if (!rows[0]) throw new NotFoundException();
+    return rows[0];
+  }
+
+  async removePortfolio(userId: string, id: string) {
+    const { rowCount } = await this.db.query('DELETE FROM portfolio_items WHERE id=$1 AND freelancer_id=$2', [id, userId]);
+    if (!rowCount) throw new NotFoundException();
   }
 }
 
@@ -72,6 +103,14 @@ export class ProfilesController {
   constructor(private s: ProfilesService) {}
   @Put('me') @UseGuards(AuthGuard) @Roles('freelancer')
   update(@CurrentUser() u: AuthUser, @Body() d: ProfileDto) { return this.s.update(u.id, d); }
+  @Post('me/portfolio') @UseGuards(AuthGuard) @Roles('freelancer')
+  addPortfolio(@CurrentUser() u: AuthUser, @Body() d: PortfolioDto) { return this.s.addPortfolio(u.id, d); }
+  @Put('me/portfolio/:itemId') @UseGuards(AuthGuard) @Roles('freelancer')
+  updatePortfolio(@CurrentUser() u: AuthUser, @Param('itemId', ParseUUIDPipe) itemId: string, @Body() d: PortfolioDto) {
+    return this.s.updatePortfolio(u.id, itemId, d);
+  }
+  @Delete('me/portfolio/:itemId') @HttpCode(204) @UseGuards(AuthGuard) @Roles('freelancer')
+  removePortfolio(@CurrentUser() u: AuthUser, @Param('itemId', ParseUUIDPipe) itemId: string) { return this.s.removePortfolio(u.id, itemId); }
   @Get() search(@Query('q') q?: string, @Query('skill') skill?: string, @Query('maxRate') maxRate?: string, @Query('limit') limit?: string) {
     const r = maxRate === undefined || maxRate === '' ? undefined : Number(maxRate);
     if (r !== undefined && (!Number.isInteger(r) || r < 0)) throw new BadRequestException('maxRate phải là số nguyên không âm');

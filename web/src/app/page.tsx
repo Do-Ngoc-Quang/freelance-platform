@@ -15,12 +15,12 @@ const values = [
 const steps = {
   client: [
     ['Đăng việc', 'Mô tả việc cần làm, kỹ năng và ngân sách.'],
-    ['Chọn freelancer', 'So sánh proposal, trò chuyện rồi nhận người phù hợp.'],
+    ['Chọn freelancer', 'So sánh báo giá, trò chuyện rồi nhận người phù hợp.'],
     ['Duyệt từng mốc', 'Nạp tiền theo milestone, duyệt khi nhận sản phẩm.'],
   ],
   freelancer: [
     ['Tạo hồ sơ', 'Giới thiệu kỹ năng, kinh nghiệm và mức giá.'],
-    ['Gửi proposal', 'Tìm việc hợp với bạn và gửi đề xuất.'],
+    ['Gửi báo giá', 'Tìm việc hợp với bạn và gửi đề xuất.'],
     ['Nhận tiền', 'Nộp sản phẩm từng mốc, nhận tiền khi được duyệt.'],
   ],
 } as const;
@@ -105,7 +105,7 @@ export default function Home() {
         <div className="relative overflow-hidden rounded-2xl border border-border-default bg-primary-soft px-6 py-12 text-center sm:px-12">
           <div className="relative">
             <h2 className="text-3xl font-semibold text-text-primary">Sẵn sàng bắt đầu?</h2>
-            <p className="mx-auto mt-3 max-w-lg text-text-secondary">Tạo tài khoản miễn phí trong một phút, đăng việc hoặc gửi proposal ngay hôm nay.</p>
+            <p className="mx-auto mt-3 max-w-lg text-text-secondary">Tạo tài khoản miễn phí trong một phút, đăng việc hoặc gửi báo giá ngay hôm nay.</p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <ButtonLink href="/register" size="lg">Tạo tài khoản miễn phí</ButtonLink>
               <Link href="/login" className="flex h-12 items-center justify-center rounded-lg px-6 border border-border-control bg-bg-surface font-medium text-text-primary hover:bg-bg-subtle">Tôi đã có tài khoản</Link>

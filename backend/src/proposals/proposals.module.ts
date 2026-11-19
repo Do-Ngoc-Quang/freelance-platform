@@ -30,7 +30,7 @@ export class ProposalsService {
       return rows[0];
     } catch (e: any) {
       await c.query('ROLLBACK');
-      if (e.code === '23505') throw new BadRequestException('Bạn đã gửi proposal cho job này');
+      if (e.code === '23505') throw new BadRequestException('Bạn đã gửi báo giá cho job này');
       throw e;
     } finally { c.release(); }
   }

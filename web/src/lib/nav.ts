@@ -6,7 +6,7 @@ export const appNav: NavItem[] = [
   { href: '/dashboard', label: 'Tổng quan', icon: 'dashboard', group: 'Làm việc' },
   { href: '/jobs', label: 'Việc làm', icon: 'jobs', group: 'Làm việc' },
   { href: '/jobs/new', label: 'Đăng việc', icon: 'post', group: 'Làm việc', roles: ['client'] },
-  { href: '/proposals', label: 'Proposal của tôi', short: 'Proposal', icon: 'proposals', group: 'Làm việc', roles: ['freelancer'] },
+  { href: '/proposals', label: 'Báo giá của tôi', short: 'Báo giá', icon: 'proposals', group: 'Làm việc', roles: ['freelancer'] },
   { href: '/freelancers', label: 'Tìm freelancer', short: 'Freelancer', icon: 'freelancers', group: 'Làm việc', roles: ['client'] },
   { href: '/notifications', label: 'Thông báo', icon: 'notifications', group: 'Làm việc' },
   { href: '/profile', label: 'Hồ sơ của tôi', short: 'Hồ sơ', icon: 'profile', group: 'Tài khoản', roles: ['freelancer'] },

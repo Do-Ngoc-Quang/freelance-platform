@@ -47,6 +47,19 @@ export function FreelancerProfileView({ id }: { id: string }) {
             </div>
           )}
         </Card>
+        {p.portfolio && p.portfolio.length > 0 && (
+          <Card padding="lg">
+            <h2 className="text-base font-semibold text-text-primary">Sản phẩm đã làm</h2>
+            <ul className="mt-3 flex flex-col gap-4">
+              {p.portfolio.map((it) => (
+                <li key={it.id} className="border-t border-border-default pt-4 first:border-t-0 first:pt-0">
+                  <h3 className="font-medium text-text-primary">{it.title}</h3>
+                  {it.description && <p className="mt-1 whitespace-pre-wrap text-sm text-text-secondary">{it.description}</p>}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
         <ReviewsList userId={id} />
       </div>
       <aside className="flex flex-col gap-4">

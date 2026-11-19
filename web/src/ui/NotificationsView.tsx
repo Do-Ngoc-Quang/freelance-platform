@@ -38,7 +38,7 @@ export function NotificationsView() {
         <p className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-sm font-medium text-on-primary-soft">{data.unread} chưa đọc</p>
         {data.unread > 0 && <Button variant="secondary" onClick={readAll}>Đánh dấu tất cả đã đọc</Button>}
       </div>
-      {data.items.length === 0 ? <EmptyState icon={<Bell />} title="Chưa có thông báo" description="Thông báo về proposal, hợp đồng, milestone, tranh chấp và tin nhắn sẽ hiện ở đây." /> : (
+      {data.items.length === 0 ? <EmptyState icon={<Bell />} title="Chưa có thông báo" description="Thông báo về báo giá, hợp đồng, milestone, tranh chấp và tin nhắn sẽ hiện ở đây." /> : (
         <Card padding="none" className="overflow-hidden">
           <ul className="flex flex-col divide-y divide-border-default">
             {data.items.map((n) => (

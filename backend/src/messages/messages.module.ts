@@ -12,7 +12,7 @@ class MessageDto {
 }
 
 /**
- * Chat theo job: mỗi luồng là (job, một freelancer đã gửi proposal) giữa chủ job và freelancer đó.
+ * Chat theo job: mỗi luồng là (job, một freelancer đã gửi báo giá) giữa chủ job và freelancer đó.
  * Freelancer khác không đọc được luồng này; chủ job phải chỉ rõ `freelancerId`.
  */
 @Injectable()
@@ -28,7 +28,7 @@ export class MessagesService {
     if (userId === clientId && !fid) throw new BadRequestException('Cần chỉ rõ freelancerId để chọn luồng trò chuyện');
     const bid = await this.db.query('SELECT 1 FROM proposals WHERE job_id=$1 AND freelancer_id=$2', [jobId, fid]);
     if (!bid.rowCount) {
-      if (userId === clientId) throw new BadRequestException('Freelancer này chưa gửi proposal cho job');
+      if (userId === clientId) throw new BadRequestException('Freelancer này chưa gửi báo giá cho job');
       throw new ForbiddenException();
     }
     return { clientId, freelancerId: fid as string };
