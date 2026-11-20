@@ -5792,6 +5792,616 @@
           "PulseAdmin"
         ]
       }
+    },
+    "/market/budget-bands": {
+      "get": {
+        "operationId": "LensPublicController_bands",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensPublic"
+        ]
+      }
+    },
+    "/market/first-response": {
+      "get": {
+        "operationId": "LensPublicController_first",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensPublic"
+        ]
+      }
+    },
+    "/market/completion-rate": {
+      "get": {
+        "operationId": "LensPublicController_completion",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensPublic"
+        ]
+      }
+    },
+    "/market/milestone-sizes": {
+      "get": {
+        "operationId": "LensPublicController_sizes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensPublic"
+        ]
+      }
+    },
+    "/market/rate-bands": {
+      "get": {
+        "operationId": "LensPublicController_rates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensPublic"
+        ]
+      }
+    },
+    "/market/verified-share": {
+      "get": {
+        "operationId": "LensPublicController_verified",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensPublic"
+        ]
+      }
+    },
+    "/market/posting-days": {
+      "get": {
+        "operationId": "LensPublicController_days",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensPublic"
+        ]
+      }
+    },
+    "/skills/{name}/rates": {
+      "get": {
+        "operationId": "LensPublicController_skillRates",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensPublic"
+        ]
+      }
+    },
+    "/freelancers/{id}/reliability": {
+      "get": {
+        "operationId": "LensPublicController_reliability",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensPublic"
+        ]
+      }
+    },
+    "/clients/{id}/payment-record": {
+      "get": {
+        "operationId": "LensPublicController_payment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensPublic"
+        ]
+      }
+    },
+    "/me/reviews/awaiting-reply": {
+      "get": {
+        "operationId": "LensMeController_awaiting",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/contracts/monthly": {
+      "get": {
+        "operationId": "LensMeController_monthly",
+        "parameters": [
+          {
+            "name": "months",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/messages/busiest": {
+      "get": {
+        "operationId": "LensMeController_busiest",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/milestones/overdue": {
+      "get": {
+        "operationId": "LensMeController_overdue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/revisions/summary": {
+      "get": {
+        "operationId": "LensMeController_revisions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/counterparts": {
+      "get": {
+        "operationId": "LensMeController_counterparts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/activity/hours": {
+      "get": {
+        "operationId": "LensMeController_hours",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/notifications/weekly": {
+      "get": {
+        "operationId": "LensMeController_nweekly",
+        "parameters": [
+          {
+            "name": "weeks",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/files/by-type": {
+      "get": {
+        "operationId": "LensMeController_files",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/earnings/by-skill": {
+      "get": {
+        "operationId": "LensMeController_bySkill",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/proposals/bid-ratio": {
+      "get": {
+        "operationId": "LensMeController_bid",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/proposals/speed": {
+      "get": {
+        "operationId": "LensMeController_speed",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/reviews/by-client": {
+      "get": {
+        "operationId": "LensMeController_byClient",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/jobs/proposal-counts": {
+      "get": {
+        "operationId": "LensMeController_counts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/hires/by-skill": {
+      "get": {
+        "operationId": "LensMeController_hires",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/freelancers/repeat": {
+      "get": {
+        "operationId": "LensMeController_repeatF",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/me/budget/accuracy": {
+      "get": {
+        "operationId": "LensMeController_accuracy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensMe"
+        ]
+      }
+    },
+    "/admin/countries/users": {
+      "get": {
+        "operationId": "LensAdminController_countries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensAdmin"
+        ]
+      }
+    },
+    "/admin/proposals/burst": {
+      "get": {
+        "operationId": "LensAdminController_burst",
+        "parameters": [
+          {
+            "name": "hours",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensAdmin"
+        ]
+      }
+    },
+    "/admin/reports/aging": {
+      "get": {
+        "operationId": "LensAdminController_aging",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensAdmin"
+        ]
+      }
+    },
+    "/admin/contracts/by-fee": {
+      "get": {
+        "operationId": "LensAdminController_fees",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensAdmin"
+        ]
+      }
+    },
+    "/admin/promos/usage": {
+      "get": {
+        "operationId": "LensAdminController_promos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensAdmin"
+        ]
+      }
+    },
+    "/admin/ledger/accounts": {
+      "get": {
+        "operationId": "LensAdminController_ledger",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensAdmin"
+        ]
+      }
+    },
+    "/admin/files/top-uploaders": {
+      "get": {
+        "operationId": "LensAdminController_uploaders",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensAdmin"
+        ]
+      }
+    },
+    "/admin/reviews/low": {
+      "get": {
+        "operationId": "LensAdminController_low",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensAdmin"
+        ]
+      }
+    },
+    "/admin/audit/top-actors": {
+      "get": {
+        "operationId": "LensAdminController_actors",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LensAdmin"
+        ]
+      }
     }
   },
   "info": {
