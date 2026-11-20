@@ -4349,6 +4349,745 @@
           "CommunityAdmin"
         ]
       }
+    },
+    "/skills/popular": {
+      "get": {
+        "operationId": "WorkspacePublicController_popular",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspacePublic"
+        ]
+      }
+    },
+    "/skills/{name}/freelancers": {
+      "get": {
+        "operationId": "WorkspacePublicController_skillFreelancers",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspacePublic"
+        ]
+      }
+    },
+    "/skills/{name}/jobs": {
+      "get": {
+        "operationId": "WorkspacePublicController_skillJobs",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspacePublic"
+        ]
+      }
+    },
+    "/market/countries": {
+      "get": {
+        "operationId": "WorkspacePublicController_countries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspacePublic"
+        ]
+      }
+    },
+    "/market/recent-jobs": {
+      "get": {
+        "operationId": "WorkspacePublicController_recent",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspacePublic"
+        ]
+      }
+    },
+    "/market/activity": {
+      "get": {
+        "operationId": "WorkspacePublicController_activity",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspacePublic"
+        ]
+      }
+    },
+    "/freelancers/{id}/work-history": {
+      "get": {
+        "operationId": "WorkspacePublicController_history",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspacePublic"
+        ]
+      }
+    },
+    "/compare/freelancers": {
+      "get": {
+        "operationId": "WorkspacePublicController_compare",
+        "parameters": [
+          {
+            "name": "ids",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspacePublic"
+        ]
+      }
+    },
+    "/me/earnings/monthly": {
+      "get": {
+        "operationId": "WorkspaceMeController_earnings",
+        "parameters": [
+          {
+            "name": "months",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/earnings/by-client": {
+      "get": {
+        "operationId": "WorkspaceMeController_byClient",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/spending/by-freelancer": {
+      "get": {
+        "operationId": "WorkspaceMeController_byFreelancer",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/tax-summary": {
+      "get": {
+        "operationId": "WorkspaceMeController_tax",
+        "parameters": [
+          {
+            "name": "year",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/payments/expected": {
+      "get": {
+        "operationId": "WorkspaceMeController_expected",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/milestones/awaiting-approval": {
+      "get": {
+        "operationId": "WorkspaceMeController_approval",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/milestones/awaiting-funding": {
+      "get": {
+        "operationId": "WorkspaceMeController_funding",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/budget-summary": {
+      "get": {
+        "operationId": "WorkspaceMeController_budget",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/jobs/stale": {
+      "get": {
+        "operationId": "WorkspaceMeController_stale",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/proposals/aging": {
+      "get": {
+        "operationId": "WorkspaceMeController_aging",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/skills/gaps": {
+      "get": {
+        "operationId": "WorkspaceMeController_gaps",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/rate-benchmark": {
+      "get": {
+        "operationId": "WorkspaceMeController_rate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/invites/summary": {
+      "get": {
+        "operationId": "WorkspaceMeController_invites",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/tasks": {
+      "get": {
+        "operationId": "WorkspaceMeController_tasks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/messages/search": {
+      "get": {
+        "operationId": "WorkspaceMeController_msgSearch",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/notifications/search": {
+      "get": {
+        "operationId": "WorkspaceMeController_notifSearch",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/notifications/by-type": {
+      "get": {
+        "operationId": "WorkspaceMeController_notifTypes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/security": {
+      "get": {
+        "operationId": "WorkspaceMeController_security",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/me/activity/export": {
+      "get": {
+        "operationId": "WorkspaceMeController_activityCsv",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/contracts/{id}/participants": {
+      "get": {
+        "operationId": "WorkspaceMeController_participants",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/jobs/{id}/proposals/compare": {
+      "get": {
+        "operationId": "WorkspaceMeController_compareProposals",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ids",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceMe"
+        ]
+      }
+    },
+    "/admin/stats/signups": {
+      "get": {
+        "operationId": "WorkspaceAdminController_signups",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceAdmin"
+        ]
+      }
+    },
+    "/admin/inactive-users": {
+      "get": {
+        "operationId": "WorkspaceAdminController_inactive",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceAdmin"
+        ]
+      }
+    },
+    "/admin/stale-jobs": {
+      "get": {
+        "operationId": "WorkspaceAdminController_stale",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceAdmin"
+        ]
+      }
+    },
+    "/admin/ledger/summary": {
+      "get": {
+        "operationId": "WorkspaceAdminController_ledger",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceAdmin"
+        ]
+      }
+    },
+    "/admin/milestones/stuck": {
+      "get": {
+        "operationId": "WorkspaceAdminController_stuck",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceAdmin"
+        ]
+      }
+    },
+    "/admin/audit/actions": {
+      "get": {
+        "operationId": "WorkspaceAdminController_actions",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceAdmin"
+        ]
+      }
+    },
+    "/admin/users/{id}/timeline": {
+      "get": {
+        "operationId": "WorkspaceAdminController_timeline",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceAdmin"
+        ]
+      }
+    },
+    "/admin/countries": {
+      "get": {
+        "operationId": "WorkspaceAdminController_countries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WorkspaceAdmin"
+        ]
+      }
     }
   },
   "info": {

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ButtonLink, Icons, PublicShell, PublicStats } from '@/ui';
+import { ButtonLink, Icons, PopularSkills, PublicShell, PublicStats } from '@/ui';
 
 const { ArrowRight, BadgeCheck, Briefcase, CircleDollarSign, Handshake, MessageSquare, Search, ShieldCheck, Sparkles, Users } = Icons;
 
@@ -55,6 +55,7 @@ export default function Home() {
             ))}
           </div>
           <PublicStats />
+          <PopularSkills />
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/jobs" size="lg">Xem việc làm<ArrowRight aria-hidden="true" /></ButtonLink>
             <ButtonLink href="/freelancers" size="lg" variant="secondary"><Users aria-hidden="true" />Tìm freelancer</ButtonLink>

@@ -6,7 +6,7 @@ import {
   AdminShell, AppShell, Button, Card, EmptyState, Field, FlowShell, JobCard, Modal, MoneyAmount, Pagination,
   PublicShell, StatusBadge, Table, Tabs, Toast, RegisterForm, DataSettings, LoginForm, ProposalForm, JobsBrowser, PostJobForm, ProposalsPanel, ForgotPasswordForm, ResetPasswordForm, ChangePasswordForm, ReviewForm, AdminDisputes, UserBadge, JobDetailView, DashboardView, ContractView, LegalDocument, Checkbox,
   ReviewsList, FreelancerProfileView, UserReviewsView, ProfileEditor, FreelancersBrowser, ChatPanel, MyProposalsView, NotificationsView, FilterBar, ReportButton, ContractChat, AdminReports, KycCard,
-  SaveButton, SavedView, InvitesView, InviteButton, RecommendedJobs, ContractTimeline, ReceiptButton, NotificationPrefs, AdminPromos, FinanceView, AdminStats, AdminAudit, SimilarJobs, ProfileCompleteness, SessionsView, AdminUsers, DeadlinesView, PendingReviews, RatingBreakdown, CompetitionBadge, AdminOps, AdminContracts, ClientProfileView, ConversationsView, AccountForm, PublicStats, JobMatches, ContractSummary, AdminUserNotes,
+  SaveButton, SavedView, InvitesView, InviteButton, RecommendedJobs, ContractTimeline, ReceiptButton, NotificationPrefs, AdminPromos, FinanceView, AdminStats, AdminAudit, SimilarJobs, ProfileCompleteness, SessionsView, AdminUsers, DeadlinesView, PendingReviews, RatingBreakdown, CompetitionBadge, AdminOps, AdminContracts, ClientProfileView, ConversationsView, AccountForm, PublicStats, JobMatches, ContractSummary, AdminUserNotes, TasksView, InsightsView, SkillView, PopularSkills, SecurityCard, MessageSearch, AdminInsights,
 } from './index';
 
 const nav = [{ href: '/a', label: 'Tổng quan' }, { href: '/b', label: 'Job' }];
@@ -95,6 +95,13 @@ describe('axe: không có vi phạm khả năng truy cập', () => {
     ['MyProposalsView (đang tải)', <MyProposalsView key="mp" />],
     ['NotificationsView (đang tải)', <NotificationsView key="nv" />],
     ['Toast', <Toast key="to" kind="danger" message="Lỗi" />],
+    ['TasksView', <TasksView key="tv" />],
+    ['InsightsView', <InsightsView key="iv" />],
+    ['SkillView', <SkillView key="sv" name="Go" />],
+    ['PopularSkills', <PopularSkills key="ps" />],
+    ['SecurityCard', <SecurityCard key="sc" />],
+    ['MessageSearch', <MessageSearch key="ms" />],
+    ['AdminInsights', <AdminInsights key="ai" />],
   ];
   for (const [name, node] of cases) {
     it(name, async () => expect(await violations(node)).toEqual([]));

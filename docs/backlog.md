@@ -258,6 +258,46 @@ Quản trị
 Giao diện
 - [done] (🟡) Trang `/clients/{id}`, `/conversations`, `/settings/account`, `/admin/users/{id}`; số liệu ở trang chủ, gợi ý freelancer và liên kết hồ sơ chủ việc ở chi tiết việc, thẻ tiến độ ở hợp đồng
 
+## Mở rộng đề xuất (đợt 14: kỹ năng, thu chi, việc cần làm, vận hành)
+
+Nguồn: yêu cầu "làm thêm đợt 14" (giữ mức ít nhất 30 tính năng). Không đổi schema, không ghi sổ cái (chỉ đọc). Toàn bộ là API chỉ đọc, trừ không có thao tác ghi mới. Gộp một PR.
+
+Công khai
+- [done] (🟡) `GET /skills/popular` kỹ năng phổ biến (trang chủ)
+- [done] (🟡) `GET /skills/{name}/freelancers`, `GET /skills/{name}/jobs` (trang `/skills/{name}`)
+- [done] (🟡) `GET /market/countries`, `/market/recent-jobs`, `/market/activity` phân bố quốc gia, việc mới, hoạt động theo ngày
+- [done] (🟡) `GET /freelancers/{id}/work-history` hợp đồng đã hoàn thành kèm điểm
+- [done] (🟡) `GET /compare/freelancers?ids=` so sánh 2–3 freelancer
+
+Freelancer
+- [done] (🟡) `GET /me/earnings/monthly`, `/me/earnings/by-client` thu nhập theo tháng và theo khách hàng
+- [done] (🟡) `GET /me/payments/expected` tiền dự kiến nhận sau phí
+- [done] (🟡) `GET /me/proposals/aging`, `/me/invites/summary` báo giá treo, lời mời đang chờ
+- [done] (🟡) `GET /me/skills/gaps`, `/me/rate-benchmark` kỹ năng thiếu, so giá theo giờ
+
+Khách hàng
+- [done] (🟡) `GET /me/spending/by-freelancer`, `/me/budget-summary` chi theo freelancer, ngân sách (chờ nạp, ký quỹ, giải ngân)
+- [done] (🟡) `GET /me/milestones/awaiting-approval`, `/me/milestones/awaiting-funding` giai đoạn chờ duyệt/nạp tiền
+- [done] (🟡) `GET /me/jobs/stale` việc chưa có báo giá
+- [done] (🟡) `GET /jobs/{id}/proposals/compare?ids=` so sánh 2–4 báo giá
+
+Chung
+- [done] (🟡) `GET /me/tax-summary?year=` tổng hợp năm cho kê khai thuế (freelancer: gộp/phí/thực nhận; khách hàng: nạp/hoàn/chi thực)
+- [done] (🟡) `GET /me/tasks` số việc cần làm theo vai trò (trang `/tasks`, `/insights`)
+- [done] (🟡) `GET /me/messages/search`, `/me/notifications/search`, `/me/notifications/by-type` tìm kiếm và đếm theo loại
+- [done] (🟡) `GET /me/security`, `GET /me/activity/export` danh sách kiểm tra bảo mật, xuất nhật ký thao tác (trang `/settings/security`)
+- [done] (🟡) `GET /contracts/{id}/participants` hai bên của hợp đồng, không lộ email
+
+Quản trị
+- [done] (🟡) `GET /admin/stats/signups` đăng ký theo ngày
+- [done] (🟡) `GET /admin/inactive-users`, `/admin/stale-jobs` người dùng lâu không đăng nhập, việc ế
+- [done] (🟡) `GET /admin/ledger/summary` số dư sổ cái theo tài khoản, kiểm tra cân bằng (chỉ đọc)
+- [done] (🟡) `GET /admin/milestones/stuck` giai đoạn quá hạn
+- [done] (🟡) `GET /admin/audit/actions`, `/admin/countries`, `/admin/users/{id}/timeline` thống kê nhật ký, quốc gia, dòng thời gian người dùng
+
+Giao diện
+- [done] (🟡) Trang `/tasks`, `/insights`, `/skills/{name}`, `/settings/security`, `/admin/insights`; kỹ năng phổ biến ở trang chủ, ô tìm tin nhắn ở `/conversations`
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.
