@@ -799,6 +799,564 @@
         ]
       }
     },
+    "/me/deadlines": {
+      "get": {
+        "operationId": "PersonalAnalyticsController_deadlines",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PersonalAnalytics"
+        ]
+      }
+    },
+    "/me/deadlines/export": {
+      "get": {
+        "operationId": "PersonalAnalyticsController_deadlinesCsv",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PersonalAnalytics"
+        ]
+      }
+    },
+    "/me/transactions": {
+      "get": {
+        "operationId": "PersonalAnalyticsController_transactions",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PersonalAnalytics"
+        ]
+      }
+    },
+    "/me/transactions/export": {
+      "get": {
+        "operationId": "PersonalAnalyticsController_transactionsCsv",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PersonalAnalytics"
+        ]
+      }
+    },
+    "/me/reviews/pending": {
+      "get": {
+        "operationId": "PersonalAnalyticsController_pendingReviews",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PersonalAnalytics"
+        ]
+      }
+    },
+    "/me/contracts/summary": {
+      "get": {
+        "operationId": "PersonalAnalyticsController_contractCounts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PersonalAnalytics"
+        ]
+      }
+    },
+    "/me/proposal-stats": {
+      "get": {
+        "operationId": "PersonalAnalyticsController_proposalStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PersonalAnalytics"
+        ]
+      }
+    },
+    "/me/job-stats": {
+      "get": {
+        "operationId": "PersonalAnalyticsController_jobStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PersonalAnalytics"
+        ]
+      }
+    },
+    "/me/disputes/summary": {
+      "get": {
+        "operationId": "PersonalAnalyticsController_disputeCounts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PersonalAnalytics"
+        ]
+      }
+    },
+    "/me/notifications/summary": {
+      "get": {
+        "operationId": "PersonalAnalyticsController_notificationSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PersonalAnalytics"
+        ]
+      }
+    },
+    "/jobs/{id}/proposals/export": {
+      "get": {
+        "operationId": "PersonalAnalyticsController_proposalsCsv",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PersonalAnalytics"
+        ]
+      }
+    },
+    "/me/files": {
+      "get": {
+        "operationId": "PersonalAnalyticsController_myFiles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PersonalAnalytics"
+        ]
+      }
+    },
+    "/users/{id}/rating-summary": {
+      "get": {
+        "operationId": "PublicAnalyticsController_ratingSummary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PublicAnalytics"
+        ]
+      }
+    },
+    "/freelancers/{id}/stats": {
+      "get": {
+        "operationId": "PublicAnalyticsController_freelancerStats",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PublicAnalytics"
+        ]
+      }
+    },
+    "/market/rates": {
+      "get": {
+        "operationId": "PublicAnalyticsController_rates",
+        "parameters": [
+          {
+            "name": "skill",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PublicAnalytics"
+        ]
+      }
+    },
+    "/market/skill-trends": {
+      "get": {
+        "operationId": "PublicAnalyticsController_trends",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PublicAnalytics"
+        ]
+      }
+    },
+    "/skills/{name}/insights": {
+      "get": {
+        "operationId": "PublicAnalyticsController_skill",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PublicAnalytics"
+        ]
+      }
+    },
+    "/jobs/{id}/competition": {
+      "get": {
+        "operationId": "PublicAnalyticsController_competition",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PublicAnalytics"
+        ]
+      }
+    },
+    "/admin/disputes/stats": {
+      "get": {
+        "operationId": "AdminAnalyticsController_disputeStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AdminAnalytics"
+        ]
+      }
+    },
+    "/admin/reports/stats": {
+      "get": {
+        "operationId": "AdminAnalyticsController_reportStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AdminAnalytics"
+        ]
+      }
+    },
+    "/admin/fees/summary": {
+      "get": {
+        "operationId": "AdminAnalyticsController_fees",
+        "parameters": [
+          {
+            "name": "months",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AdminAnalytics"
+        ]
+      }
+    },
+    "/admin/contracts": {
+      "get": {
+        "operationId": "AdminAnalyticsController_contracts",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AdminAnalytics"
+        ]
+      }
+    },
+    "/admin/top/clients": {
+      "get": {
+        "operationId": "AdminAnalyticsController_topClients",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AdminAnalytics"
+        ]
+      }
+    },
+    "/admin/top/freelancers": {
+      "get": {
+        "operationId": "AdminAnalyticsController_topFreelancers",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AdminAnalytics"
+        ]
+      }
+    },
+    "/admin/outbox/health": {
+      "get": {
+        "operationId": "AdminAnalyticsController_outbox",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AdminAnalytics"
+        ]
+      }
+    },
+    "/admin/search": {
+      "get": {
+        "operationId": "AdminAnalyticsController_search",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AdminAnalytics"
+        ]
+      }
+    },
+    "/admin/users/{id}/sessions": {
+      "get": {
+        "operationId": "AdminAnalyticsController_sessions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AdminAnalytics"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminAnalyticsController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AdminAnalytics"
+        ]
+      }
+    },
     "/freelancers/me": {
       "put": {
         "operationId": "ProfilesController_update",

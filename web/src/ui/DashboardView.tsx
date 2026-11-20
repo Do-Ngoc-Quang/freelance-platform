@@ -10,6 +10,7 @@ import { currentRole, type Role } from '@/lib/session';
 import type { Contract } from '@/lib/types';
 import { ButtonLink } from './Button';
 import { Card, CardHeader } from './Card';
+import { PendingReviews } from './PendingReviews';
 import { EmptyState } from './EmptyState';
 import { FilterBar } from './FilterBar';
 import { ChevronRight, CircleAlert, FolderKanban, Plus, Search, ShieldCheck, Wallet } from './icons';
@@ -108,6 +109,7 @@ export function DashboardView() {
                 </ul>
               )}
             </Card>
+            <PendingReviews />
           </section>
 
           <section aria-labelledby="contracts" className="lg:col-span-3">

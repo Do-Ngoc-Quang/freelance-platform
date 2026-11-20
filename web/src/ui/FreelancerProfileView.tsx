@@ -13,6 +13,7 @@ import { ReportButton } from './ReportButton';
 import { InviteButton } from './InviteButton';
 import { SaveButton } from './SaveButton';
 import { MoneyAmount } from './MoneyAmount';
+import { RatingBreakdown } from './RatingBreakdown';
 import { RatingStars } from './RatingStars';
 import { ReviewsList } from './ReviewsList';
 import { Skeleton } from './Skeleton';
@@ -85,7 +86,7 @@ export function FreelancerProfileView({ id }: { id: string }) {
             </div>
             <div className="flex flex-col gap-1 border-t border-border-default pt-4">
               <dt className="text-text-secondary">Đánh giá</dt>
-              <dd><RatingStars value={p.rating_avg} count={p.rating_count} /></dd>
+              <dd className="flex flex-col gap-2"><RatingStars value={p.rating_avg} count={p.rating_count} /><RatingBreakdown userId={p.id} /></dd>
             </div>
             {p.stats && (
               <div className="flex flex-col gap-1 border-t border-border-default pt-4">

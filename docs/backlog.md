@@ -180,6 +180,42 @@ Quản trị
 - [done] (🟡) `GET /admin/audit/export` xuất nhật ký kiểm toán CSV
 - [done] (🟡) `GET /admin/kyc` hàng đợi xác minh danh tính
 
+## Mở rộng đề xuất (đợt 12: số liệu cá nhân, thị trường công khai, vận hành quản trị)
+
+Nguồn: yêu cầu "làm thêm đợt 12" (giữ mức ít nhất 30 tính năng). Không đổi schema, không đụng sổ cái (mọi API mới chỉ đọc, trừ thu hồi phiên của quản trị có ghi nhật ký). Gộp một PR.
+
+Số liệu cá nhân
+- [done] (🟡) `GET /me/deadlines` (+ `/export` CSV) giai đoạn sắp/quá hạn (trang `/deadlines`)
+- [done] (🟡) `GET /me/transactions` (+ `/export` CSV) bút toán của tôi, phân trang
+- [done] (🟡) `GET /me/reviews/pending` hợp đồng đã xong chưa đánh giá (thẻ trên tổng quan)
+- [done] (🟡) `GET /me/contracts/summary` số hợp đồng theo trạng thái
+- [done] (🟡) `GET /me/proposal-stats` tỷ lệ trúng, giá chào trung bình (freelancer)
+- [done] (🟡) `GET /me/job-stats` việc theo trạng thái, báo giá/việc, số người đã thuê (khách hàng)
+- [done] (🟡) `GET /me/disputes/summary` tranh chấp của tôi theo trạng thái
+- [done] (🟡) `GET /me/notifications/summary` thông báo theo loại
+- [done] (🟡) `GET /me/files` tệp đã tải lên và tổng dung lượng
+- [done] (🟡) `GET /jobs/{id}/proposals/export` xuất CSV báo giá (chỉ chủ việc)
+
+Thị trường công khai
+- [done] (🟡) `GET /users/{id}/rating-summary` phân bố số sao (hiện ở hồ sơ freelancer)
+- [done] (🟡) `GET /freelancers/{id}/stats` thành tích công khai
+- [done] (🟡) `GET /market/rates` mức giá giờ nhỏ nhất/trung vị/lớn nhất theo kỹ năng
+- [done] (🟡) `GET /market/skill-trends` kỹ năng đang lên (7 ngày so với 7 ngày trước)
+- [done] (🟡) `GET /skills/{name}/insights` ngân sách và giá giờ theo kỹ năng
+- [done] (🟡) `GET /jobs/{id}/competition` mức cạnh tranh của việc (hiện ở chi tiết việc)
+
+Quản trị
+- [done] (🟡) `GET /admin/disputes/stats`, `GET /admin/reports/stats` (thẻ vận hành ở `/admin/stats`)
+- [done] (🟡) `GET /admin/fees/summary` phí nền tảng theo tháng (đọc sổ cái)
+- [done] (🟡) `GET /admin/contracts` danh sách hợp đồng toàn hệ thống (trang `/admin/contracts`)
+- [done] (🟡) `GET /admin/top/clients`, `GET /admin/top/freelancers` xếp hạng theo giải ngân
+- [done] (🟡) `GET /admin/outbox/health` sức khỏe hàng đợi sự kiện
+- [done] (🟡) `GET /admin/search` tìm nhanh người dùng và việc
+- [done] (🟡) `GET /admin/users/{id}/sessions`, `DELETE /admin/users/{id}/sessions` xem và thu hồi mọi phiên (ghi nhật ký)
+
+Giao diện
+- [done] (🟡) Trang `/deadlines`, `/admin/contracts`; thẻ đánh giá chờ, phân bố sao, mức cạnh tranh, chỉ số vận hành
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.
