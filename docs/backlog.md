@@ -216,6 +216,48 @@ Quản trị
 Giao diện
 - [done] (🟡) Trang `/deadlines`, `/admin/contracts`; thẻ đánh giá chờ, phân bố sao, mức cạnh tranh, chỉ số vận hành
 
+## Mở rộng đề xuất (đợt 13: hồ sơ công khai, hộp thư, công cụ tài khoản, ghi chú quản trị)
+
+Nguồn: yêu cầu "làm thêm đợt 13" (giữ mức ít nhất 30 tính năng). Không đổi schema, không đụng sổ cái. Thao tác ghi chỉ trên bảng sẵn có (người dùng, phiên, mục đã lưu, hồ sơ freelancer, tệp, nhật ký kiểm toán). Gộp một PR.
+
+Công khai
+- [done] (🟡) `GET /clients/{id}` hồ sơ khách hàng công khai, không lộ email (trang `/clients/{id}`)
+- [done] (🟡) `GET /clients/{id}/jobs` việc đang mở của khách hàng
+- [done] (🟡) `GET /freelancers/{id}/portfolio` danh mục đầu tư công khai
+- [done] (🟡) `GET /stats/public` số liệu trang chủ
+- [done] (🟡) `GET /market/budget-histogram` phân bố ngân sách việc đang mở
+
+Khách hàng
+- [done] (🟡) `GET /jobs/{id}/matches` freelancer rảnh phù hợp, chưa báo giá
+- [done] (🟡) `GET /jobs/{id}/summary` tóm tắt báo giá/lời mời/hợp đồng của việc
+- [done] (🟡) `GET /jobs/{id}/history` lịch sử thao tác trên việc
+
+Hợp đồng, tin nhắn, đánh giá
+- [done] (🟡) `GET /me/conversations` hộp thư theo hợp đồng (trang `/conversations`)
+- [done] (🟡) `GET /contracts/{id}/messages/export` xuất CSV tin nhắn
+- [done] (🟡) `GET /contracts/{id}/summary` tiến độ hợp đồng (thẻ trong chi tiết hợp đồng)
+- [done] (🟡) `GET /contracts/{id}/files` tệp bài nộp
+- [done] (🟡) `GET /milestones/{id}` chi tiết giai đoạn
+- [done] (🟡) `GET /proposals/{id}` chi tiết báo giá (freelancer gửi hoặc chủ việc)
+- [done] (🟡) `GET /reviews/received`, `GET /reviews/given` đánh giá nhận/đã viết, phân trang
+
+Tài khoản
+- [done] (🟡) `PUT /me/account` sửa tên và quốc gia (trang `/settings/account`, có nhật ký)
+- [done] (🟡) `POST /me/sessions/revoke-others` đăng xuất thiết bị khác
+- [done] (🟡) `GET /me/saved/summary`, `DELETE /me/saved` đếm và xóa mục đã lưu
+- [done] (🟡) `PUT /freelancers/me/availability` đổi tình trạng rảnh
+- [done] (🟡) `DELETE /files/{key}` xóa tệp của mình (từ chối khi đang dùng)
+
+Quản trị
+- [done] (🟡) `POST/GET /admin/users/{id}/notes` ghi chú nội bộ (lưu trong nhật ký kiểm toán; trang `/admin/users/{id}`)
+- [done] (🟡) `GET /admin/users/{id}/contracts` hợp đồng của người dùng
+- [done] (🟡) `GET /admin/reviews?maxRating=` rà đánh giá thấp
+- [done] (🟡) `GET /admin/files/stats` thống kê tệp
+- [done] (🟡) `GET /admin/contracts/export` xuất CSV hợp đồng toàn hệ thống
+
+Giao diện
+- [done] (🟡) Trang `/clients/{id}`, `/conversations`, `/settings/account`, `/admin/users/{id}`; số liệu ở trang chủ, gợi ý freelancer và liên kết hồ sơ chủ việc ở chi tiết việc, thẻ tiến độ ở hợp đồng
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.

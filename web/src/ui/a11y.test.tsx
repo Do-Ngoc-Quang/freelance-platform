@@ -6,7 +6,7 @@ import {
   AdminShell, AppShell, Button, Card, EmptyState, Field, FlowShell, JobCard, Modal, MoneyAmount, Pagination,
   PublicShell, StatusBadge, Table, Tabs, Toast, RegisterForm, DataSettings, LoginForm, ProposalForm, JobsBrowser, PostJobForm, ProposalsPanel, ForgotPasswordForm, ResetPasswordForm, ChangePasswordForm, ReviewForm, AdminDisputes, UserBadge, JobDetailView, DashboardView, ContractView, LegalDocument, Checkbox,
   ReviewsList, FreelancerProfileView, UserReviewsView, ProfileEditor, FreelancersBrowser, ChatPanel, MyProposalsView, NotificationsView, FilterBar, ReportButton, ContractChat, AdminReports, KycCard,
-  SaveButton, SavedView, InvitesView, InviteButton, RecommendedJobs, ContractTimeline, ReceiptButton, NotificationPrefs, AdminPromos, FinanceView, AdminStats, AdminAudit, SimilarJobs, ProfileCompleteness, SessionsView, AdminUsers, DeadlinesView, PendingReviews, RatingBreakdown, CompetitionBadge, AdminOps, AdminContracts,
+  SaveButton, SavedView, InvitesView, InviteButton, RecommendedJobs, ContractTimeline, ReceiptButton, NotificationPrefs, AdminPromos, FinanceView, AdminStats, AdminAudit, SimilarJobs, ProfileCompleteness, SessionsView, AdminUsers, DeadlinesView, PendingReviews, RatingBreakdown, CompetitionBadge, AdminOps, AdminContracts, ClientProfileView, ConversationsView, AccountForm, PublicStats, JobMatches, ContractSummary, AdminUserNotes,
 } from './index';
 
 const nav = [{ href: '/a', label: 'Tổng quan' }, { href: '/b', label: 'Job' }];
@@ -56,6 +56,13 @@ describe('axe: không có vi phạm khả năng truy cập', () => {
     ['CompetitionBadge', <CompetitionBadge key="cb2" jobId="j1" />],
     ['AdminOps', <AdminOps key="ao" />],
     ['AdminContracts', <AdminContracts key="ac" />],
+    ['ClientProfileView', <ClientProfileView key="cp" id="u1" />],
+    ['ConversationsView', <ConversationsView key="cv2" />],
+    ['AccountForm', <AccountForm key="af" />],
+    ['PublicStats', <PublicStats key="ps" />],
+    ['JobMatches', <JobMatches key="jm" jobId="j1" />],
+    ['ContractSummary', <ContractSummary key="cs" contractId="c1" />],
+    ['AdminUserNotes', <AdminUserNotes key="an" userId="u1" />],
     ['RegisterForm', <RegisterForm key="rf" />],
     ['DataSettings', <DataSettings key="ds" />],
     ['LegalDocument', <LegalDocument key="ld" source={'# Điều khoản\n\n1. **A**: b'} />],

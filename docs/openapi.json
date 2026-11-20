@@ -2017,6 +2017,27 @@
         "tags": [
           "Proposals"
         ]
+      },
+      "get": {
+        "operationId": "CommunityMeController_proposal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
       }
     },
     "/proposals/{id}/withdraw": {
@@ -3404,6 +3425,27 @@
         "tags": [
           "Files"
         ]
+      },
+      "delete": {
+        "operationId": "CommunityMeController_deleteFile",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
       }
     },
     "/kyc": {
@@ -3730,6 +3772,583 @@
           "Engage"
         ]
       }
+    },
+    "/clients/{id}": {
+      "get": {
+        "operationId": "CommunityPublicController_client",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityPublic"
+        ]
+      }
+    },
+    "/clients/{id}/jobs": {
+      "get": {
+        "operationId": "CommunityPublicController_clientJobs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityPublic"
+        ]
+      }
+    },
+    "/freelancers/{id}/portfolio": {
+      "get": {
+        "operationId": "CommunityPublicController_portfolio",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityPublic"
+        ]
+      }
+    },
+    "/stats/public": {
+      "get": {
+        "operationId": "CommunityPublicController_publicStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityPublic"
+        ]
+      }
+    },
+    "/market/budget-histogram": {
+      "get": {
+        "operationId": "CommunityPublicController_hist",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityPublic"
+        ]
+      }
+    },
+    "/jobs/{id}/matches": {
+      "get": {
+        "operationId": "CommunityPublicController_matches",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityPublic"
+        ]
+      }
+    },
+    "/reviews/received": {
+      "get": {
+        "operationId": "CommunityMeController_received",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/reviews/given": {
+      "get": {
+        "operationId": "CommunityMeController_given",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/me/conversations": {
+      "get": {
+        "operationId": "CommunityMeController_conversations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/contracts/{id}/summary": {
+      "get": {
+        "operationId": "CommunityMeController_cSummary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/contracts/{id}/files": {
+      "get": {
+        "operationId": "CommunityMeController_cFiles",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/contracts/{id}/messages/export": {
+      "get": {
+        "operationId": "CommunityMeController_mCsv",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/milestones/{id}": {
+      "get": {
+        "operationId": "CommunityMeController_milestone",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/me/account": {
+      "put": {
+        "operationId": "CommunityMeController_account",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/me/sessions/revoke-others": {
+      "post": {
+        "operationId": "CommunityMeController_revokeOthers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/me/saved/summary": {
+      "get": {
+        "operationId": "CommunityMeController_savedSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/me/saved": {
+      "delete": {
+        "operationId": "CommunityMeController_clearSaved",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/freelancers/me/availability": {
+      "put": {
+        "operationId": "CommunityMeController_availability",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/jobs/{id}/history": {
+      "get": {
+        "operationId": "CommunityMeController_jobHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/jobs/{id}/summary": {
+      "get": {
+        "operationId": "CommunityMeController_jobSummary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityMe"
+        ]
+      }
+    },
+    "/admin/users/{id}/notes": {
+      "post": {
+        "operationId": "CommunityAdminController_addNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityAdmin"
+        ]
+      },
+      "get": {
+        "operationId": "CommunityAdminController_notes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityAdmin"
+        ]
+      }
+    },
+    "/admin/users/{id}/contracts": {
+      "get": {
+        "operationId": "CommunityAdminController_contracts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityAdmin"
+        ]
+      }
+    },
+    "/admin/reviews": {
+      "get": {
+        "operationId": "CommunityAdminController_reviews",
+        "parameters": [
+          {
+            "name": "maxRating",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityAdmin"
+        ]
+      }
+    },
+    "/admin/files/stats": {
+      "get": {
+        "operationId": "CommunityAdminController_fileStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityAdmin"
+        ]
+      }
+    },
+    "/admin/contracts/export": {
+      "get": {
+        "operationId": "CommunityAdminController_contractsCsv",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CommunityAdmin"
+        ]
+      }
     }
   },
   "info": {
@@ -3866,6 +4485,18 @@
         "properties": {}
       },
       "TemplateDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AccountDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AvailabilityDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "NoteDto": {
         "type": "object",
         "properties": {}
       }

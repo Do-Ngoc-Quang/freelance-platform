@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ButtonLink, Icons, PublicShell } from '@/ui';
+import { ButtonLink, Icons, PublicShell, PublicStats } from '@/ui';
 
 const { ArrowRight, BadgeCheck, Briefcase, CircleDollarSign, Handshake, MessageSquare, Search, ShieldCheck, Sparkles, Users } = Icons;
 
@@ -54,6 +54,7 @@ export default function Home() {
               <Link key={s} href={`/jobs?skill=${encodeURIComponent(s)}`} className="inline-flex min-h-8 items-center rounded-full border border-border-default bg-bg-surface px-3 font-medium text-text-secondary transition-colors duration-fast hover:border-primary hover:text-primary">{s}</Link>
             ))}
           </div>
+          <PublicStats />
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/jobs" size="lg">Xem việc làm<ArrowRight aria-hidden="true" /></ButtonLink>
             <ButtonLink href="/freelancers" size="lg" variant="secondary"><Users aria-hidden="true" />Tìm freelancer</ButtonLink>

@@ -17,6 +17,7 @@ import { Field, TextAreaField } from './Field';
 import { Modal } from './Modal';
 import { ReviewForm } from './ReviewForm';
 import { MoneyAmount } from './MoneyAmount';
+import { ContractSummary } from './ContractSummary';
 import { Skeleton } from './Skeleton';
 import { StatusBadge } from './StatusBadge';
 import { Toast } from './Toast';
@@ -159,6 +160,7 @@ export function ContractView({ id }: { id: string }) {
               <div className="flex justify-between gap-3"><dt className="text-text-secondary">Chưa nạp</dt><dd className="font-medium text-text-primary"><MoneyAmount amount={sumOf('pending')} currency={c.currency} /></dd></div>
             </dl>
           </Card>
+          <ContractSummary contractId={c.id} version={ms.map((m) => m.status).join()} />
           <ContractTimeline contractId={c.id} currency={c.currency} version={ms.map((m) => m.status).join()} />
           {role !== 'admin' && canCancelContract(c.status, ms) && <Button variant="danger" onClick={cancelContract}>Hủy hợp đồng</Button>}
           <div className="rounded-xl border border-border-default bg-bg-subtle p-4 text-sm text-text-secondary">
