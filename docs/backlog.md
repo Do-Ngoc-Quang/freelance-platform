@@ -419,6 +419,17 @@ Quản trị
 Giao diện
 - [done] (🟡) Trang `/market/radar` (công khai), `/rhythm`, `/admin/radar`
 
+## Mở rộng đề xuất (đợt 19: nhịp xử lý — thời gian chờ, tuổi hàng đợi, thời lượng giữa các bước)
+
+Nguồn: yêu cầu "làm thêm đợt 19" (ít nhất 30 tính năng). Không đổi schema, không ghi sổ cái (chỉ đọc). Toàn bộ là API chỉ đọc (module `tempo`, 42 route). Gộp một PR.
+
+- [x] Công khai (10): `market/timing/*` — báo giá đầu tiên, từ báo giá đến được nhận, tuổi việc mở, tuổi hợp đồng đang chạy, độ trễ đánh giá, thời gian xử lý tranh chấp, báo giá theo tháng, điểm đánh giá theo tháng, hợp đồng theo tháng; `skills/:name/pace` (404 nếu không có kỹ năng). Dải luôn đủ 4, chuỗi tháng đủ 12.
+- [x] Cả hai vai trò (12): `me/pace/*` — ngày hoạt động và chuỗi, thông báo chưa đọc theo tuổi, tuổi hợp đồng, hạn các mốc (5 dải), mốc theo trạng thái (7), giá trị mốc, đánh giá đã viết/đã nhận, độ trễ đánh giá, thời gian xử lý tranh chấp, loại tệp, ngày đến hợp đồng đầu, số lần chỉnh sửa (4 mức).
+- [x] Freelancer (5): báo giá đang chờ theo tuổi, từ báo giá đến được nhận, giá theo giờ so với trung vị thị trường, lời mời đã phản hồi, việc đang mở theo kỹ năng của tôi.
+- [x] Client (5): tuổi việc mở, từ đăng việc đến báo giá đầu, từ báo giá đến lúc thuê, việc theo trạng thái (5), báo giá đang chờ tôi và số quá 3 ngày.
+- [x] Quản trị (10): `admin/timing/*` — việc theo trạng thái, KYC, tuổi việc/báo giá/tranh chấp, phiên đăng nhập, yêu cầu dữ liệu cá nhân, báo cáo vi phạm theo trạng thái và thời gian xử lý, đăng ký theo tuần.
+- [x] Web: `/market/tempo` (công khai), `/pace` (client + freelancer), `/admin/tempo`; liên kết ở trang chủ và thanh điều hướng.
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.
