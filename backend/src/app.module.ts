@@ -26,10 +26,11 @@ import { CommunityModule } from './community';
 import { WorkspaceModule } from './workspace';
 import { PulseModule } from './pulse';
 import { LensModule } from './lens';
+import { AtlasModule } from './atlas';
 import { AccountModule } from './account';
 
 @Module({
   providers: [{ provide: APP_FILTER, useClass: ProblemFilter }],
-  imports: [OpsModule, DbModule, OutboxModule, NotificationsModule, AuthModule, LegalModule, DiscoverModule, AccountModule, AnalyticsModule, ProfilesModule, JobsModule, ProposalsModule, MessagesModule, PaymentsModule, ContractsModule, DisputesModule, ReviewsModule, ReportsModule, AdminModule, FilesModule, KycModule, EngageModule, CommunityModule, WorkspaceModule, PulseModule, LensModule],
+  imports: [OpsModule, DbModule, OutboxModule, NotificationsModule, AuthModule, LegalModule, DiscoverModule, AccountModule, AnalyticsModule, ProfilesModule, JobsModule, ProposalsModule, MessagesModule, PaymentsModule, ContractsModule, DisputesModule, ReviewsModule, ReportsModule, AdminModule, FilesModule, KycModule, EngageModule, CommunityModule, WorkspaceModule, PulseModule, LensModule, AtlasModule],
 })
 export class AppModule {}
