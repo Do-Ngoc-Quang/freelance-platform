@@ -1,4 +1,4 @@
-import { BadRequestException, Controller, Get, Header, Inject, Injectable, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Controller, ForbiddenException, Get, Header, Inject, Injectable, NotFoundException, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PG } from '../db';
 import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth';
@@ -77,6 +77,32 @@ export class FinanceService {
       r.account === 'client' ? -Number(r.amount) : Number(r.amount), r.currency, r.job_title, r.milestone_title, r.contract_id]);
     return '﻿' + [head, ...lines].map((l) => l.map(csvCell).join(',')).join('\r\n') + '\r\n';
   }
+}
+
+/** Xuất CSV các giai đoạn của một hợp đồng (chỉ hai bên và quản trị). */
+@Injectable()
+export class ContractExportService {
+  constructor(@Inject(PG) private db: Pool) {}
+  async csv(contractId: string, userId: string, role: string) {
+    const c = (await this.db.query(
+      `SELECT c.client_id, c.freelancer_id, c.currency, j.title FROM contracts c JOIN jobs j ON j.id=c.job_id WHERE c.id=$1`, [contractId])).rows[0];
+    if (!c) throw new NotFoundException();
+    if (role !== 'admin' && c.client_id !== userId && c.freelancer_id !== userId) throw new ForbiddenException();
+    const { rows } = await this.db.query(
+      `SELECT position, title, amount, due_date, status, revision_count FROM milestones WHERE contract_id=$1 ORDER BY position`, [contractId]);
+    const head = ['STT', 'Giai đoạn', 'Số tiền', 'Tiền tệ', 'Hạn', 'Trạng thái', 'Số lần chỉnh sửa'];
+    const lines = rows.map((r) => [r.position, r.title, Number(r.amount), c.currency,
+      r.due_date ? new Date(r.due_date).toISOString().slice(0, 10) : '', r.status, r.revision_count]);
+    return '﻿' + [head, ...lines].map((l) => l.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  }
+}
+
+@Controller('contracts/:id/export')
+@UseGuards(AuthGuard)
+export class ContractExportController {
+  constructor(private s: ContractExportService) {}
+  @Get() @Header('Content-Type', 'text/csv; charset=utf-8') @Header('Content-Disposition', 'attachment; filename="hop-dong.csv"')
+  export(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.csv(id, u.id, u.role); }
 }
 
 @Controller('me/finance')

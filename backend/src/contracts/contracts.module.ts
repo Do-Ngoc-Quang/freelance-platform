@@ -1,4 +1,4 @@
-import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, Headers, Inject, HttpCode, Injectable, Module, OnApplicationBootstrap, OnApplicationShutdown, NotFoundException, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, Headers, Inject, HttpCode, Injectable, Module, OnApplicationBootstrap, OnApplicationShutdown, NotFoundException, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { Type } from 'class-transformer';
 import { ArrayMinSize, IsArray, IsDateString, IsInt, IsOptional, IsString, Matches, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 import { Pool, PoolClient } from 'pg';
@@ -8,7 +8,7 @@ import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth';
 import { FilesService } from '../files';
 import { LedgerService, PAYMENT_PROVIDER, PaymentProvider, PaymentsModule } from '../payments';
 import { applyPromo, InsightsController, InsightsService } from './insights';
-import { FinanceController, FinanceService } from './finance';
+import { ContractExportController, ContractExportService, FinanceController, FinanceService } from './finance';
 import { canApply, MAX_REVISIONS, MilestoneAction } from './milestone-machine';
 
 class MilestoneDto {
@@ -86,9 +86,10 @@ export class ContractsService {
     return { ...c, milestones: m.rows };
   }
 
-  async mine(userId: string) {
+  async mine(userId: string, status?: string) {
+    if (status && !['active', 'completed', 'cancelled', 'disputed'].includes(status)) throw new BadRequestException('status không hợp lệ');
     const { rows } = await this.db.query(
-      'SELECT * FROM contracts WHERE client_id=$1 OR freelancer_id=$1 ORDER BY created_at DESC', [userId]);
+      `SELECT * FROM contracts WHERE (client_id=$1 OR freelancer_id=$1) AND ($2::text IS NULL OR status::text = $2) ORDER BY created_at DESC`, [userId, status || null]);
     return rows;
   }
 
@@ -228,7 +229,7 @@ export class ContractsController {
   constructor(private s: ContractsService) {}
   @Post('proposals/:id/accept') @Roles('client')
   accept(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: AcceptDto) { return this.s.accept(id, u.id, d); }
-  @Get('contracts') mine(@CurrentUser() u: AuthUser) { return this.s.mine(u.id); }
+  @Get('contracts') mine(@CurrentUser() u: AuthUser, @Query('status') status?: string) { return this.s.mine(u.id, status || undefined); }
   @Get('contracts/:id') get(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.get(id, u.id); }
   @Post('milestones/:id/fund') @Roles('client')
   fund(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Headers('idempotency-key') k?: string) { return this.s.fund(id, u.id, k); }
@@ -260,5 +261,5 @@ export class DueReminderScheduler implements OnApplicationBootstrap, OnApplicati
   onApplicationShutdown() { if (this.timer) clearInterval(this.timer); }
 }
 
-@Module({ imports: [PaymentsModule], providers: [ContractsService, InsightsService, FinanceService, DueReminderScheduler], controllers: [ContractsController, InsightsController, FinanceController] })
+@Module({ imports: [PaymentsModule], providers: [ContractsService, InsightsService, FinanceService, ContractExportService, DueReminderScheduler], controllers: [ContractsController, InsightsController, FinanceController, ContractExportController] })
 export class ContractsModule {}

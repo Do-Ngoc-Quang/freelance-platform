@@ -129,6 +129,57 @@ Nguồn: rà soát sau đợt 9. Chỉ đọc, không đổi schema/sổ cái. G
 - [done] (🟡) Số báo giá (`proposal_count`) ở danh sách và chi tiết việc, hồ sơ khách hàng dạng số đếm (`client_stats`: việc đã đăng, lần thuê, hoàn thành) ở chi tiết việc — test
 - [done] (🟡) Nhật ký kiểm toán cho admin `GET /admin/audit` (lọc hành động/đối tượng, cursor) và trang `/admin/audit`; sửa thống kê tranh chấp tính cả `under_review` — test quyền, lọc, phân trang, axe
 
+## Mở rộng đề xuất (đợt 11: khám phá, công cụ cá nhân, quản trị nâng cao)
+
+Nguồn: yêu cầu mở rộng ít nhất 30 tính năng. Không đổi schema và không đụng sổ cái (chỉ đọc; các thao tác ghi chỉ trên bảng sẵn có: phiên, thông báo, lời mời, mẫu báo giá, báo giá, việc). Gộp một PR (chạy `scripts/ci-local.sh` trước).
+
+Khám phá và tìm kiếm
+- [done] (🟡) `GET /skills?q&limit` kỹ năng kèm số việc mở và số freelancer
+- [done] (🟡) `GET /market/overview` tổng quan thị trường công khai
+- [done] (🟡) `GET /market/top-freelancers` freelancer đánh giá cao, lọc theo kỹ năng
+- [done] (🟡) `GET /jobs/{id}/similar` việc tương tự (hiện ở trang việc)
+- [done] (🟡) `GET /freelancers/{id}/similar` freelancer tương tự
+- [done] (🟡) Lọc việc theo thời gian đăng (`postedWithin`) và số báo giá tối đa (`maxProposals`)
+- [done] (🟡) Lọc danh bạ freelancer theo điểm đánh giá tối thiểu (`minRating`)
+
+Freelancer
+- [done] (🟡) `GET /me/profile-completeness` độ hoàn thiện hồ sơ (hiện ở `/profile`)
+- [done] (🟡) `PUT /proposals/{id}` sửa báo giá khi còn hiệu lực
+- [done] (🟡) `GET /proposals/mine?status=` lọc báo giá theo trạng thái
+- [done] (🟡) `DELETE /invites/{id}` từ chối lời mời
+- [done] (🟡) `PUT /proposal-templates/{id}` sửa mẫu báo giá
+
+Khách hàng
+- [done] (🟡) `GET /jobs/{id}/proposals/stats` thống kê giá chào (min/max/trung bình/trung vị)
+- [done] (🟡) `GET /jobs/{id}/proposals?sort=` sắp xếp báo giá theo giá/thời gian
+- [done] (🟡) `POST /jobs/{id}/reopen` mở lại việc đã đóng
+- [done] (🟡) `GET /jobs/mine?status=` lọc việc của tôi, kèm số báo giá
+- [done] (🟡) `GET /jobs/{id}/invites` lời mời đã gửi cho việc
+- [done] (🟡) `GET /me/hired` freelancer đã từng thuê
+
+Hợp đồng, tin nhắn, thông báo
+- [done] (🟡) `GET /contracts?status=` lọc hợp đồng
+- [done] (🟡) `GET /contracts/{id}/export` xuất CSV giai đoạn
+- [done] (🟡) `GET /contracts/{id}/messages?q=` tìm tin nhắn
+- [done] (🟡) `GET /messages/unread` tin chưa đọc theo hợp đồng
+- [done] (🟡) `GET /notifications/unread-count`, lọc `type`/`unread`
+- [done] (🟡) `DELETE /notifications/{id}` và `POST /notifications/clear-read`
+
+Tài khoản
+- [done] (🟡) `GET /me` hồ sơ tài khoản
+- [done] (🟡) `GET /me/summary` số huy hiệu theo vai trò
+- [done] (🟡) `GET /me/sessions`, `DELETE /me/sessions/{id}` quản lý phiên (trang `/settings/sessions`)
+- [done] (🟡) `GET /me/activity` hoạt động của chính mình
+
+Quản trị
+- [done] (🟡) `GET /admin/users`, `GET /admin/users/{id}` danh sách và chi tiết người dùng (trang `/admin/users`)
+- [done] (🟡) `GET /admin/users/export` xuất CSV người dùng
+- [done] (🟡) `GET /admin/jobs` và `POST /admin/jobs/{id}/remove` kiểm duyệt việc (ghi nhật ký, từ chối báo giá)
+- [done] (🟡) `GET /admin/stats/timeseries` chuỗi thời gian theo ngày
+- [done] (🟡) `GET /admin/ledger/reconcile` đối soát sổ cái, chỉ đọc (hiện ở `/admin/stats`)
+- [done] (🟡) `GET /admin/audit/export` xuất nhật ký kiểm toán CSV
+- [done] (🟡) `GET /admin/kyc` hàng đợi xác minh danh tính
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.

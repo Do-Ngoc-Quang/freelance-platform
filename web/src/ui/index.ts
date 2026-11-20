@@ -66,3 +66,7 @@ export { AdminPromos } from './AdminPromos';
 export { FinanceView } from './FinanceView';
 export { AdminStats } from './AdminStats';
 export { AdminAudit } from './AdminAudit';
+export { SimilarJobs } from './SimilarJobs';
+export { ProfileCompleteness } from './ProfileCompleteness';
+export { SessionsView } from './SessionsView';
+export { AdminUsers } from './AdminUsers';

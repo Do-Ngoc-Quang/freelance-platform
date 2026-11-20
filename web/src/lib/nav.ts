@@ -14,10 +14,12 @@ export const appNav: NavItem[] = [
   { href: '/notifications', label: 'Thông báo', icon: 'notifications', group: 'Làm việc' },
   { href: '/profile', label: 'Hồ sơ của tôi', short: 'Hồ sơ', icon: 'profile', group: 'Tài khoản', roles: ['freelancer'] },
   { href: '/settings/password', label: 'Mật khẩu', icon: 'password', group: 'Tài khoản' },
+  { href: '/settings/sessions', label: 'Phiên đăng nhập', short: 'Phiên', icon: 'password', group: 'Tài khoản' },
   { href: '/settings/data', label: 'Dữ liệu cá nhân', short: 'Dữ liệu', icon: 'data', group: 'Tài khoản' },
 ];
 export const adminNav: NavItem[] = [
   { href: '/admin/stats', label: 'Thống kê', icon: 'dashboard', group: 'Quản trị' },
+  { href: '/admin/users', label: 'Người dùng', icon: 'profile', group: 'Quản trị' },
   { href: '/admin/disputes', label: 'Tranh chấp', icon: 'disputes', group: 'Quản trị' },
   { href: '/admin/reports', label: 'Báo cáo vi phạm', short: 'Báo cáo', icon: 'reports', group: 'Quản trị' },
   { href: '/admin/audit', label: 'Nhật ký kiểm toán', short: 'Nhật ký', icon: 'data', group: 'Quản trị' },

@@ -1,4 +1,5 @@
 'use client';
+import { SimilarJobs } from './SimilarJobs';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ApiError } from '@/lib/api';
@@ -132,6 +133,7 @@ export function JobDetailView({ id }: { id: string }) {
               )}
             </div>
           </Card>
+          <SimilarJobs jobId={job.id} />
           <div className="rounded-xl border border-border-default bg-accent-soft p-4 text-sm text-on-accent-soft">
             <p className="flex items-center gap-2 font-semibold"><ShieldCheck aria-hidden="true" className="size-4" />Thanh toán an toàn</p>
             <p className="mt-1">Tiền được nạp theo từng giai đoạn và chỉ chuyển cho freelancer khi khách hàng duyệt.</p>

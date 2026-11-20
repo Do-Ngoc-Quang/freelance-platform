@@ -84,19 +84,33 @@ export class ContractChatService {
   }
 
   /** Trả `limit` tin mới nhất (hoặc cũ hơn `before`), xếp tăng dần; `nextCursor` là id để lấy trang cũ hơn. */
-  async list(contractId: string, userId: string, limit = 30, before?: string) {
+  async list(contractId: string, userId: string, limit = 30, before?: string, q?: string) {
     await this.party(contractId, userId);
+    const needle = q?.trim() || null;
+    if (needle && needle.length > 100) throw new BadRequestException('q quá dài');
     const n = Math.min(Math.max(limit, 1), 100);
     if (before !== undefined && !/^\d{1,18}$/.test(before)) throw new BadRequestException('before không hợp lệ');
     const { rows } = await this.db.query(
-      `SELECT * FROM messages WHERE contract_id=$1 AND ($2::bigint IS NULL OR id < $2) ORDER BY id DESC LIMIT $3`,
-      [contractId, before ?? null, n + 1]);
+      `SELECT * FROM messages WHERE contract_id=$1 AND ($2::bigint IS NULL OR id < $2)
+         AND ($4::text IS NULL OR strpos(lower(body), lower($4)) > 0) ORDER BY id DESC LIMIT $3`,
+      [contractId, before ?? null, n + 1, needle]);
     const page = rows.slice(0, n);
     const nextCursor = rows.length > n ? String(page[page.length - 1].id) : null;
     const un = await this.db.query(
       `SELECT count(*)::int AS n FROM messages m WHERE m.contract_id=$1 AND m.sender_id <> $2
          AND m.id > COALESCE((SELECT last_message_id FROM message_reads WHERE user_id=$2 AND contract_id=$1), 0)`, [contractId, userId]);
     return { items: page.reverse(), nextCursor, unread: un.rows[0].n as number };
+  }
+
+  /** Tin chưa đọc trên mọi hợp đồng của mình (chỉ hợp đồng có tin chưa đọc), tổng và theo hợp đồng. */
+  async unreadOverview(userId: string) {
+    const { rows } = await this.db.query(
+      `SELECT c.id AS contract_id, j.title AS job_title, count(*)::int AS unread
+       FROM messages m JOIN contracts c ON c.id=m.contract_id JOIN jobs j ON j.id=c.job_id
+       WHERE (c.client_id=$1 OR c.freelancer_id=$1) AND m.sender_id <> $1
+         AND m.id > COALESCE((SELECT last_message_id FROM message_reads r WHERE r.user_id=$1 AND r.contract_id=c.id), 0)
+       GROUP BY c.id, j.title ORDER BY max(m.id) DESC`, [userId]);
+    return { total: rows.reduce((a, r) => a + r.unread, 0), items: rows };
   }
 
   /** Đánh dấu đã đọc đến tin mới nhất hiện có (không bao giờ lùi lại). */
@@ -116,10 +130,17 @@ export class ContractChatService {
 export class ContractChatController {
   constructor(private s: ContractChatService) {}
   @Post() send(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: MessageDto) { return this.s.send(id, u.id, d.body); }
-  @Get() list(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Query('limit') limit?: string, @Query('before') before?: string) {
-    return this.s.list(id, u.id, Number(limit) || 30, before);
+  @Get() list(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Query('limit') limit?: string, @Query('before') before?: string, @Query('q') q?: string) {
+    return this.s.list(id, u.id, Number(limit) || 30, before, q);
   }
   @Post('read') @HttpCode(200) read(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.markRead(id, u.id); }
+}
+
+@Controller('messages')
+@UseGuards(AuthGuard)
+export class UnreadController {
+  constructor(private s: ContractChatService) {}
+  @Get('unread') unread(@CurrentUser() u: AuthUser) { return this.s.unreadOverview(u.id); }
 }
 
 @Controller('jobs/:id/messages')
@@ -135,5 +156,5 @@ export class MessagesController {
   }
 }
 
-@Module({ providers: [MessagesService, ContractChatService], controllers: [MessagesController, ContractChatController] })
+@Module({ providers: [MessagesService, ContractChatService], controllers: [MessagesController, ContractChatController, UnreadController] })
 export class MessagesModule {}

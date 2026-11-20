@@ -1,4 +1,4 @@
-import { Body, BadRequestException, Controller, Get, Put, Global, HttpCode, Inject, Injectable, Module, NotFoundException, OnApplicationBootstrap, OnApplicationShutdown, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
+import { Body, BadRequestException, Controller, Delete, Get, Put, Global, Query, HttpCode, Inject, Injectable, Module, NotFoundException, OnApplicationBootstrap, OnApplicationShutdown, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
 import { IsBoolean } from 'class-validator';
 import { Pool } from 'pg';
 import { PG } from '../db';
@@ -80,12 +80,31 @@ class PrefDto { @IsBoolean() enabled: boolean; }
 export class NotificationsController {
   constructor(@Inject(PG) private db: Pool) {}
 
-  /** 50 thông báo mới nhất của chính người dùng, kèm số chưa đọc. */
-  @Get() async list(@CurrentUser() u: AuthUser) {
+  /** 50 thông báo mới nhất của chính người dùng, kèm số chưa đọc; lọc theo `type` và `unread=1`. */
+  @Get() async list(@CurrentUser() u: AuthUser, @Query('type') type?: string, @Query('unread') unread?: string) {
     const { rows } = await this.db.query(
-      `SELECT id, type, title, link, read_at, created_at FROM notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 50`, [u.id]);
+      `SELECT id, type, title, link, read_at, created_at FROM notifications
+       WHERE user_id=$1 AND ($2::text IS NULL OR type=$2) AND ($3::boolean IS NOT TRUE OR read_at IS NULL) ORDER BY id DESC LIMIT 50`,
+      [u.id, type || null, unread === '1' || unread === 'true']);
     const c = await this.db.query('SELECT count(*)::int AS n FROM notifications WHERE user_id=$1 AND read_at IS NULL', [u.id]);
     return { unread: c.rows[0].n, items: rows };
+  }
+
+  @Get('unread-count') async unreadCount(@CurrentUser() u: AuthUser) {
+    const c = await this.db.query('SELECT count(*)::int AS n FROM notifications WHERE user_id=$1 AND read_at IS NULL', [u.id]);
+    return { unread: c.rows[0].n };
+  }
+
+  /** Xóa mọi thông báo đã đọc của mình. */
+  @Post('clear-read') @HttpCode(200) async clearRead(@CurrentUser() u: AuthUser) {
+    const r = await this.db.query('DELETE FROM notifications WHERE user_id=$1 AND read_at IS NOT NULL', [u.id]);
+    return { deleted: r.rowCount ?? 0 };
+  }
+
+  @Delete(':id') @HttpCode(200) async remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() u: AuthUser) {
+    const r = await this.db.query('DELETE FROM notifications WHERE id=$1 AND user_id=$2', [id, u.id]);
+    if (!r.rowCount) throw new NotFoundException();
+    return { id };
   }
 
   /** Tùy chọn thông báo trong ứng dụng theo loại; mặc định bật. Thư giao dịch không bị ảnh hưởng. */

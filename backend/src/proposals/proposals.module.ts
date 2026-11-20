@@ -1,4 +1,4 @@
-import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { IsInt, IsString, Min } from 'class-validator';
 import { Pool } from 'pg';
 import { PG } from '../db';
@@ -41,21 +41,56 @@ export class ProposalsService {
     } finally { c.release(); }
   }
 
-  async listForJob(jobId: string, clientId: string) {
+  private async ownJob(jobId: string, clientId: string) {
     const j = await this.db.query('SELECT client_id FROM jobs WHERE id=$1', [jobId]);
     if (!j.rows[0]) throw new NotFoundException();
     if (j.rows[0].client_id !== clientId) throw new ForbiddenException();
+  }
+
+  /** Báo giá của việc, sắp xếp: oldest (mặc định), newest, bid_asc, bid_desc. */
+  async listForJob(jobId: string, clientId: string, sort = 'oldest') {
+    const orders: Record<string, string> = { oldest: 'p.created_at, p.id', newest: 'p.created_at DESC, p.id', bid_asc: 'p.bid_amount, p.id', bid_desc: 'p.bid_amount DESC, p.id' };
+    if (!orders[sort]) throw new BadRequestException('sort không hợp lệ (oldest, newest, bid_asc, bid_desc)');
+    await this.ownJob(jobId, clientId);
     const { rows } = await this.db.query(
       `SELECT p.*, u.full_name FROM proposals p JOIN users u ON u.id=p.freelancer_id
-       WHERE p.job_id=$1 ORDER BY p.created_at`, [jobId]);
+       WHERE p.job_id=$1 ORDER BY ${orders[sort]}`, [jobId]);
     return rows;
   }
 
-  async mine(freelancerId: string) {
+  /** Thống kê giá chào của các báo giá còn hiệu lực (không tính đã rút) để khách so sánh. */
+  async statsForJob(jobId: string, clientId: string) {
+    await this.ownJob(jobId, clientId);
+    const r = (await this.db.query(
+      `SELECT count(*)::int AS n, min(bid_amount)::bigint AS lo, max(bid_amount)::bigint AS hi,
+              round(avg(bid_amount))::bigint AS avg,
+              (percentile_cont(0.5) WITHIN GROUP (ORDER BY bid_amount))::bigint AS median,
+              count(*) FILTER (WHERE status='shortlisted')::int AS shortlisted
+       FROM proposals WHERE job_id=$1 AND status <> 'withdrawn'`, [jobId])).rows[0];
+    return { count: r.n, shortlisted: r.shortlisted, min: r.lo == null ? null : Number(r.lo), max: r.hi == null ? null : Number(r.hi),
+      average: r.avg == null ? null : Number(r.avg), median: r.median == null ? null : Number(r.median) };
+  }
+
+  async mine(freelancerId: string, status?: string) {
+    if (status && !['submitted', 'shortlisted', 'accepted', 'rejected', 'withdrawn'].includes(status)) throw new BadRequestException('status không hợp lệ');
     const { rows } = await this.db.query(
       `SELECT p.*, j.title AS job_title, j.status AS job_status FROM proposals p JOIN jobs j ON j.id=p.job_id
-       WHERE p.freelancer_id=$1 ORDER BY p.created_at DESC`, [freelancerId]);
+       WHERE p.freelancer_id=$1 AND ($2::text IS NULL OR p.status::text = $2) ORDER BY p.created_at DESC`, [freelancerId, status || null]);
     return rows;
+  }
+
+  /** Freelancer sửa nội dung và giá chào khi báo giá chưa được xử lý cuối cùng (đang gửi hoặc được chọn vào danh sách ngắn). */
+  async edit(id: string, freelancerId: string, d: ProposalDto) {
+    const { rows } = await this.db.query(
+      `UPDATE proposals p SET cover_letter=$3, bid_amount=$4 FROM jobs j
+       WHERE p.id=$1 AND p.freelancer_id=$2 AND j.id=p.job_id AND j.status='open' AND p.status IN ('submitted','shortlisted')
+       RETURNING p.*`, [id, freelancerId, d.coverLetter, d.bidAmount]);
+    if (!rows[0]) {
+      const own = await this.db.query('SELECT 1 FROM proposals WHERE id=$1 AND freelancer_id=$2', [id, freelancerId]);
+      if (!own.rowCount) throw new NotFoundException();
+      throw new ConflictException('Báo giá này không còn sửa được');
+    }
+    return rows[0];
   }
 
   /** Freelancer rút báo giá của chính mình khi chưa được nhận hoặc từ chối. */
@@ -99,9 +134,13 @@ export class ProposalsController {
     return this.s.submit(id, u.id, d);
   }
   @Get('jobs/:id/proposals') @Roles('client')
-  list(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.listForJob(id, u.id); }
+  list(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Query('sort') sort?: string) { return this.s.listForJob(id, u.id, sort || undefined); }
+  @Get('jobs/:id/proposals/stats') @Roles('client')
+  stats(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.statsForJob(id, u.id); }
   @Get('proposals/mine') @Roles('freelancer')
-  mine(@CurrentUser() u: AuthUser) { return this.s.mine(u.id); }
+  mine(@CurrentUser() u: AuthUser, @Query('status') status?: string) { return this.s.mine(u.id, status || undefined); }
+  @Put('proposals/:id') @Roles('freelancer')
+  edit(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: ProposalDto) { return this.s.edit(id, u.id, d); }
   @Post('proposals/:id/withdraw') @Roles('freelancer')
   withdraw(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.withdraw(id, u.id); }
   @Post('proposals/:id/shortlist') @Roles('client')
