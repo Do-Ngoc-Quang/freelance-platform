@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ApiError } from '@/lib/api';
 import { call } from '@/lib/client';
+import { AdminOps } from './AdminOps';
 import { Card, CardHeader } from './Card';
 import { Gavel, Flag, ShieldCheck, Users, Wallet } from './icons';
 import { MoneyAmount } from './MoneyAmount';
@@ -78,6 +79,7 @@ export function AdminStats() {
         <Counts title="Hợp đồng" data={s.contracts} labels={CONTRACT} />
       </div>
       <LedgerCheck />
+      <AdminOps />
       <Card>
         <CardHeader title="Dòng tiền (sổ cái)" />
         <dl className="grid gap-2 text-sm sm:grid-cols-2">

@@ -1,4 +1,5 @@
 'use client';
+import { CompetitionBadge } from './CompetitionBadge';
 import { SimilarJobs } from './SimilarJobs';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -133,6 +134,7 @@ export function JobDetailView({ id }: { id: string }) {
               )}
             </div>
           </Card>
+          <CompetitionBadge jobId={job.id} />
           <SimilarJobs jobId={job.id} />
           <div className="rounded-xl border border-border-default bg-accent-soft p-4 text-sm text-on-accent-soft">
             <p className="flex items-center gap-2 font-semibold"><ShieldCheck aria-hidden="true" className="size-4" />Thanh toán an toàn</p>
