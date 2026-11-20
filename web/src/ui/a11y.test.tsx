@@ -6,7 +6,7 @@ import {
   AdminShell, AppShell, Button, Card, EmptyState, Field, FlowShell, JobCard, Modal, MoneyAmount, Pagination,
   PublicShell, StatusBadge, Table, Tabs, Toast, RegisterForm, DataSettings, LoginForm, ProposalForm, JobsBrowser, PostJobForm, ProposalsPanel, ForgotPasswordForm, ResetPasswordForm, ChangePasswordForm, ReviewForm, AdminDisputes, UserBadge, JobDetailView, DashboardView, ContractView, LegalDocument, Checkbox,
   ReviewsList, FreelancerProfileView, UserReviewsView, ProfileEditor, FreelancersBrowser, ChatPanel, MyProposalsView, NotificationsView, FilterBar, ReportButton, ContractChat, AdminReports, KycCard,
-  SaveButton, SavedView, InvitesView, InviteButton, RecommendedJobs, ContractTimeline, ReceiptButton, NotificationPrefs, AdminPromos, FinanceView, AdminStats, AdminAudit, SimilarJobs, ProfileCompleteness, SessionsView, AdminUsers, DeadlinesView, PendingReviews, RatingBreakdown, CompetitionBadge, AdminOps, AdminContracts, ClientProfileView, ConversationsView, AccountForm, PublicStats, JobMatches, ContractSummary, AdminUserNotes, TasksView, InsightsView, SkillView, PopularSkills, SecurityCard, MessageSearch, AdminInsights, OutlookView, MarketPulse, AdminPulse,
+  SaveButton, SavedView, InvitesView, InviteButton, RecommendedJobs, ContractTimeline, ReceiptButton, NotificationPrefs, AdminPromos, FinanceView, AdminStats, AdminAudit, SimilarJobs, ProfileCompleteness, SessionsView, AdminUsers, DeadlinesView, PendingReviews, RatingBreakdown, CompetitionBadge, AdminOps, AdminContracts, ClientProfileView, ConversationsView, AccountForm, PublicStats, JobMatches, ContractSummary, AdminUserNotes, TasksView, InsightsView, SkillView, PopularSkills, SecurityCard, MessageSearch, AdminInsights, OutlookView, MarketPulse, AdminPulse, QualityView, MarketLens, AdminLens,
 } from './index';
 
 const nav = [{ href: '/a', label: 'Tổng quan' }, { href: '/b', label: 'Job' }];
@@ -105,6 +105,9 @@ describe('axe: không có vi phạm khả năng truy cập', () => {
     ['OutlookView', <OutlookView key="ov" />],
     ['MarketPulse', <MarketPulse key="mpl" />],
     ['AdminPulse', <AdminPulse key="ap" />],
+    ['QualityView', <QualityView key="qv" />],
+    ['MarketLens', <MarketLens key="ml" />],
+    ['AdminLens', <AdminLens key="al" />],
   ];
   for (const [name, node] of cases) {
     it(name, async () => expect(await violations(node)).toEqual([]));

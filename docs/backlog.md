@@ -332,6 +332,38 @@ Quản trị
 Giao diện
 - [done] (🟡) Trang `/outlook`, `/admin/pulse`; khối "Nhịp thị trường" ở trang chủ
 
+## Mở rộng đề xuất (đợt 16: soi chất lượng, độ tin cậy, mặt bằng thị trường)
+
+Nguồn: yêu cầu "làm thêm đợt 16" (ít nhất 30 tính năng). Không đổi schema, không ghi sổ cái (chỉ đọc). Toàn bộ là API chỉ đọc (module `lens`). Gộp một PR.
+
+Công khai
+- [done] (🟡) `GET /market/budget-bands`, `/market/rate-bands` việc mở theo dải ngân sách, freelancer theo dải giá giờ
+- [done] (🟡) `GET /market/first-response`, `/market/completion-rate`, `/market/milestone-sizes` thời gian có báo giá đầu, tỉ lệ hoàn thành, cỡ giai đoạn
+- [done] (🟡) `GET /market/verified-share`, `/market/posting-days` tỉ lệ đã xác minh theo vai trò, việc đăng theo thứ trong tuần
+- [done] (🟡) `GET /skills/{name}/rates` giá giờ theo kỹ năng
+- [done] (🟡) `GET /freelancers/{id}/reliability`, `/clients/{id}/payment-record` độ tin cậy của freelancer, hồ sơ thanh toán của khách hàng
+
+Cả hai vai trò
+- [done] (🟡) `GET /me/reviews/awaiting-reply`, `/me/revisions/summary`, `/me/counterparts` đánh giá chờ trả lời, tỉ lệ chỉnh sửa, đối tác
+- [done] (🟡) `GET /me/contracts/monthly`, `/me/messages/busiest`, `/me/milestones/overdue` hợp đồng theo tháng, luồng chat sôi nổi, giai đoạn quá hạn
+- [done] (🟡) `GET /me/activity/hours`, `/me/notifications/weekly`, `/me/files/by-type` giờ hoạt động, thông báo theo tuần, tệp theo loại
+
+Freelancer
+- [done] (🟡) `GET /me/proposals/bid-ratio`, `/me/proposals/speed` giá chào so với ngân sách, tốc độ báo giá
+- [done] (🟡) `GET /me/earnings/by-skill`, `/me/reviews/by-client` thu nhập gộp theo kỹ năng, đánh giá theo khách hàng
+
+Khách hàng
+- [done] (🟡) `GET /me/jobs/proposal-counts`, `/me/hires/by-skill` báo giá từng việc mở, kỹ năng đã thuê
+- [done] (🟡) `GET /me/freelancers/repeat`, `/me/budget/accuracy` freelancer thuê lại, chi so với ngân sách
+
+Quản trị
+- [done] (🟡) `GET /admin/countries/users`, `/admin/proposals/burst`, `/admin/reports/aging` người dùng theo quốc gia, báo giá dồn dập, báo cáo theo tuổi
+- [done] (🟡) `GET /admin/contracts/by-fee`, `/admin/promos/usage`, `/admin/ledger/accounts` (đọc sổ cái) mức phí, mã giảm phí, số dư sổ cái
+- [done] (🟡) `GET /admin/files/top-uploaders`, `/admin/reviews/low`, `/admin/audit/top-actors` tải tệp nhiều, đánh giá 1–2 sao, người thao tác nhiều
+
+Giao diện
+- [done] (🟡) Trang `/quality`, `/admin/lens`; khối "Mặt bằng thị trường" ở trang chủ
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.

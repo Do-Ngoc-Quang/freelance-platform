@@ -93,3 +93,6 @@ export { AdminInsights } from './AdminInsights';
 export { OutlookView } from './OutlookView';
 export { MarketPulse } from './MarketPulse';
 export { AdminPulse } from './AdminPulse';
+export { QualityView } from './QualityView';
+export { MarketLens } from './MarketLens';
+export { AdminLens } from './AdminLens';

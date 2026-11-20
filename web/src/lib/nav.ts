@@ -14,6 +14,7 @@ export const appNav: NavItem[] = [
   { href: '/tasks', label: 'Việc cần làm', short: 'Cần làm', icon: 'dashboard', group: 'Làm việc', roles: ['client', 'freelancer'] },
   { href: '/finance', label: 'Thu chi', icon: 'dashboard', group: 'Làm việc', roles: ['client', 'freelancer'] },
   { href: '/insights', label: 'Phân tích thu chi', short: 'Phân tích', icon: 'dashboard', group: 'Làm việc', roles: ['client', 'freelancer'] },
+  { href: '/quality', label: 'Chất lượng', icon: 'dashboard', group: 'Làm việc', roles: ['client', 'freelancer'] },
   { href: '/outlook', label: 'Triển vọng', icon: 'dashboard', group: 'Làm việc', roles: ['client', 'freelancer'] },
   { href: '/conversations', label: 'Tin nhắn', icon: 'notifications', group: 'Làm việc', roles: ['client', 'freelancer'] },
   { href: '/notifications', label: 'Thông báo', icon: 'notifications', group: 'Làm việc' },
@@ -27,6 +28,7 @@ export const appNav: NavItem[] = [
 export const adminNav: NavItem[] = [
   { href: '/admin/stats', label: 'Thống kê', icon: 'dashboard', group: 'Quản trị' },
   { href: '/admin/insights', label: 'Vận hành', icon: 'dashboard', group: 'Quản trị' },
+  { href: '/admin/lens', label: 'Soi chất lượng', icon: 'dashboard', group: 'Quản trị' },
   { href: '/admin/pulse', label: 'Nhịp vận hành', icon: 'dashboard', group: 'Quản trị' },
   { href: '/admin/users', label: 'Người dùng', icon: 'profile', group: 'Quản trị' },
   { href: '/admin/contracts', label: 'Hợp đồng', icon: 'jobs', group: 'Quản trị' },
