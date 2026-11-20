@@ -5088,6 +5088,710 @@
           "WorkspaceAdmin"
         ]
       }
+    },
+    "/market/job-summary": {
+      "get": {
+        "operationId": "PulsePublicController_jobSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulsePublic"
+        ]
+      }
+    },
+    "/market/proposal-load": {
+      "get": {
+        "operationId": "PulsePublicController_load",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulsePublic"
+        ]
+      }
+    },
+    "/market/win-rate": {
+      "get": {
+        "operationId": "PulsePublicController_win",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulsePublic"
+        ]
+      }
+    },
+    "/market/contract-stats": {
+      "get": {
+        "operationId": "PulsePublicController_contracts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulsePublic"
+        ]
+      }
+    },
+    "/market/new-freelancers": {
+      "get": {
+        "operationId": "PulsePublicController_fresh",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulsePublic"
+        ]
+      }
+    },
+    "/market/availability": {
+      "get": {
+        "operationId": "PulsePublicController_availability",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulsePublic"
+        ]
+      }
+    },
+    "/market/rating-distribution": {
+      "get": {
+        "operationId": "PulsePublicController_ratings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulsePublic"
+        ]
+      }
+    },
+    "/skills/trending": {
+      "get": {
+        "operationId": "PulsePublicController_trending",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulsePublic"
+        ]
+      }
+    },
+    "/skills/{name}/related": {
+      "get": {
+        "operationId": "PulsePublicController_related",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulsePublic"
+        ]
+      }
+    },
+    "/clients/{id}/hiring-stats": {
+      "get": {
+        "operationId": "PulsePublicController_hiring",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulsePublic"
+        ]
+      }
+    },
+    "/me/contracts/value": {
+      "get": {
+        "operationId": "PulseMeController_value",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/milestones/by-status": {
+      "get": {
+        "operationId": "PulseMeController_ms",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/reviews/breakdown": {
+      "get": {
+        "operationId": "PulseMeController_breakdown",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/reviews/trend": {
+      "get": {
+        "operationId": "PulseMeController_trend",
+        "parameters": [
+          {
+            "name": "months",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/messages/unanswered": {
+      "get": {
+        "operationId": "PulseMeController_unanswered",
+        "parameters": [
+          {
+            "name": "hours",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/messages/stats": {
+      "get": {
+        "operationId": "PulseMeController_msgStats",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/notifications/unread-by-type": {
+      "get": {
+        "operationId": "PulseMeController_unread",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/disputes/open": {
+      "get": {
+        "operationId": "PulseMeController_disputes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/contracts/ending-soon": {
+      "get": {
+        "operationId": "PulseMeController_ending",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/activity/weekly": {
+      "get": {
+        "operationId": "PulseMeController_weekly",
+        "parameters": [
+          {
+            "name": "weeks",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/proposals/by-status": {
+      "get": {
+        "operationId": "PulseMeController_pStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/proposals/outcomes": {
+      "get": {
+        "operationId": "PulseMeController_outcomes",
+        "parameters": [
+          {
+            "name": "months",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/clients/repeat": {
+      "get": {
+        "operationId": "PulseMeController_repeat",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/earnings/forecast": {
+      "get": {
+        "operationId": "PulseMeController_forecast",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/opportunities": {
+      "get": {
+        "operationId": "PulseMeController_opportunities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/hiring/funnel": {
+      "get": {
+        "operationId": "PulseMeController_funnel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/hiring/time-to-hire": {
+      "get": {
+        "operationId": "PulseMeController_tth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/spending/monthly": {
+      "get": {
+        "operationId": "PulseMeController_spending",
+        "parameters": [
+          {
+            "name": "months",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/me/contracts/cost-overview": {
+      "get": {
+        "operationId": "PulseMeController_cost",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseMe"
+        ]
+      }
+    },
+    "/admin/kyc/summary": {
+      "get": {
+        "operationId": "PulseAdminController_kyc",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseAdmin"
+        ]
+      }
+    },
+    "/admin/disputes/aging": {
+      "get": {
+        "operationId": "PulseAdminController_aging",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseAdmin"
+        ]
+      }
+    },
+    "/admin/fees/monthly": {
+      "get": {
+        "operationId": "PulseAdminController_fees",
+        "parameters": [
+          {
+            "name": "months",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseAdmin"
+        ]
+      }
+    },
+    "/admin/contracts/health": {
+      "get": {
+        "operationId": "PulseAdminController_health",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseAdmin"
+        ]
+      }
+    },
+    "/admin/retention": {
+      "get": {
+        "operationId": "PulseAdminController_retention",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseAdmin"
+        ]
+      }
+    },
+    "/admin/messages/volume": {
+      "get": {
+        "operationId": "PulseAdminController_msgs",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseAdmin"
+        ]
+      }
+    },
+    "/admin/notifications/volume": {
+      "get": {
+        "operationId": "PulseAdminController_notifs",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseAdmin"
+        ]
+      }
+    },
+    "/admin/jobs/funnel": {
+      "get": {
+        "operationId": "PulseAdminController_funnel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseAdmin"
+        ]
+      }
+    },
+    "/admin/locked-users": {
+      "get": {
+        "operationId": "PulseAdminController_locked",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseAdmin"
+        ]
+      }
+    },
+    "/admin/security/failed-logins": {
+      "get": {
+        "operationId": "PulseAdminController_failed",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseAdmin"
+        ]
+      }
+    },
+    "/admin/contracts/quiet": {
+      "get": {
+        "operationId": "PulseAdminController_quiet",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PulseAdmin"
+        ]
+      }
     }
   },
   "info": {

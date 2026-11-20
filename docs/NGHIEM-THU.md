@@ -87,13 +87,15 @@ Mỗi kịch bản ghi: thao tác → kết quả mong đợi. Đạt khi **mọ
 | 51 | Tài khoản và ghi chú quản trị | Sửa tên ở `/settings/account`, đăng xuất thiết bị khác, xóa tệp (bị từ chối khi đang dùng); admin mở `/admin/users/{id}` thêm ghi chú, xem hợp đồng, thu hồi phiên | Không phải admin nhận 403; ghi chú nằm trong nhật ký kiểm toán |
 | 52 | Việc cần làm và thu chi | Khách hàng mở `/tasks` (chờ duyệt, chờ nạp tiền, việc chưa có báo giá) và `/insights` (chi theo freelancer, ngân sách, thuế năm); freelancer thấy báo giá treo, lời mời, thu theo tháng/khách, tiền dự kiến, so giá, kỹ năng thiếu | Sai vai trò nhận 403; số khớp `/finance`; sổ cái không đổi |
 | 53 | Kỹ năng, tìm kiếm, bảo mật, vận hành | Trang chủ hiện kỹ năng phổ biến → `/skills/{tên}`; `/conversations` tìm trong tin nhắn; `/settings/security` có gợi ý và tải nhật ký; admin mở `/admin/insights` (đăng ký, sổ cái cân bằng, giai đoạn quá hạn, việc ế, người dùng lâu không đăng nhập) | Người ngoài hợp đồng không tìm thấy tin; không phải admin nhận 403 |
+| 54 | Triển vọng và nhịp thị trường | Trang chủ hiện "Nhịp thị trường" (việc mở, báo giá trung bình, ngân sách trung vị, kỹ năng thịnh hành); `/outlook`: freelancer thấy dự báo thu nhập 30/60/90 ngày, cơ hội, khách quay lại; khách hàng thấy phễu tuyển dụng, thời gian chốt, chi phí theo hợp đồng; cả hai thấy đánh giá nhận được và tin nhắn chưa trả lời |
+| 55 | Nhịp vận hành quản trị | Quản trị viên mở `/admin/pulse`: người dùng hoạt động 7/30 ngày, phễu việc, sức khỏe hợp đồng, tranh chấp theo tuổi, phí theo tháng, KYC, hợp đồng im lặng, tài khoản khóa; tài khoản thường gọi `/admin/*` nhận 403 |
 | 20 | Phân quyền | Freelancer mở `/jobs/new`; client mở `/profile`; mở `/admin/disputes` bằng tài khoản không phải admin | Không thao tác được (backend từ chối), không lộ dữ liệu |
 
 ## 3. Kiểm thử tự động (chạy trước khi nghiệm thu)
 
 | Lệnh | Nội dung |
 |---|---|
-| `cd backend && npm test` | ~170 test: API, quyền, sổ cái cân bằng, outbox, thông báo, chat theo luồng, tranh chấp, đánh giá, pháp lý (cần Postgres đã nạp `db/schema.sql`) |
+| `cd backend && npm test` | ~175 test: API, quyền, sổ cái cân bằng, outbox, thông báo, chat theo luồng, tranh chấp, đánh giá, pháp lý (cần Postgres đã nạp `db/schema.sql`) |
 | `cd web && npm test` | Test thành phần, axe (khả năng truy cập), hàm tiện ích |
 | `cd web && npm run e2e` | Smoke test giao diện với API giả |
 | `cd web && npm run e2e:full` | **Toàn luồng với backend thật**: đăng ký → đăng việc → hồ sơ → tìm việc → báo giá → chat → nhận → nạp/nộp/duyệt → đánh giá → thông báo; đóng việc; tranh chấp do admin phân xử (cần backend đang chạy và đã `npm run seed`) |
@@ -102,7 +104,7 @@ CI chạy tất cả các lệnh trên (job `e2e-full` dựng Postgres, backend 
 
 ## 4. Tiêu chí đạt / không đạt
 
-**Đạt** khi: (a) 53 kịch bản ở mục 2 đều cho kết quả mong đợi; (b) các lệnh ở mục 3 đều xanh; (c) không có dòng nào chuyển tiền thật hay gửi email thật (kiểm tra log backend: chỉ có `mail.simulated`).
+**Đạt** khi: (a) 55 kịch bản ở mục 2 đều cho kết quả mong đợi; (b) các lệnh ở mục 3 đều xanh; (c) không có dòng nào chuyển tiền thật hay gửi email thật (kiểm tra log backend: chỉ có `mail.simulated`).
 
 **Không đạt** nếu có một trong: mất dữ liệu; một người đọc/ghi được dữ liệu của người khác; sổ cái lệch; thao tác sai vai trò vẫn thành công; lỗi máy chủ 500 trong luồng chính.
 

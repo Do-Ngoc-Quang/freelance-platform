@@ -90,3 +90,6 @@ export { PopularSkills } from './PopularSkills';
 export { SecurityCard } from './SecurityCard';
 export { MessageSearch } from './MessageSearch';
 export { AdminInsights } from './AdminInsights';
+export { OutlookView } from './OutlookView';
+export { MarketPulse } from './MarketPulse';
+export { AdminPulse } from './AdminPulse';
