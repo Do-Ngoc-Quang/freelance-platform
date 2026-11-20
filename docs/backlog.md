@@ -396,6 +396,29 @@ Quản trị
 Giao diện
 - [done] (🟡) Trang `/market` (công khai), `/journey`, `/admin/atlas`
 
+## Mở rộng đề xuất (đợt 18: radar thị trường, nhịp làm việc, radar vận hành)
+
+Nguồn: yêu cầu "làm thêm đợt 18" (ít nhất 30 tính năng). Không đổi schema, không ghi sổ cái (chỉ đọc). Toàn bộ là API chỉ đọc (module `radar`). Gộp một PR.
+
+Công khai
+- [done] (🟡) `GET /market/job-skill-counts`, `/market/proposal-counts`, `/market/new-rates-monthly`, `/market/budget-spread`, `/market/signup-weekdays`, `/market/contract-status`, `/market/milestone-status`
+- [done] (🟡) `GET /skills/:name/availability` (404 nếu kỹ năng không tồn tại), `GET /freelancers/:id/rating-history` (404 nếu không phải freelancer)
+
+Cả hai vai trò
+- [done] (🟡) `GET /me/contracts/status-mix`, `/me/messages/hourly`, `/me/messages/weekday`, `/me/messages/balance`, `/me/notifications/by-day`, `/me/files/recent`, `/me/files/monthly`, `/me/contracts/by-year`, `/me/reviews/comment-rate`, `/me/disputes/open-age`, `/me/invites/monthly`
+
+Freelancer
+- [done] (🟡) `GET /me/proposals/by-weekday`, `/me/proposals/win-by-band`, `/me/templates/summary`, `/me/jobs/skill-match`, `/me/clients/new-vs-returning`
+
+Khách hàng
+- [done] (🟡) `GET /me/jobs/budget-bands`, `/me/proposals/bid-vs-budget`, `/me/jobs/skills-used`, `/me/contracts/fee-summary` (chỉ đọc phí đã áp dụng), `/me/freelancers/rating-mix`
+
+Quản trị
+- [done] (🟡) `GET /admin/accounts/status`, `/admin/accounts/age-bands`, `/admin/proposals/status-mix`, `/admin/contracts/status-mix`, `/admin/jobs/budget-bands`, `/admin/messages/hourly`, `/admin/files/storage`, `/admin/reviews/ratings`, `/admin/outbox/lag`
+
+Giao diện
+- [done] (🟡) Trang `/market/radar` (công khai), `/rhythm`, `/admin/radar`
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.

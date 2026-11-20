@@ -7083,6 +7083,588 @@
           "AtlasAdmin"
         ]
       }
+    },
+    "/market/job-skill-counts": {
+      "get": {
+        "operationId": "RadarPublicController_a",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarPublic"
+        ]
+      }
+    },
+    "/market/proposal-counts": {
+      "get": {
+        "operationId": "RadarPublicController_b",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarPublic"
+        ]
+      }
+    },
+    "/market/new-rates-monthly": {
+      "get": {
+        "operationId": "RadarPublicController_c",
+        "parameters": [
+          {
+            "name": "months",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarPublic"
+        ]
+      }
+    },
+    "/market/budget-spread": {
+      "get": {
+        "operationId": "RadarPublicController_d",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarPublic"
+        ]
+      }
+    },
+    "/market/signup-weekdays": {
+      "get": {
+        "operationId": "RadarPublicController_e",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarPublic"
+        ]
+      }
+    },
+    "/market/contract-status": {
+      "get": {
+        "operationId": "RadarPublicController_f",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarPublic"
+        ]
+      }
+    },
+    "/market/milestone-status": {
+      "get": {
+        "operationId": "RadarPublicController_g",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarPublic"
+        ]
+      }
+    },
+    "/skills/{name}/availability": {
+      "get": {
+        "operationId": "RadarPublicController_h",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarPublic"
+        ]
+      }
+    },
+    "/freelancers/{id}/rating-history": {
+      "get": {
+        "operationId": "RadarPublicController_i",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarPublic"
+        ]
+      }
+    },
+    "/me/contracts/status-mix": {
+      "get": {
+        "operationId": "RadarMeController_a",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/messages/hourly": {
+      "get": {
+        "operationId": "RadarMeController_b",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/messages/weekday": {
+      "get": {
+        "operationId": "RadarMeController_c",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/messages/balance": {
+      "get": {
+        "operationId": "RadarMeController_d",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/notifications/by-day": {
+      "get": {
+        "operationId": "RadarMeController_e",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/files/recent": {
+      "get": {
+        "operationId": "RadarMeController_f",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/files/monthly": {
+      "get": {
+        "operationId": "RadarMeController_g",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/contracts/by-year": {
+      "get": {
+        "operationId": "RadarMeController_h",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/reviews/comment-rate": {
+      "get": {
+        "operationId": "RadarMeController_i",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/disputes/open-age": {
+      "get": {
+        "operationId": "RadarMeController_j",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/invites/monthly": {
+      "get": {
+        "operationId": "RadarMeController_k",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/proposals/by-weekday": {
+      "get": {
+        "operationId": "RadarMeController_l",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/proposals/win-by-band": {
+      "get": {
+        "operationId": "RadarMeController_m",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/templates/summary": {
+      "get": {
+        "operationId": "RadarMeController_n",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/jobs/skill-match": {
+      "get": {
+        "operationId": "RadarMeController_o",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/clients/new-vs-returning": {
+      "get": {
+        "operationId": "RadarMeController_p",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/jobs/budget-bands": {
+      "get": {
+        "operationId": "RadarMeController_q",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/proposals/bid-vs-budget": {
+      "get": {
+        "operationId": "RadarMeController_r",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/jobs/skills-used": {
+      "get": {
+        "operationId": "RadarMeController_sk",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/contracts/fee-summary": {
+      "get": {
+        "operationId": "RadarMeController_t",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/me/freelancers/rating-mix": {
+      "get": {
+        "operationId": "RadarMeController_v",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarMe"
+        ]
+      }
+    },
+    "/admin/accounts/status": {
+      "get": {
+        "operationId": "RadarAdminController_a",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarAdmin"
+        ]
+      }
+    },
+    "/admin/accounts/age-bands": {
+      "get": {
+        "operationId": "RadarAdminController_b",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarAdmin"
+        ]
+      }
+    },
+    "/admin/proposals/status-mix": {
+      "get": {
+        "operationId": "RadarAdminController_c",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarAdmin"
+        ]
+      }
+    },
+    "/admin/contracts/status-mix": {
+      "get": {
+        "operationId": "RadarAdminController_d",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarAdmin"
+        ]
+      }
+    },
+    "/admin/jobs/budget-bands": {
+      "get": {
+        "operationId": "RadarAdminController_e",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarAdmin"
+        ]
+      }
+    },
+    "/admin/messages/hourly": {
+      "get": {
+        "operationId": "RadarAdminController_f",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarAdmin"
+        ]
+      }
+    },
+    "/admin/files/storage": {
+      "get": {
+        "operationId": "RadarAdminController_g",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarAdmin"
+        ]
+      }
+    },
+    "/admin/reviews/ratings": {
+      "get": {
+        "operationId": "RadarAdminController_h",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarAdmin"
+        ]
+      }
+    },
+    "/admin/outbox/lag": {
+      "get": {
+        "operationId": "RadarAdminController_i",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RadarAdmin"
+        ]
+      }
     }
   },
   "info": {

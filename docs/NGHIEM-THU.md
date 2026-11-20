@@ -94,13 +94,16 @@ Mỗi kịch bản ghi: thao tác → kết quả mong đợi. Đạt khi **mọ
 | 58 | Bản đồ thị trường công khai | Mở `/market` (không cần đăng nhập): cung cầu theo kỹ năng, việc theo tuổi, báo giá theo mức chào, việc và hợp đồng theo tháng, freelancer theo quốc gia; trang chủ có liên kết tới trang này |
 | 59 | Hành trình cá nhân | `/journey`: giai đoạn sắp đến hạn, tiền đến hạn theo tháng, hợp đồng chạy lâu nhất, đánh giá đã cho và nhận, lịch sử tranh chấp; freelancer thấy báo giá chưa phản hồi, vị trí giá giờ, việc mở theo kỹ năng, thực nhận theo quý; khách hàng thấy báo giá đang chờ, tỉ lệ từ việc đến hợp đồng, nạp tiền theo quý |
 | 60 | Bản đồ vận hành quản trị | Quản trị viên mở `/admin/atlas`: đăng ký theo vai trò, việc theo tuổi, hợp đồng theo giá trị, kết cục tranh chấp, freelancer không hoạt động, thông báo chưa đọc, xác minh theo quốc gia; tài khoản thường nhận 403 |
+| 61 | Radar thị trường công khai | Mở `/market/radar` (không cần đăng nhập): số kỹ năng mỗi việc, số báo giá trên việc đang mở, độ rộng ngân sách, đăng ký theo thứ, hợp đồng theo trạng thái; luôn đủ các dải kể cả khi bằng 0 |
+| 62 | Nhịp làm việc cá nhân | Đăng nhập, mở `/rhythm`: hợp đồng theo trạng thái, giờ/ngày nhắn nhiều nhất, cân bằng gửi–nhận; freelancer thấy tỷ lệ được nhận theo mức chào, khách hàng thấy giá chào so với ngân sách; vai trò khác nhận 403 |
+| 63 | Radar vận hành quản trị | Quản trị viên mở `/admin/radar`: tài khoản theo vai trò, tuổi tài khoản, báo giá theo trạng thái, điểm đánh giá, dung lượng tệp, độ trễ hàng đợi sự kiện; tài khoản thường nhận 403 |
 | 20 | Phân quyền | Freelancer mở `/jobs/new`; client mở `/profile`; mở `/admin/disputes` bằng tài khoản không phải admin | Không thao tác được (backend từ chối), không lộ dữ liệu |
 
 ## 3. Kiểm thử tự động (chạy trước khi nghiệm thu)
 
 | Lệnh | Nội dung |
 |---|---|
-| `cd backend && npm test` | ~183 test: API, quyền, sổ cái cân bằng, outbox, thông báo, chat theo luồng, tranh chấp, đánh giá, pháp lý (cần Postgres đã nạp `db/schema.sql`) |
+| `cd backend && npm test` | ~186 test: API, quyền, sổ cái cân bằng, outbox, thông báo, chat theo luồng, tranh chấp, đánh giá, pháp lý (cần Postgres đã nạp `db/schema.sql`) |
 | `cd web && npm test` | Test thành phần, axe (khả năng truy cập), hàm tiện ích |
 | `cd web && npm run e2e` | Smoke test giao diện với API giả |
 | `cd web && npm run e2e:full` | **Toàn luồng với backend thật**: đăng ký → đăng việc → hồ sơ → tìm việc → báo giá → chat → nhận → nạp/nộp/duyệt → đánh giá → thông báo; đóng việc; tranh chấp do admin phân xử (cần backend đang chạy và đã `npm run seed`) |
@@ -109,7 +112,7 @@ CI chạy tất cả các lệnh trên (job `e2e-full` dựng Postgres, backend 
 
 ## 4. Tiêu chí đạt / không đạt
 
-**Đạt** khi: (a) 60 kịch bản ở mục 2 đều cho kết quả mong đợi; (b) các lệnh ở mục 3 đều xanh; (c) không có dòng nào chuyển tiền thật hay gửi email thật (kiểm tra log backend: chỉ có `mail.simulated`).
+**Đạt** khi: (a) 63 kịch bản ở mục 2 đều cho kết quả mong đợi; (b) các lệnh ở mục 3 đều xanh; (c) không có dòng nào chuyển tiền thật hay gửi email thật (kiểm tra log backend: chỉ có `mail.simulated`).
 
 **Không đạt** nếu có một trong: mất dữ liệu; một người đọc/ghi được dữ liệu của người khác; sổ cái lệch; thao tác sai vai trò vẫn thành công; lỗi máy chủ 500 trong luồng chính.
 
