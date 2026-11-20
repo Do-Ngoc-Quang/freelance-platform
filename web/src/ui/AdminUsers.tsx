@@ -65,7 +65,7 @@ export function AdminUsers() {
       <Table caption="Người dùng" rowKey={(r) => r.id} rows={items}
         empty={loading ? null : <EmptyState icon={<Users />} title="Không có người dùng phù hợp" description="Thử đổi bộ lọc." />}
         columns={[
-          { key: 'n', header: 'Người dùng', cell: (r) => <span>{r.full_name}<br /><span className="text-text-secondary">{r.email}</span></span> },
+          { key: 'n', header: 'Người dùng', cell: (r) => <span><a href={`/admin/users/${r.id}`} className="font-medium text-primary hover:underline">{r.full_name}</a><br /><span className="text-text-secondary">{r.email}</span></span> },
           { key: 'r', header: 'Vai trò', cell: (r) => ROLE[r.role] ?? r.role },
           { key: 'k', header: 'KYC', cell: (r) => r.kyc_status },
           { key: 'c', header: 'Ngày tạo', cell: (r) => formatDate(r.created_at) },
