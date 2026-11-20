@@ -298,6 +298,40 @@ Quản trị
 Giao diện
 - [done] (🟡) Trang `/tasks`, `/insights`, `/skills/{name}`, `/settings/security`, `/admin/insights`; kỹ năng phổ biến ở trang chủ, ô tìm tin nhắn ở `/conversations`
 
+## Mở rộng đề xuất (đợt 15: nhịp thị trường, triển vọng cá nhân, nhịp vận hành)
+
+Nguồn: yêu cầu "mở rộng đợt 15" (giữ mức ít nhất 30 tính năng). Không đổi schema, không ghi sổ cái (chỉ đọc). Toàn bộ là API chỉ đọc (module `pulse`). Gộp một PR.
+
+Công khai
+- [done] (🟡) `GET /market/job-summary`, `/market/proposal-load`, `/market/win-rate` việc theo trạng thái và ngân sách trung vị, báo giá trung bình mỗi việc, tỉ lệ báo giá được chọn
+- [done] (🟡) `GET /market/contract-stats`, `/market/new-freelancers`, `/market/availability`, `/market/rating-distribution` hợp đồng theo trạng thái, freelancer mới, tình trạng sẵn sàng, phân bố sao
+- [done] (🟡) `GET /skills/trending`, `GET /skills/{name}/related` kỹ năng thịnh hành, kỹ năng thường đi cùng
+- [done] (🟡) `GET /clients/{id}/hiring-stats` thống kê tuyển dụng công khai của khách hàng
+
+Cả hai vai trò
+- [done] (🟡) `GET /me/contracts/value`, `/me/milestones/by-status` giá trị hợp đồng và giai đoạn theo trạng thái
+- [done] (🟡) `GET /me/reviews/breakdown`, `/me/reviews/trend` đánh giá nhận được theo sao và theo tháng
+- [done] (🟡) `GET /me/messages/unanswered`, `/me/messages/stats` tin chưa trả lời, số tin gửi/nhận
+- [done] (🟡) `GET /me/notifications/unread-by-type`, `/me/disputes/open`, `/me/contracts/ending-soon`, `/me/activity/weekly`
+
+Freelancer
+- [done] (🟡) `GET /me/proposals/by-status`, `/me/proposals/outcomes` báo giá theo trạng thái và kết quả theo tháng
+- [done] (🟡) `GET /me/clients/repeat` khách hàng thuê từ 2 hợp đồng
+- [done] (🟡) `GET /me/earnings/forecast` dự báo thực nhận sau phí theo hạn 30/60/90 ngày
+- [done] (🟡) `GET /me/opportunities` việc khớp kỹ năng, mới trong tuần, lời mời chờ
+
+Khách hàng
+- [done] (🟡) `GET /me/hiring/funnel`, `/me/hiring/time-to-hire` phễu tuyển dụng, số ngày chốt hợp đồng
+- [done] (🟡) `GET /me/spending/monthly`, `/me/contracts/cost-overview` nạp tiền theo tháng, tiến độ giải ngân từng hợp đồng
+
+Quản trị
+- [done] (🟡) `GET /admin/kyc/summary`, `/admin/disputes/aging`, `/admin/fees/monthly` (đọc sổ cái), `/admin/contracts/health`
+- [done] (🟡) `GET /admin/retention`, `/admin/messages/volume`, `/admin/notifications/volume`, `/admin/jobs/funnel`
+- [done] (🟡) `GET /admin/locked-users`, `/admin/security/failed-logins`, `/admin/contracts/quiet`
+
+Giao diện
+- [done] (🟡) Trang `/outlook`, `/admin/pulse`; khối "Nhịp thị trường" ở trang chủ
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.
