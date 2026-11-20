@@ -75,13 +75,19 @@ Mỗi kịch bản ghi: thao tác → kết quả mong đợi. Đạt khi **mọ
 | 39 | Lọc freelancer theo tình trạng; thống kê admin | Client lọc "Tình trạng" ở `/freelancers`; admin mở `/admin/stats` | Chỉ hiện đúng tình trạng; số liệu thống kê khớp sổ cái; tài khoản không phải admin bị từ chối |
 | 40 | Uy tín công khai và số báo giá | Mở hồ sơ freelancer có hợp đồng; mở một việc và danh sách việc | Hồ sơ hiện số hợp đồng hoàn thành/đang làm/khách quen; việc hiện số báo giá và số việc đã đăng/lần thuê/hoàn thành của chủ việc |
 | 41 | Nhật ký kiểm toán | Admin mở `/admin/audit`, lọc theo hành động, bấm "Xem thêm" | Bản ghi mới nhất trước, lọc đúng, phân trang đủ; không phải admin bị từ chối |
+| 42 | Khám phá thị trường | Gọi `/skills?q=`, `/market/overview`, `/market/top-freelancers`; mở một việc và một hồ sơ | Kỹ năng kèm số việc/freelancer; số liệu tổng quan đúng; việc tương tự hiện ở trang việc, loại chính nó |
+| 43 | Tìm kiếm sâu hơn | Lọc việc theo `postedWithin`, `maxProposals`; lọc danh bạ theo `minRating`; xem thống kê giá chào và sắp xếp báo giá | Kết quả lọc đúng; giá trị sai trả 400; thống kê min/max/trung bình/trung vị khớp |
+| 44 | Quản lý báo giá và lời mời | Freelancer sửa báo giá, lọc theo trạng thái, từ chối lời mời, sửa mẫu; khách xem lời mời đã gửi, mở lại việc đã đóng | Chỉ sửa khi còn hiệu lực; người khác nhận 403/404; việc đã hủy hoặc đã có hợp đồng không mở lại được |
+| 45 | Tài khoản và phiên | Mở `/settings/sessions`, thu hồi một phiên; gọi `/me`, `/me/summary`, `/me/activity`, `/me/hired`; mở `/profile` | Phiên bị thu hồi mất hiệu lực ngay; số huy hiệu đúng theo vai; điểm hoàn thiện hồ sơ khớp tiêu chí |
+| 46 | Thông báo và tin nhắn | Đếm chưa đọc, lọc theo loại, xóa từng cái/đã đọc; tìm tin trong hợp đồng; xem tổng tin chưa đọc; tải CSV giai đoạn hợp đồng | Không xóa được thông báo của người khác; tìm không dùng ký tự đại diện; CSV có BOM và chống công thức |
+| 47 | Quản trị nâng cao | Admin mở `/admin/users` (lọc, khóa, CSV), gỡ việc vi phạm, xem đối soát sổ cái ở `/admin/stats`, chuỗi thời gian, xuất nhật ký, hàng đợi KYC | Gỡ việc ghi nhật ký và từ chối báo giá; việc có hợp đồng không gỡ được; đối soát báo "cân bằng" hoặc chỉ đúng giai đoạn lệch |
 | 20 | Phân quyền | Freelancer mở `/jobs/new`; client mở `/profile`; mở `/admin/disputes` bằng tài khoản không phải admin | Không thao tác được (backend từ chối), không lộ dữ liệu |
 
 ## 3. Kiểm thử tự động (chạy trước khi nghiệm thu)
 
 | Lệnh | Nội dung |
 |---|---|
-| `cd backend && npm test` | ~116 test: API, quyền, sổ cái cân bằng, outbox, thông báo, chat theo luồng, tranh chấp, đánh giá, pháp lý (cần Postgres đã nạp `db/schema.sql`) |
+| `cd backend && npm test` | ~135 test: API, quyền, sổ cái cân bằng, outbox, thông báo, chat theo luồng, tranh chấp, đánh giá, pháp lý (cần Postgres đã nạp `db/schema.sql`) |
 | `cd web && npm test` | Test thành phần, axe (khả năng truy cập), hàm tiện ích |
 | `cd web && npm run e2e` | Smoke test giao diện với API giả |
 | `cd web && npm run e2e:full` | **Toàn luồng với backend thật**: đăng ký → đăng việc → hồ sơ → tìm việc → báo giá → chat → nhận → nạp/nộp/duyệt → đánh giá → thông báo; đóng việc; tranh chấp do admin phân xử (cần backend đang chạy và đã `npm run seed`) |
@@ -90,7 +96,7 @@ CI chạy tất cả các lệnh trên (job `e2e-full` dựng Postgres, backend 
 
 ## 4. Tiêu chí đạt / không đạt
 
-**Đạt** khi: (a) 41 kịch bản ở mục 2 đều cho kết quả mong đợi; (b) các lệnh ở mục 3 đều xanh; (c) không có dòng nào chuyển tiền thật hay gửi email thật (kiểm tra log backend: chỉ có `mail.simulated`).
+**Đạt** khi: (a) 47 kịch bản ở mục 2 đều cho kết quả mong đợi; (b) các lệnh ở mục 3 đều xanh; (c) không có dòng nào chuyển tiền thật hay gửi email thật (kiểm tra log backend: chỉ có `mail.simulated`).
 
 **Không đạt** nếu có một trong: mất dữ liệu; một người đọc/ghi được dữ liệu của người khác; sổ cái lệch; thao tác sai vai trò vẫn thành công; lỗi máy chủ 500 trong luồng chính.
 

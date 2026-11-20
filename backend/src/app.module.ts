@@ -20,9 +20,11 @@ import { AdminModule } from './admin';
 import { FilesModule } from './files';
 import { KycModule } from './kyc';
 import { EngageModule } from './engage';
+import { DiscoverModule } from './discover';
+import { AccountModule } from './account';
 
 @Module({
   providers: [{ provide: APP_FILTER, useClass: ProblemFilter }],
-  imports: [OpsModule, DbModule, OutboxModule, NotificationsModule, AuthModule, LegalModule, ProfilesModule, JobsModule, ProposalsModule, MessagesModule, PaymentsModule, ContractsModule, DisputesModule, ReviewsModule, ReportsModule, AdminModule, FilesModule, KycModule, EngageModule],
+  imports: [OpsModule, DbModule, OutboxModule, NotificationsModule, AuthModule, LegalModule, DiscoverModule, AccountModule, ProfilesModule, JobsModule, ProposalsModule, MessagesModule, PaymentsModule, ContractsModule, DisputesModule, ReviewsModule, ReportsModule, AdminModule, FilesModule, KycModule, EngageModule],
 })
 export class AppModule {}

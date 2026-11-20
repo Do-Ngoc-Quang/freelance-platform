@@ -42,7 +42,7 @@ export class JobsService {
    * Tìm việc, phân trang cursor (keyset, ổn định khi có việc mới). Sắp xếp: newest (mặc định), budget_desc, budget_asc.
    * `skills` (nhiều kỹ năng) khớp bất kỳ kỹ năng nào. Cursor = base64url("<ngân sách>|<created_at ISO>|<id>").
    */
-  async search(q?: string, skill?: string, limit = 20, cursor?: string, budgetMin?: number, budgetMax?: number, sort = 'newest', skills: string[] = []) {
+  async search(q?: string, skill?: string, limit = 20, cursor?: string, budgetMin?: number, budgetMax?: number, sort = 'newest', skills: string[] = [], postedWithin?: number, maxProposals?: number) {
     const dirs: Record<string, 'ASC' | 'DESC'> = { newest: 'DESC', budget_desc: 'DESC', budget_asc: 'ASC' };
     const dir = dirs[sort];
     if (!dir) throw new BadRequestException('sort không hợp lệ (newest, budget_desc, budget_asc)');
@@ -73,8 +73,10 @@ export class JobsService {
          AND ($5::timestamptz IS NULL OR ${keyset})
          AND ($6::bigint IS NULL OR j.budget_max >= $6)
          AND ($7::bigint IS NULL OR j.budget_min <= $7)
+         AND ($10::int IS NULL OR j.created_at > now() - make_interval(days => $10::int))
+         AND ($11::int IS NULL OR (SELECT count(*) FROM proposals p WHERE p.job_id=j.id AND p.status <> 'withdrawn') <= $11::int)
        ORDER BY ${byBudget ? `${bud} ${dir}, ` : ''}j.created_at ${dir}, j.id ${dir} LIMIT $3`,
-      [q || null, skill || null, n + 1, kb, at, budgetMin ?? null, budgetMax ?? null, id, skills]);
+      [q || null, skill || null, n + 1, kb, at, budgetMin ?? null, budgetMax ?? null, id, skills, postedWithin ?? null, maxProposals ?? null]);
     const items = rows.slice(0, n);
     const last = items[items.length - 1];
     const nextCursor = rows.length > n && last
@@ -83,10 +85,12 @@ export class JobsService {
   }
 
   /** Việc của chính client (mọi trạng thái trừ nháp), mới nhất trước; dùng để chọn việc khi mời freelancer. */
-  async mine(clientId: string) {
+  async mine(clientId: string, status?: string) {
+    if (status && !['open', 'in_progress', 'closed', 'cancelled'].includes(status)) throw new BadRequestException('status không hợp lệ');
     const { rows } = await this.db.query(
-      `SELECT id, title, status, budget_min, budget_max, currency, created_at FROM jobs
-       WHERE client_id=$1 AND status <> 'draft' ORDER BY created_at DESC LIMIT 100`, [clientId]);
+      `SELECT id, title, status, budget_min, budget_max, currency, created_at,
+              (SELECT count(*)::int FROM proposals p WHERE p.job_id=jobs.id AND p.status <> 'withdrawn') AS proposal_count FROM jobs
+       WHERE client_id=$1 AND status <> 'draft' AND ($2::text IS NULL OR status::text = $2) ORDER BY created_at DESC LIMIT 100`, [clientId, status || null]);
     return { items: rows };
   }
 
@@ -189,6 +193,18 @@ export class JobsService {
     });
   }
 
+  /** Mở lại việc đã đóng (không mở lại việc đã hủy hoặc đã có hợp đồng). */
+  async reopen(id: string, clientId: string) {
+    const { rows } = await this.db.query('SELECT client_id, status FROM jobs WHERE id=$1', [id]);
+    if (!rows[0]) throw new NotFoundException();
+    if (rows[0].client_id !== clientId) throw new ForbiddenException();
+    if (rows[0].status !== 'closed') throw new ConflictException('Chỉ mở lại được việc đã đóng');
+    const taken = await this.db.query(`SELECT 1 FROM contracts WHERE job_id=$1 AND status <> 'cancelled'`, [id]);
+    if (taken.rowCount) throw new ConflictException('Việc đã có hợp đồng, không mở lại được');
+    await this.db.query(`UPDATE jobs SET status='open' WHERE id=$1 AND status='closed'`, [id]);
+    return this.get(id);
+  }
+
   async close(id: string, userId: string) {
     const { rowCount } = await this.db.query(
       `UPDATE jobs SET status='closed' WHERE id=$1 AND client_id=$2 AND status='open'`, [id, userId]);
@@ -205,7 +221,8 @@ export class JobsController {
   @Get() list(@Query('q') q?: string, @Query('skill') skill?: string,
               @Query('limit') limit?: string, @Query('cursor') cursor?: string,
               @Query('budgetMin') budgetMin?: string, @Query('budgetMax') budgetMax?: string,
-              @Query('sort') sort?: string, @Query('skills') skills?: string) {
+              @Query('sort') sort?: string, @Query('skills') skills?: string,
+              @Query('postedWithin') postedWithin?: string, @Query('maxProposals') maxProposals?: string) {
     const num = (v?: string) => {
       if (v === undefined || v === '') return undefined;
       const n = Number(v);
@@ -213,10 +230,10 @@ export class JobsController {
       return n;
     };
     const list = (skills ?? '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 10);
-    return this.s.search(q, skill, Number(limit) || 20, cursor, num(budgetMin), num(budgetMax), sort || undefined, list);
+    return this.s.search(q, skill, Number(limit) || 20, cursor, num(budgetMin), num(budgetMax), sort || undefined, list, num(postedWithin), num(maxProposals));
   }
   @Get('mine') @UseGuards(AuthGuard) @Roles('client')
-  mine(@CurrentUser() u: AuthUser) { return this.s.mine(u.id); }
+  mine(@CurrentUser() u: AuthUser, @Query('status') status?: string) { return this.s.mine(u.id, status || undefined); }
   @Get('recommended') @UseGuards(AuthGuard) @Roles('freelancer')
   recommended(@CurrentUser() u: AuthUser, @Query('limit') limit?: string, @Query('offset') offset?: string) {
     return this.s.recommended(u.id, Number(limit) || 20, Number(offset) || 0);
@@ -228,6 +245,8 @@ export class JobsController {
   cancel(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.cancel(id, u.id); }
   @Post(':id/duplicate') @UseGuards(AuthGuard) @Roles('client')
   duplicate(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.duplicate(id, u.id); }
+  @Post(':id/reopen') @UseGuards(AuthGuard) @Roles('client')
+  reopen(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.reopen(id, u.id); }
   @Post(':id/close') @UseGuards(AuthGuard) @Roles('client')
   close(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.close(id, u.id); }
 }

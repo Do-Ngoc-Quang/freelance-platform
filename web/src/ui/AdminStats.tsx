@@ -33,6 +33,26 @@ function Counts({ title, data, labels }: { title: string; data: Record<string, n
   );
 }
 
+interface Recon { ok: boolean; total: number; unbalancedMilestones: { id: string }[]; escrowMismatches: { id: string; status: string; expected: number; actual: number }[] }
+
+/** Đối soát sổ cái: tổng bút toán bằng 0 và số dư ký quỹ khớp trạng thái từng giai đoạn. */
+function LedgerCheck() {
+  const [r, setR] = useState<Recon | null>(null);
+  useEffect(() => { call<Recon>('GET /admin/ledger/reconcile').then(setR).catch(() => setR(null)); }, []);
+  if (!r) return null;
+  return (
+    <Card>
+      <CardHeader title="Đối soát sổ cái" description="Chỉ đọc; chạy mỗi khi mở trang." />
+      {r.ok
+        ? <p role="status" className="text-sm font-medium text-success">Sổ cái cân bằng, số dư ký quỹ khớp mọi giai đoạn.</p>
+        : <div role="alert" className="text-sm text-danger">
+            <p className="font-semibold">Phát hiện sai lệch, cần kiểm tra ngay.</p>
+            <p>Tổng bút toán: {r.total}. Giai đoạn lệch cân: {r.unbalancedMilestones.length}. Ký quỹ không khớp: {r.escrowMismatches.length}.</p>
+          </div>}
+    </Card>
+  );
+}
+
 /** Tổng quan vận hành cho quản trị: hàng đợi cần xử lý, người dùng, việc, hợp đồng và dòng tiền từ sổ cái. */
 export function AdminStats() {
   const [s, setS] = useState<Stats | null>(null);
@@ -57,6 +77,7 @@ export function AdminStats() {
         <Counts title="Việc" data={s.jobs} labels={JOB} />
         <Counts title="Hợp đồng" data={s.contracts} labels={CONTRACT} />
       </div>
+      <LedgerCheck />
       <Card>
         <CardHeader title="Dòng tiền (sổ cái)" />
         <dl className="grid gap-2 text-sm sm:grid-cols-2">

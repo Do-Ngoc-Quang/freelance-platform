@@ -112,6 +112,32 @@ export class EngageService {
     } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
   }
 
+  /** Freelancer từ chối lời mời (xóa lời mời; khách có thể mời lại sau). */
+  async declineInvite(freelancerId: string, id: string) {
+    const r = await this.db.query('DELETE FROM job_invites WHERE id=$1 AND freelancer_id=$2', [id, freelancerId]);
+    if (!r.rowCount) throw new NotFoundException();
+    return { id };
+  }
+
+  /** Chủ việc xem các lời mời đã gửi cho việc của mình, kèm cờ freelancer đã báo giá chưa. */
+  async jobInvites(jobId: string, clientId: string) {
+    const j = await this.db.query('SELECT client_id FROM jobs WHERE id=$1', [jobId]);
+    if (!j.rows[0]) throw new NotFoundException();
+    if (j.rows[0].client_id !== clientId) throw new ForbiddenException();
+    const { rows } = await this.db.query(
+      `SELECT i.id, i.freelancer_id, u.full_name, i.message, i.created_at,
+              EXISTS (SELECT 1 FROM proposals p WHERE p.job_id=i.job_id AND p.freelancer_id=i.freelancer_id) AS proposed
+       FROM job_invites i JOIN users u ON u.id=i.freelancer_id WHERE i.job_id=$1 ORDER BY i.created_at DESC`, [jobId]);
+    return { items: rows };
+  }
+
+  async updateTemplate(userId: string, id: string, d: TemplateDto) {
+    const r = await this.db.query(
+      'UPDATE proposal_templates SET name=$3, body=$4 WHERE id=$1 AND freelancer_id=$2 RETURNING id, name, body, created_at', [id, userId, d.name.trim(), d.body]);
+    if (!r.rows[0]) throw new NotFoundException();
+    return r.rows[0];
+  }
+
   async deleteTemplate(userId: string, id: string) {
     const r = await this.db.query('DELETE FROM proposal_templates WHERE id=$1 AND freelancer_id=$2', [id, userId]);
     if (!r.rowCount) throw new NotFoundException();
@@ -130,9 +156,15 @@ export class EngageController {
   @Post('jobs/:id/invites') @Roles('client')
   invite(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser, @Body() d: InviteDto) { return this.s.invite(id, u.id, d); }
   @Get('invites') @Roles('freelancer') myInvites(@CurrentUser() u: AuthUser) { return this.s.myInvites(u.id); }
+  @Delete('invites/:id') @Roles('freelancer') @HttpCode(200)
+  declineInvite(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.s.declineInvite(u.id, id); }
+  @Get('jobs/:id/invites') @Roles('client')
+  jobInvites(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() u: AuthUser) { return this.s.jobInvites(id, u.id); }
 
   @Get('proposal-templates') @Roles('freelancer') listTemplates(@CurrentUser() u: AuthUser) { return this.s.listTemplates(u.id); }
   @Post('proposal-templates') @Roles('freelancer') createTemplate(@CurrentUser() u: AuthUser, @Body() d: TemplateDto) { return this.s.createTemplate(u.id, d); }
+  @Put('proposal-templates/:id') @Roles('freelancer')
+  updateTemplate(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() d: TemplateDto) { return this.s.updateTemplate(u.id, id, d); }
   @Delete('proposal-templates/:id') @Roles('freelancer') @HttpCode(200)
   deleteTemplate(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.s.deleteTemplate(u.id, id); }
 }
