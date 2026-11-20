@@ -11,7 +11,7 @@ interface S { milestones: number; released: number; progressPercent: number; pai
 /** Tiến độ hợp đồng: phần trăm giai đoạn đã giải ngân, tiền đã trả/còn lại và hạn gần nhất. */
 export function ContractSummary({ contractId, version }: { contractId: string; version?: string }) {
   const [s, setS] = useState<S | null>(null);
-  useEffect(() => { call<S>('GET /contracts/{id}/summary', { params: { id: contractId } }).then(setS).catch(() => setS(null)); }, [contractId, version]);
+  useEffect(() => { call<S>('GET /contracts/{id}/summary', { params: { id: contractId } }).then((r) => setS(typeof r?.milestones === 'number' ? r : null)).catch(() => setS(null)); }, [contractId, version]);
   if (!s) return null;
   return (
     <Card>
