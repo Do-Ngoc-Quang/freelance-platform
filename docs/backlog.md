@@ -364,6 +364,38 @@ Quản trị
 Giao diện
 - [done] (🟡) Trang `/quality`, `/admin/lens`; khối "Mặt bằng thị trường" ở trang chủ
 
+## Mở rộng đề xuất (đợt 17: bản đồ thị trường, hành trình cá nhân, bản đồ vận hành)
+
+Nguồn: yêu cầu "làm thêm đợt 17" (ít nhất 30 tính năng). Không đổi schema, không ghi sổ cái (chỉ đọc). Toàn bộ là API chỉ đọc (module `atlas`). Gộp một PR.
+
+Công khai
+- [done] (🟡) `GET /market/job-ages`, `/market/bid-bands` việc mở theo tuổi, báo giá theo mức chào
+- [done] (🟡) `GET /market/jobs-monthly`, `/market/contracts-monthly`, `/market/signups-monthly` việc, hợp đồng, đăng ký theo tháng
+- [done] (🟡) `GET /market/supply-demand`, `/market/freelancers-by-country` cung cầu theo kỹ năng, freelancer theo quốc gia
+- [done] (🟡) `GET /skills/{name}/demand` nhu cầu theo kỹ năng
+- [done] (🟡) `GET /freelancers/{id}/activity`, `/clients/{id}/jobs-summary` hoạt động hợp đồng theo tháng của freelancer, việc theo trạng thái của khách hàng
+
+Cả hai vai trò
+- [done] (🟡) `GET /me/contracts/ages`, `/me/contracts/longest` hợp đồng đang chạy theo tuổi, lâu nhất
+- [done] (🟡) `GET /me/milestones/upcoming`, `/me/milestones/amounts-by-month` giai đoạn sắp đến hạn, tiền đến hạn theo tháng
+- [done] (🟡) `GET /me/reviews/given-summary`, `/me/reviews/recent`, `/me/disputes/history` đánh giá đã cho, nhận gần đây, lịch sử tranh chấp
+- [done] (🟡) `GET /me/messages/daily`, `/me/saved/recent`, `/me/notifications/oldest-unread`, `/me/audit/recent` tin gửi theo ngày, mục lưu gần đây, thông báo chưa đọc lâu nhất, thao tác gần đây
+
+Freelancer
+- [done] (🟡) `GET /me/proposals/stale`, `/me/proposals/bids-monthly` báo giá chưa phản hồi, giá chào trung bình theo tháng
+- [done] (🟡) `GET /me/jobs/open-by-skill`, `/me/earnings/by-quarter`, `/me/rate/position` việc mở theo kỹ năng, thực nhận theo quý, vị trí giá giờ
+
+Khách hàng
+- [done] (🟡) `GET /me/jobs/ages`, `/me/proposals/unreviewed` việc mở theo tuổi, báo giá chờ xử lý
+- [done] (🟡) `GET /me/spending/by-quarter`, `/me/contracts/milestone-profile`, `/me/jobs/conversion` nạp tiền theo quý, cỡ giai đoạn, tỉ lệ từ việc đến hợp đồng
+
+Quản trị
+- [done] (🟡) `GET /admin/signups/by-role`, `/admin/jobs/by-age`, `/admin/disputes/outcomes`, `/admin/contracts/value-bands`
+- [done] (🟡) `GET /admin/dormant-freelancers`, `/admin/notifications/unread-backlog`, `/admin/messages/busiest`, `/admin/kyc/by-country`
+
+Giao diện
+- [done] (🟡) Trang `/market` (công khai), `/journey`, `/admin/atlas`
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.

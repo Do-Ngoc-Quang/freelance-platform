@@ -6402,6 +6402,687 @@
           "LensAdmin"
         ]
       }
+    },
+    "/market/job-ages": {
+      "get": {
+        "operationId": "AtlasPublicController_ages",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasPublic"
+        ]
+      }
+    },
+    "/market/bid-bands": {
+      "get": {
+        "operationId": "AtlasPublicController_bids",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasPublic"
+        ]
+      }
+    },
+    "/market/jobs-monthly": {
+      "get": {
+        "operationId": "AtlasPublicController_jobs",
+        "parameters": [
+          {
+            "name": "months",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasPublic"
+        ]
+      }
+    },
+    "/market/contracts-monthly": {
+      "get": {
+        "operationId": "AtlasPublicController_contracts",
+        "parameters": [
+          {
+            "name": "months",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasPublic"
+        ]
+      }
+    },
+    "/market/signups-monthly": {
+      "get": {
+        "operationId": "AtlasPublicController_signups",
+        "parameters": [
+          {
+            "name": "months",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasPublic"
+        ]
+      }
+    },
+    "/market/supply-demand": {
+      "get": {
+        "operationId": "AtlasPublicController_supply",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasPublic"
+        ]
+      }
+    },
+    "/market/freelancers-by-country": {
+      "get": {
+        "operationId": "AtlasPublicController_fbc",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasPublic"
+        ]
+      }
+    },
+    "/skills/{name}/demand": {
+      "get": {
+        "operationId": "AtlasPublicController_demand",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasPublic"
+        ]
+      }
+    },
+    "/freelancers/{id}/activity": {
+      "get": {
+        "operationId": "AtlasPublicController_activity",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasPublic"
+        ]
+      }
+    },
+    "/clients/{id}/jobs-summary": {
+      "get": {
+        "operationId": "AtlasPublicController_cjs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasPublic"
+        ]
+      }
+    },
+    "/me/contracts/ages": {
+      "get": {
+        "operationId": "AtlasMeController_cages",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/messages/daily": {
+      "get": {
+        "operationId": "AtlasMeController_daily",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/milestones/upcoming": {
+      "get": {
+        "operationId": "AtlasMeController_upcoming",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/milestones/amounts-by-month": {
+      "get": {
+        "operationId": "AtlasMeController_mam",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/reviews/given-summary": {
+      "get": {
+        "operationId": "AtlasMeController_given",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/reviews/recent": {
+      "get": {
+        "operationId": "AtlasMeController_recent",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/disputes/history": {
+      "get": {
+        "operationId": "AtlasMeController_dh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/saved/recent": {
+      "get": {
+        "operationId": "AtlasMeController_saved",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/notifications/oldest-unread": {
+      "get": {
+        "operationId": "AtlasMeController_oldest",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/audit/recent": {
+      "get": {
+        "operationId": "AtlasMeController_audit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/contracts/longest": {
+      "get": {
+        "operationId": "AtlasMeController_longest",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/proposals/stale": {
+      "get": {
+        "operationId": "AtlasMeController_stale",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/proposals/bids-monthly": {
+      "get": {
+        "operationId": "AtlasMeController_bm",
+        "parameters": [
+          {
+            "name": "months",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/jobs/open-by-skill": {
+      "get": {
+        "operationId": "AtlasMeController_obs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/earnings/by-quarter": {
+      "get": {
+        "operationId": "AtlasMeController_ebq",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/rate/position": {
+      "get": {
+        "operationId": "AtlasMeController_rate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/jobs/ages": {
+      "get": {
+        "operationId": "AtlasMeController_jages",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/proposals/unreviewed": {
+      "get": {
+        "operationId": "AtlasMeController_unrev",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/spending/by-quarter": {
+      "get": {
+        "operationId": "AtlasMeController_sbq",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/contracts/milestone-profile": {
+      "get": {
+        "operationId": "AtlasMeController_mp",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/me/jobs/conversion": {
+      "get": {
+        "operationId": "AtlasMeController_conv",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasMe"
+        ]
+      }
+    },
+    "/admin/signups/by-role": {
+      "get": {
+        "operationId": "AtlasAdminController_sbr",
+        "parameters": [
+          {
+            "name": "months",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasAdmin"
+        ]
+      }
+    },
+    "/admin/jobs/by-age": {
+      "get": {
+        "operationId": "AtlasAdminController_jba",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasAdmin"
+        ]
+      }
+    },
+    "/admin/disputes/outcomes": {
+      "get": {
+        "operationId": "AtlasAdminController_outcomes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasAdmin"
+        ]
+      }
+    },
+    "/admin/contracts/value-bands": {
+      "get": {
+        "operationId": "AtlasAdminController_bands",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasAdmin"
+        ]
+      }
+    },
+    "/admin/dormant-freelancers": {
+      "get": {
+        "operationId": "AtlasAdminController_dormant",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasAdmin"
+        ]
+      }
+    },
+    "/admin/notifications/unread-backlog": {
+      "get": {
+        "operationId": "AtlasAdminController_backlog",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasAdmin"
+        ]
+      }
+    },
+    "/admin/messages/busiest": {
+      "get": {
+        "operationId": "AtlasAdminController_busiest",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasAdmin"
+        ]
+      }
+    },
+    "/admin/kyc/by-country": {
+      "get": {
+        "operationId": "AtlasAdminController_kbc",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AtlasAdmin"
+        ]
+      }
     }
   },
   "info": {

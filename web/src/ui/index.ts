@@ -96,3 +96,6 @@ export { AdminPulse } from './AdminPulse';
 export { QualityView } from './QualityView';
 export { MarketLens } from './MarketLens';
 export { AdminLens } from './AdminLens';
+export { MarketAtlas } from './MarketAtlas';
+export { JourneyView } from './JourneyView';
+export { AdminAtlas } from './AdminAtlas';

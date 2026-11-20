@@ -58,6 +58,7 @@ export default function Home() {
           <PopularSkills />
           <MarketPulse />
           <MarketLens />
+          <p className="mx-auto max-w-5xl px-4 text-sm"><a className="text-primary underline" href="/market">Xem bản đồ thị trường</a></p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/jobs" size="lg">Xem việc làm<ArrowRight aria-hidden="true" /></ButtonLink>
             <ButtonLink href="/freelancers" size="lg" variant="secondary"><Users aria-hidden="true" />Tìm freelancer</ButtonLink>
