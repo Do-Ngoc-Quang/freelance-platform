@@ -30,10 +30,11 @@ import { AtlasModule } from './atlas';
 import { RadarModule } from './radar';
 import { TempoModule } from './tempo';
 import { MosaicModule } from './mosaic';
+import { RatioModule } from './ratio';
 import { AccountModule } from './account';
 
 @Module({
   providers: [{ provide: APP_FILTER, useClass: ProblemFilter }],
-  imports: [OpsModule, DbModule, OutboxModule, NotificationsModule, AuthModule, LegalModule, DiscoverModule, AccountModule, AnalyticsModule, ProfilesModule, JobsModule, ProposalsModule, MessagesModule, PaymentsModule, ContractsModule, DisputesModule, ReviewsModule, ReportsModule, AdminModule, FilesModule, KycModule, EngageModule, CommunityModule, WorkspaceModule, PulseModule, LensModule, AtlasModule, RadarModule, TempoModule, MosaicModule],
+  imports: [OpsModule, DbModule, OutboxModule, NotificationsModule, AuthModule, LegalModule, DiscoverModule, AccountModule, AnalyticsModule, ProfilesModule, JobsModule, ProposalsModule, MessagesModule, PaymentsModule, ContractsModule, DisputesModule, ReviewsModule, ReportsModule, AdminModule, FilesModule, KycModule, EngageModule, CommunityModule, WorkspaceModule, PulseModule, LensModule, AtlasModule, RadarModule, TempoModule, MosaicModule, RatioModule],
 })
 export class AppModule {}

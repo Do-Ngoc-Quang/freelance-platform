@@ -108,3 +108,6 @@ export { AdminTempo } from './AdminTempo';
 export { MarketMosaic } from './MarketMosaic';
 export { MosaicView } from './MosaicView';
 export { AdminMosaic } from './AdminMosaic';
+export { MarketRatio } from './MarketRatio';
+export { RatioView } from './RatioView';
+export { AdminRatio } from './AdminRatio';

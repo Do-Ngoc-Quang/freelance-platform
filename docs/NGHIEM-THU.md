@@ -103,13 +103,16 @@ Mỗi kịch bản ghi: thao tác → kết quả mong đợi. Đạt khi **mọ
 | 67 | Phân bổ thị trường công khai | Mở `/market/mosaic` không cần đăng nhập: giờ và thứ hoạt động, phí, giá trị hợp đồng, độ dài tiêu đề/thư xin việc; kỹ năng không tồn tại trả 404 |
 | 68 | Phân bổ hoạt động cá nhân | Client và freelancer mở `/mosaic`: giờ/thứ nhắn tin, kích cỡ hợp đồng và tệp, sao đánh giá, số liệu riêng từng vai trò; gọi API của vai trò kia nhận 403 |
 | 69 | Phân bổ vận hành quản trị | Quản trị viên mở `/admin/mosaic`: đăng ký theo giờ/thứ/quốc gia, vai trò, phí, nhật ký, độ trễ outbox; tài khoản thường nhận 403 |
+| 70 | Tỷ lệ chuyển đổi công khai | Mở `/market/ratio`: các tỷ lệ việc→báo giá→hợp đồng, mốc giải ngân, đánh giá hiển thị dạng "x% (a/b)"; chỉ chỉ số có dữ liệu mới hiện |
+| 71 | Tỷ lệ chuyển đổi cá nhân | Đăng nhập, mở `/ratio`: freelancer thấy tỷ lệ báo giá được nhận; client thấy tỷ lệ việc chốt hợp đồng; gọi API sai vai trò nhận 403 |
+| 72 | Tỷ lệ vận hành quản trị | Quản trị viên mở `/admin/ratio`: xác minh, tranh chấp, báo cáo, outbox; tài khoản thường nhận 403 |
 | 20 | Phân quyền | Freelancer mở `/jobs/new`; client mở `/profile`; mở `/admin/disputes` bằng tài khoản không phải admin | Không thao tác được (backend từ chối), không lộ dữ liệu |
 
 ## 3. Kiểm thử tự động (chạy trước khi nghiệm thu)
 
 | Lệnh | Nội dung |
 |---|---|
-| `cd backend && npm test` | ~192 test: API, quyền, sổ cái cân bằng, outbox, thông báo, chat theo luồng, tranh chấp, đánh giá, pháp lý (cần Postgres đã nạp `db/schema.sql`) |
+| `cd backend && npm test` | ~195 test: API, quyền, sổ cái cân bằng, outbox, thông báo, chat theo luồng, tranh chấp, đánh giá, pháp lý (cần Postgres đã nạp `db/schema.sql`) |
 | `cd web && npm test` | Test thành phần, axe (khả năng truy cập), hàm tiện ích |
 | `cd web && npm run e2e` | Smoke test giao diện với API giả |
 | `cd web && npm run e2e:full` | **Toàn luồng với backend thật**: đăng ký → đăng việc → hồ sơ → tìm việc → báo giá → chat → nhận → nạp/nộp/duyệt → đánh giá → thông báo; đóng việc; tranh chấp do admin phân xử (cần backend đang chạy và đã `npm run seed`) |
@@ -118,7 +121,7 @@ CI chạy tất cả các lệnh trên (job `e2e-full` dựng Postgres, backend 
 
 ## 4. Tiêu chí đạt / không đạt
 
-**Đạt** khi: (a) 69 kịch bản ở mục 2 đều cho kết quả mong đợi; (b) các lệnh ở mục 3 đều xanh; (c) không có dòng nào chuyển tiền thật hay gửi email thật (kiểm tra log backend: chỉ có `mail.simulated`).
+**Đạt** khi: (a) 72 kịch bản ở mục 2 đều cho kết quả mong đợi; (b) các lệnh ở mục 3 đều xanh; (c) không có dòng nào chuyển tiền thật hay gửi email thật (kiểm tra log backend: chỉ có `mail.simulated`).
 
 **Không đạt** nếu có một trong: mất dữ liệu; một người đọc/ghi được dữ liệu của người khác; sổ cái lệch; thao tác sai vai trò vẫn thành công; lỗi máy chủ 500 trong luồng chính.
 
