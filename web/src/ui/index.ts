@@ -105,3 +105,6 @@ export { AdminRadar } from './AdminRadar';
 export { MarketTempo } from './MarketTempo';
 export { PaceView } from './PaceView';
 export { AdminTempo } from './AdminTempo';
+export { MarketMosaic } from './MarketMosaic';
+export { MosaicView } from './MosaicView';
+export { AdminMosaic } from './AdminMosaic';

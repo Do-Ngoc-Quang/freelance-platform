@@ -6,7 +6,7 @@ import {
   AdminShell, AppShell, Button, Card, EmptyState, Field, FlowShell, JobCard, Modal, MoneyAmount, Pagination,
   PublicShell, StatusBadge, Table, Tabs, Toast, RegisterForm, DataSettings, LoginForm, ProposalForm, JobsBrowser, PostJobForm, ProposalsPanel, ForgotPasswordForm, ResetPasswordForm, ChangePasswordForm, ReviewForm, AdminDisputes, UserBadge, JobDetailView, DashboardView, ContractView, LegalDocument, Checkbox,
   ReviewsList, FreelancerProfileView, UserReviewsView, ProfileEditor, FreelancersBrowser, ChatPanel, MyProposalsView, NotificationsView, FilterBar, ReportButton, ContractChat, AdminReports, KycCard,
-  SaveButton, SavedView, InvitesView, InviteButton, RecommendedJobs, ContractTimeline, ReceiptButton, NotificationPrefs, AdminPromos, FinanceView, AdminStats, AdminAudit, SimilarJobs, ProfileCompleteness, SessionsView, AdminUsers, DeadlinesView, PendingReviews, RatingBreakdown, CompetitionBadge, AdminOps, AdminContracts, ClientProfileView, ConversationsView, AccountForm, PublicStats, JobMatches, ContractSummary, AdminUserNotes, TasksView, InsightsView, SkillView, PopularSkills, SecurityCard, MessageSearch, AdminInsights, OutlookView, MarketPulse, AdminPulse, QualityView, MarketLens, AdminLens, MarketAtlas, JourneyView, AdminAtlas, MarketRadar, RhythmView, AdminRadar, MarketTempo, PaceView, AdminTempo,
+  SaveButton, SavedView, InvitesView, InviteButton, RecommendedJobs, ContractTimeline, ReceiptButton, NotificationPrefs, AdminPromos, FinanceView, AdminStats, AdminAudit, SimilarJobs, ProfileCompleteness, SessionsView, AdminUsers, DeadlinesView, PendingReviews, RatingBreakdown, CompetitionBadge, AdminOps, AdminContracts, ClientProfileView, ConversationsView, AccountForm, PublicStats, JobMatches, ContractSummary, AdminUserNotes, TasksView, InsightsView, SkillView, PopularSkills, SecurityCard, MessageSearch, AdminInsights, OutlookView, MarketPulse, AdminPulse, QualityView, MarketLens, AdminLens, MarketAtlas, JourneyView, AdminAtlas, MarketRadar, RhythmView, AdminRadar, MarketTempo, PaceView, AdminTempo, MarketMosaic, MosaicView, AdminMosaic,
 } from './index';
 
 const nav = [{ href: '/a', label: 'Tổng quan' }, { href: '/b', label: 'Job' }];
@@ -117,6 +117,9 @@ describe('axe: không có vi phạm khả năng truy cập', () => {
     ['MarketTempo', <MarketTempo key="mt" />],
     ['PaceView', <PaceView key="pv" />],
     ['AdminTempo', <AdminTempo key="at" />],
+    ['MarketMosaic', <MarketMosaic key="mm" />],
+    ['MosaicView', <MosaicView key="mv" />],
+    ['AdminMosaic', <AdminMosaic key="am" />],
   ];
   for (const [name, node] of cases) {
     it(name, async () => expect(await violations(node)).toEqual([]));

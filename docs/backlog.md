@@ -430,6 +430,17 @@ Nguồn: yêu cầu "làm thêm đợt 19" (ít nhất 30 tính năng). Không �
 - [x] Quản trị (10): `admin/timing/*` — việc theo trạng thái, KYC, tuổi việc/báo giá/tranh chấp, phiên đăng nhập, yêu cầu dữ liệu cá nhân, báo cáo vi phạm theo trạng thái và thời gian xử lý, đăng ký theo tuần.
 - [x] Web: `/market/tempo` (công khai), `/pace` (client + freelancer), `/admin/tempo`; liên kết ở trang chủ và thanh điều hướng.
 
+## Mở rộng đề xuất (đợt 20: bức tranh phân bổ — giờ, thứ, dải kích cỡ, cơ cấu)
+
+Nguồn: yêu cầu "làm thêm đợt 20" (ít nhất 30 tính năng). Không đổi schema, không ghi sổ cái (chỉ đọc). Toàn bộ là API chỉ đọc (module `mosaic`, 43 route, tiền tố `mix`). Gộp một PR.
+
+- [x] Công khai (12): `market/mix/*` — việc/báo giá/tin nhắn theo giờ (24, giờ Việt Nam), việc/hợp đồng/đánh giá theo thứ (7), phí nền tảng, giá trị hợp đồng, số mốc mỗi hợp đồng, độ dài tiêu đề việc, độ dài thư xin việc; `skills/:name/mix` (cơ cấu sẵn sàng và giá trung bình, 404 nếu không có kỹ năng).
+- [x] Cả hai vai trò (10): `me/mix/*` — giờ và thứ nhắn tin, tin nhắn theo tháng (12), giá trị hợp đồng, số mốc mỗi hợp đồng, đối tác và đối tác quay lại, loại thông báo, kích cỡ tệp, sao đã viết, sao nhận được.
+- [x] Freelancer (6): giá báo so với ngân sách, độ dài thư và số lần được nhận, báo giá theo trạng thái (5), báo giá theo giờ và theo thứ, lời mời theo tháng.
+- [x] Client (6): ngân sách việc, số báo giá mỗi việc, việc theo tháng và theo thứ, hợp đồng theo tháng, kỹ năng đăng nhiều nhất.
+- [x] Quản trị (9): `admin/mix/*` — đăng ký theo giờ, thứ, quốc gia; vai trò, phí, hành động nhật ký, độ trễ outbox, kích cỡ tệp, thông báo đã đọc theo tháng.
+- [x] Web: `/market/mosaic` (công khai), `/mosaic` (client + freelancer), `/admin/mosaic`; liên kết ở trang chủ và thanh điều hướng.
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.

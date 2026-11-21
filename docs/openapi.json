@@ -8262,6 +8262,617 @@
           "TempoAdmin"
         ]
       }
+    },
+    "/market/mix/job-hours": {
+      "get": {
+        "operationId": "MosaicPublicController_a",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicPublic"
+        ]
+      }
+    },
+    "/market/mix/proposal-hours": {
+      "get": {
+        "operationId": "MosaicPublicController_b",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicPublic"
+        ]
+      }
+    },
+    "/market/mix/message-hours": {
+      "get": {
+        "operationId": "MosaicPublicController_c",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicPublic"
+        ]
+      }
+    },
+    "/market/mix/job-weekdays": {
+      "get": {
+        "operationId": "MosaicPublicController_d",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicPublic"
+        ]
+      }
+    },
+    "/market/mix/contract-weekdays": {
+      "get": {
+        "operationId": "MosaicPublicController_e",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicPublic"
+        ]
+      }
+    },
+    "/market/mix/review-weekdays": {
+      "get": {
+        "operationId": "MosaicPublicController_f",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicPublic"
+        ]
+      }
+    },
+    "/market/mix/fee-bands": {
+      "get": {
+        "operationId": "MosaicPublicController_g",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicPublic"
+        ]
+      }
+    },
+    "/market/mix/contract-size": {
+      "get": {
+        "operationId": "MosaicPublicController_h",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicPublic"
+        ]
+      }
+    },
+    "/market/mix/milestones-per-contract": {
+      "get": {
+        "operationId": "MosaicPublicController_i",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicPublic"
+        ]
+      }
+    },
+    "/market/mix/job-title-length": {
+      "get": {
+        "operationId": "MosaicPublicController_j",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicPublic"
+        ]
+      }
+    },
+    "/market/mix/cover-length": {
+      "get": {
+        "operationId": "MosaicPublicController_k",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicPublic"
+        ]
+      }
+    },
+    "/skills/{name}/mix": {
+      "get": {
+        "operationId": "MosaicPublicController_l",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicPublic"
+        ]
+      }
+    },
+    "/me/mix/hours": {
+      "get": {
+        "operationId": "MosaicMeController_a",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/weekdays": {
+      "get": {
+        "operationId": "MosaicMeController_b",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/messages-monthly": {
+      "get": {
+        "operationId": "MosaicMeController_c",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/contract-value": {
+      "get": {
+        "operationId": "MosaicMeController_d",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/milestones-per-contract": {
+      "get": {
+        "operationId": "MosaicMeController_e",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/counterparties": {
+      "get": {
+        "operationId": "MosaicMeController_f",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/notification-types": {
+      "get": {
+        "operationId": "MosaicMeController_g",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/file-sizes": {
+      "get": {
+        "operationId": "MosaicMeController_h",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/stars-given": {
+      "get": {
+        "operationId": "MosaicMeController_i",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/stars-received": {
+      "get": {
+        "operationId": "MosaicMeController_j",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/bid-vs-budget": {
+      "get": {
+        "operationId": "MosaicMeController_k",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/cover-outcome": {
+      "get": {
+        "operationId": "MosaicMeController_l",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/proposal-status": {
+      "get": {
+        "operationId": "MosaicMeController_m",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/proposal-weekdays": {
+      "get": {
+        "operationId": "MosaicMeController_n",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/proposal-hours": {
+      "get": {
+        "operationId": "MosaicMeController_o",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/invites-monthly": {
+      "get": {
+        "operationId": "MosaicMeController_p",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/budget-bands": {
+      "get": {
+        "operationId": "MosaicMeController_q",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/jobs-monthly": {
+      "get": {
+        "operationId": "MosaicMeController_r",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/job-weekdays": {
+      "get": {
+        "operationId": "MosaicMeController_t",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/contracts-monthly": {
+      "get": {
+        "operationId": "MosaicMeController_v",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/proposals-per-job": {
+      "get": {
+        "operationId": "MosaicMeController_w",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/me/mix/top-skills": {
+      "get": {
+        "operationId": "MosaicMeController_x",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicMe"
+        ]
+      }
+    },
+    "/admin/mix/signup-hours": {
+      "get": {
+        "operationId": "MosaicAdminController_a",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicAdmin"
+        ]
+      }
+    },
+    "/admin/mix/signup-weekdays": {
+      "get": {
+        "operationId": "MosaicAdminController_b",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicAdmin"
+        ]
+      }
+    },
+    "/admin/mix/signup-countries": {
+      "get": {
+        "operationId": "MosaicAdminController_c",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicAdmin"
+        ]
+      }
+    },
+    "/admin/mix/roles": {
+      "get": {
+        "operationId": "MosaicAdminController_d",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicAdmin"
+        ]
+      }
+    },
+    "/admin/mix/fee-bands": {
+      "get": {
+        "operationId": "MosaicAdminController_e",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicAdmin"
+        ]
+      }
+    },
+    "/admin/mix/audit-actions": {
+      "get": {
+        "operationId": "MosaicAdminController_f",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicAdmin"
+        ]
+      }
+    },
+    "/admin/mix/outbox-lag": {
+      "get": {
+        "operationId": "MosaicAdminController_g",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicAdmin"
+        ]
+      }
+    },
+    "/admin/mix/file-sizes": {
+      "get": {
+        "operationId": "MosaicAdminController_h",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicAdmin"
+        ]
+      }
+    },
+    "/admin/mix/notification-read-monthly": {
+      "get": {
+        "operationId": "MosaicAdminController_i",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MosaicAdmin"
+        ]
+      }
     }
   },
   "info": {
