@@ -441,6 +441,17 @@ Nguồn: yêu cầu "làm thêm đợt 20" (ít nhất 30 tính năng). Không �
 - [x] Quản trị (9): `admin/mix/*` — đăng ký theo giờ, thứ, quốc gia; vai trò, phí, hành động nhật ký, độ trễ outbox, kích cỡ tệp, thông báo đã đọc theo tháng.
 - [x] Web: `/market/mosaic` (công khai), `/mosaic` (client + freelancer), `/admin/mosaic`; liên kết ở trang chủ và thanh điều hướng.
 
+## Mở rộng đề xuất (đợt 21: tỷ lệ chuyển đổi — rate, tử số, mẫu số)
+
+Nguồn: yêu cầu "làm thêm đợt 21" (ít nhất 30 tính năng). Không đổi schema, không ghi sổ cái (chỉ đọc). Toàn bộ là API chỉ đọc (module `ratio`, 45 route, tiền tố `ratio`); mỗi chỉ số trả `{rate (%), numerator, denominator}`, mẫu số 0 thì rate 0. Gộp một PR.
+
+- [x] Công khai (16): `market/ratio/*` — việc có báo giá, việc chốt hợp đồng, báo giá được nhận/bị từ chối/được rút, hợp đồng hoàn thành/huỷ/tranh chấp, mốc giải ngân, mốc đã nạp tiền, hợp đồng có đánh giá, đánh giá 5 sao, mốc phải sửa, khách thuê lại, lời mời được hồi đáp; `skills/:name/ratio` (404 nếu không có kỹ năng).
+- [x] Cả hai vai trò (8): `me/ratio/*` — thông báo đã đọc, hợp đồng đã đánh giá, đánh giá đã phản hồi, hoàn thành, huỷ, mốc tranh chấp, mốc phải sửa, đối tác hợp tác lại.
+- [x] Freelancer (5): báo giá được nhận, lọt danh sách chọn, đã rút, lời mời được hồi đáp, báo giá trong ngân sách.
+- [x] Client (5): việc có báo giá, việc chốt hợp đồng, việc đã huỷ, báo giá nhận được tôi chấp nhận, mốc giải ngân.
+- [x] Quản trị (11): `admin/ratio/*` — xác minh, từ chối xác minh, hoạt động, ẩn danh hoá, khách đã đăng việc, freelancer đã báo giá, mốc tranh chấp, tranh chấp đã xử lý, báo cáo đã xử lý, thông báo đã đọc, outbox đã phát.
+- [x] Web: `/market/ratio` (công khai), `/ratio` (client + freelancer), `/admin/ratio`; liên kết ở trang chủ và thanh điều hướng.
+
 ## Việt hóa giao diện (đợt 7)
 
 Quy ước: "proposal" hiển thị là **báo giá** (đã làm; mã nguồn, đường dẫn API và khóa trạng thái giữ nguyên `proposal`). Nền tảng dành cho người Việt nên mọi chữ hiển thị phải là tiếng Việt tự nhiên.

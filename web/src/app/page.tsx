@@ -58,7 +58,7 @@ export default function Home() {
           <PopularSkills />
           <MarketPulse />
           <MarketLens />
-          <p className="mx-auto max-w-5xl px-4 text-sm"><a className="text-primary underline" href="/market">Xem bản đồ thị trường</a>{" · "}<a className="text-primary underline" href="/market/radar">Radar thị trường</a>{" · "}<a className="text-primary underline" href="/market/tempo">Nhịp xử lý</a>{" · "}<a className="text-primary underline" href="/market/mosaic">Phân bổ thị trường</a></p>
+          <p className="mx-auto max-w-5xl px-4 text-sm"><a className="text-primary underline" href="/market">Xem bản đồ thị trường</a>{" · "}<a className="text-primary underline" href="/market/radar">Radar thị trường</a>{" · "}<a className="text-primary underline" href="/market/tempo">Nhịp xử lý</a>{" · "}<a className="text-primary underline" href="/market/mosaic">Phân bổ thị trường</a>{" · "}<a className="text-primary underline" href="/market/ratio">Tỷ lệ chuyển đổi</a>{" · "}<a className="text-primary underline" href="/market/ratio">Tỷ lệ chuyển đổi</a></p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/jobs" size="lg">Xem việc làm<ArrowRight aria-hidden="true" /></ButtonLink>
             <ButtonLink href="/freelancers" size="lg" variant="secondary"><Users aria-hidden="true" />Tìm freelancer</ButtonLink>

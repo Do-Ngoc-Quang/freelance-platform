@@ -8873,6 +8873,645 @@
           "MosaicAdmin"
         ]
       }
+    },
+    "/market/ratio/job-to-proposal": {
+      "get": {
+        "operationId": "RatioPublicController_a",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/job-to-contract": {
+      "get": {
+        "operationId": "RatioPublicController_b",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/proposal-accept": {
+      "get": {
+        "operationId": "RatioPublicController_c",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/proposal-reject": {
+      "get": {
+        "operationId": "RatioPublicController_d",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/proposal-withdraw": {
+      "get": {
+        "operationId": "RatioPublicController_e",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/contract-completion": {
+      "get": {
+        "operationId": "RatioPublicController_f",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/contract-cancel": {
+      "get": {
+        "operationId": "RatioPublicController_g",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/contract-dispute": {
+      "get": {
+        "operationId": "RatioPublicController_h",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/milestone-release": {
+      "get": {
+        "operationId": "RatioPublicController_i",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/milestone-funded": {
+      "get": {
+        "operationId": "RatioPublicController_j",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/review-rate": {
+      "get": {
+        "operationId": "RatioPublicController_k",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/five-star": {
+      "get": {
+        "operationId": "RatioPublicController_l",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/revision-rate": {
+      "get": {
+        "operationId": "RatioPublicController_m",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/repeat-client": {
+      "get": {
+        "operationId": "RatioPublicController_n",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/market/ratio/invite-response": {
+      "get": {
+        "operationId": "RatioPublicController_o",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/skills/{name}/ratio": {
+      "get": {
+        "operationId": "RatioPublicController_p",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioPublic"
+        ]
+      }
+    },
+    "/me/ratio/read-rate": {
+      "get": {
+        "operationId": "RatioMeController_a",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/review-rate": {
+      "get": {
+        "operationId": "RatioMeController_b",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/reply-rate": {
+      "get": {
+        "operationId": "RatioMeController_c",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/completion": {
+      "get": {
+        "operationId": "RatioMeController_d",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/cancel": {
+      "get": {
+        "operationId": "RatioMeController_e",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/dispute-rate": {
+      "get": {
+        "operationId": "RatioMeController_f",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/revision-rate": {
+      "get": {
+        "operationId": "RatioMeController_g",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/repeat-partners": {
+      "get": {
+        "operationId": "RatioMeController_h",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/proposal-accept": {
+      "get": {
+        "operationId": "RatioMeController_i",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/proposal-shortlist": {
+      "get": {
+        "operationId": "RatioMeController_j",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/proposal-withdraw": {
+      "get": {
+        "operationId": "RatioMeController_k",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/invite-conversion": {
+      "get": {
+        "operationId": "RatioMeController_l",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/within-budget": {
+      "get": {
+        "operationId": "RatioMeController_m",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/job-response": {
+      "get": {
+        "operationId": "RatioMeController_n",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/job-fill": {
+      "get": {
+        "operationId": "RatioMeController_o",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/job-cancel": {
+      "get": {
+        "operationId": "RatioMeController_p",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/accept-received": {
+      "get": {
+        "operationId": "RatioMeController_q",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/me/ratio/milestone-release": {
+      "get": {
+        "operationId": "RatioMeController_r",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioMe"
+        ]
+      }
+    },
+    "/admin/ratio/kyc-verified": {
+      "get": {
+        "operationId": "RatioAdminController_a",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioAdmin"
+        ]
+      }
+    },
+    "/admin/ratio/kyc-rejected": {
+      "get": {
+        "operationId": "RatioAdminController_b",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioAdmin"
+        ]
+      }
+    },
+    "/admin/ratio/active": {
+      "get": {
+        "operationId": "RatioAdminController_c",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioAdmin"
+        ]
+      }
+    },
+    "/admin/ratio/anonymized": {
+      "get": {
+        "operationId": "RatioAdminController_d",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioAdmin"
+        ]
+      }
+    },
+    "/admin/ratio/clients-posted": {
+      "get": {
+        "operationId": "RatioAdminController_e",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioAdmin"
+        ]
+      }
+    },
+    "/admin/ratio/freelancers-proposed": {
+      "get": {
+        "operationId": "RatioAdminController_f",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioAdmin"
+        ]
+      }
+    },
+    "/admin/ratio/dispute-rate": {
+      "get": {
+        "operationId": "RatioAdminController_g",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioAdmin"
+        ]
+      }
+    },
+    "/admin/ratio/dispute-resolved": {
+      "get": {
+        "operationId": "RatioAdminController_h",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioAdmin"
+        ]
+      }
+    },
+    "/admin/ratio/report-resolved": {
+      "get": {
+        "operationId": "RatioAdminController_i",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioAdmin"
+        ]
+      }
+    },
+    "/admin/ratio/notification-read": {
+      "get": {
+        "operationId": "RatioAdminController_j",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioAdmin"
+        ]
+      }
+    },
+    "/admin/ratio/outbox-published": {
+      "get": {
+        "operationId": "RatioAdminController_k",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RatioAdmin"
+        ]
+      }
     }
   },
   "info": {
