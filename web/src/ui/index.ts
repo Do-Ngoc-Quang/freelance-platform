@@ -102,3 +102,6 @@ export { AdminAtlas } from './AdminAtlas';
 export { MarketRadar } from './MarketRadar';
 export { RhythmView } from './RhythmView';
 export { AdminRadar } from './AdminRadar';
+export { MarketTempo } from './MarketTempo';
+export { PaceView } from './PaceView';
+export { AdminTempo } from './AdminTempo';

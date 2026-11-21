@@ -7665,6 +7665,603 @@
           "RadarAdmin"
         ]
       }
+    },
+    "/market/timing/first-proposal": {
+      "get": {
+        "operationId": "TempoPublicController_a",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoPublic"
+        ]
+      }
+    },
+    "/market/timing/proposal-to-accept": {
+      "get": {
+        "operationId": "TempoPublicController_b",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoPublic"
+        ]
+      }
+    },
+    "/market/timing/active-contract-age": {
+      "get": {
+        "operationId": "TempoPublicController_c",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoPublic"
+        ]
+      }
+    },
+    "/market/timing/open-job-age": {
+      "get": {
+        "operationId": "TempoPublicController_d",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoPublic"
+        ]
+      }
+    },
+    "/market/timing/review-delay": {
+      "get": {
+        "operationId": "TempoPublicController_e",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoPublic"
+        ]
+      }
+    },
+    "/market/timing/dispute-resolution": {
+      "get": {
+        "operationId": "TempoPublicController_f",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoPublic"
+        ]
+      }
+    },
+    "/market/timing/proposals-monthly": {
+      "get": {
+        "operationId": "TempoPublicController_g",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoPublic"
+        ]
+      }
+    },
+    "/market/timing/rating-monthly": {
+      "get": {
+        "operationId": "TempoPublicController_h",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoPublic"
+        ]
+      }
+    },
+    "/market/timing/contracts-monthly": {
+      "get": {
+        "operationId": "TempoPublicController_i",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoPublic"
+        ]
+      }
+    },
+    "/skills/{name}/pace": {
+      "get": {
+        "operationId": "TempoPublicController_j",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoPublic"
+        ]
+      }
+    },
+    "/me/pace/active-days": {
+      "get": {
+        "operationId": "TempoMeController_a",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/unread-age": {
+      "get": {
+        "operationId": "TempoMeController_b",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/contract-age": {
+      "get": {
+        "operationId": "TempoMeController_c",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/milestones-due": {
+      "get": {
+        "operationId": "TempoMeController_d",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/milestone-status": {
+      "get": {
+        "operationId": "TempoMeController_e",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/milestone-amounts": {
+      "get": {
+        "operationId": "TempoMeController_f",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/reviews-given-received": {
+      "get": {
+        "operationId": "TempoMeController_g",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/review-delay": {
+      "get": {
+        "operationId": "TempoMeController_h",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/dispute-resolution": {
+      "get": {
+        "operationId": "TempoMeController_i",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/file-types": {
+      "get": {
+        "operationId": "TempoMeController_j",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/first-contract": {
+      "get": {
+        "operationId": "TempoMeController_k",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/revisions": {
+      "get": {
+        "operationId": "TempoMeController_l",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/pending-proposal-age": {
+      "get": {
+        "operationId": "TempoMeController_m",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/accept-delay": {
+      "get": {
+        "operationId": "TempoMeController_n",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/rate-vs-market": {
+      "get": {
+        "operationId": "TempoMeController_o",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/invite-follow-up": {
+      "get": {
+        "operationId": "TempoMeController_p",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/skill-demand": {
+      "get": {
+        "operationId": "TempoMeController_q",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/open-job-age": {
+      "get": {
+        "operationId": "TempoMeController_r",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/first-proposal": {
+      "get": {
+        "operationId": "TempoMeController_t",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/hire-delay": {
+      "get": {
+        "operationId": "TempoMeController_v",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/job-status": {
+      "get": {
+        "operationId": "TempoMeController_w",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/me/pace/proposal-backlog": {
+      "get": {
+        "operationId": "TempoMeController_x",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoMe"
+        ]
+      }
+    },
+    "/admin/timing/job-status": {
+      "get": {
+        "operationId": "TempoAdminController_a",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoAdmin"
+        ]
+      }
+    },
+    "/admin/timing/kyc-status": {
+      "get": {
+        "operationId": "TempoAdminController_b",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoAdmin"
+        ]
+      }
+    },
+    "/admin/timing/open-job-age": {
+      "get": {
+        "operationId": "TempoAdminController_c",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoAdmin"
+        ]
+      }
+    },
+    "/admin/timing/pending-proposal-age": {
+      "get": {
+        "operationId": "TempoAdminController_d",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoAdmin"
+        ]
+      }
+    },
+    "/admin/timing/open-dispute-age": {
+      "get": {
+        "operationId": "TempoAdminController_e",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoAdmin"
+        ]
+      }
+    },
+    "/admin/timing/sessions": {
+      "get": {
+        "operationId": "TempoAdminController_f",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoAdmin"
+        ]
+      }
+    },
+    "/admin/timing/data-requests": {
+      "get": {
+        "operationId": "TempoAdminController_g",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoAdmin"
+        ]
+      }
+    },
+    "/admin/timing/report-status": {
+      "get": {
+        "operationId": "TempoAdminController_h",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoAdmin"
+        ]
+      }
+    },
+    "/admin/timing/report-resolution": {
+      "get": {
+        "operationId": "TempoAdminController_i",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoAdmin"
+        ]
+      }
+    },
+    "/admin/timing/signups-weekly": {
+      "get": {
+        "operationId": "TempoAdminController_j",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "TempoAdmin"
+        ]
+      }
     }
   },
   "info": {
