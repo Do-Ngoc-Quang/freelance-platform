@@ -9,7 +9,7 @@ test('tài liệu là green', () => assert.equal(classify(['docs/design/00.md', 
 test('code ứng dụng là yellow', () => assert.equal(classifyFile('web/src/app/page.tsx', policy), 'yellow'));
 test('module tiền là red', () => assert.equal(classifyFile('backend/src/payments/ledger.service.ts', policy), 'red'));
 test('auth, schema, workflow, chính sách là red', () => {
-  for (const f of ['backend/src/auth/auth.ts', 'db/schema.sql', '.github/workflows/ci.yml', 'ops/risk-policy.json', 'backend/.env.example'])
+  for (const f of ['backend/src/auth/auth.ts', 'db/schema.sql', '.github/workflows/example.yml', 'ops/risk-policy.json', 'backend/.env.example'])
     assert.equal(classifyFile(f, policy), 'red', f);
 });
 test('bậc cao nhất trong PR thắng', () =>

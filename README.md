@@ -74,4 +74,4 @@ DATABASE_URL=postgres://... scripts/ci-local.sh backend   # dùng CSDL THỬ có
 SKIP_PW_INSTALL=1 CHROMIUM_PATH=/đường/dẫn/chromium scripts/ci-local.sh e2e   # dùng Chromium đã cài
 ```
 
-Không đặt `DATABASE_URL` thì script dựng Postgres bằng `docker compose up -d` (cổng 54322). Các bước khớp `.github/workflows/ci.yml`; CI trên GitHub vẫn là cổng bắt buộc trước khi merge.
+Không đặt `DATABASE_URL` thì script dựng Postgres bằng `docker compose up -d` (cổng 54322). Repo hiện không còn CI trên GitHub; script này là cách duy nhất để kiểm tra cục bộ trước khi merge.

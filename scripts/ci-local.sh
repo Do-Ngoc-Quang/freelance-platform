@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy lại các bước của .github/workflows/ci.yml ngay trên máy (không tốn phút GitHub Actions).
+# Chạy các bước kiểm tra (policy, backend, web, e2e) ngay trên máy; repo không còn workflow CI trên GitHub.
 # Dùng:  scripts/ci-local.sh [policy] [backend] [web] [e2e] [e2e-full]   (mặc định: policy backend web)
 # SKIP_PW_INSTALL=1 bỏ bước tải Chromium (khi máy đã có sẵn). Backend cần Postgres: đặt DATABASE_URL tới một CSDL THỬ (test sẽ TRUNCATE dữ liệu), hoặc để script
 # tự dựng Postgres qua `docker compose up -d` (cổng 54322) nếu không có DATABASE_URL.
